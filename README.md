@@ -158,6 +158,12 @@ Each operator in `benchmark.json` contains:
 - **Pass@1**: Fraction of operators where the generated kernel produces correct output (max absolute error ≤ 0.01 vs. the PyTorch reference)
 - **Perf@1**: Average ratio of oracle Triton latency to generated kernel latency across all operators (0 for failed operators)
 
+The shared legacy comparator also rejects shape and numeric-category mismatches,
+compares integer/boolean outputs exactly, and preserves complex components.
+Reference and candidate execution use independent inputs. See the
+[correctness revision](docs/legacy-evaluator-correctness.md) before comparing
+new evaluations with previously published scores.
+
 ## Adding New Operators
 
 ### TritonGym 2.0 development packs
