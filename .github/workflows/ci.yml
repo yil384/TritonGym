@@ -42,12 +42,20 @@ jobs:
       - name: Run CPU checks and script acceptance tests
         run: python -m pytest tests/ci -ra --strict-markers --junitxml=reports/cpu-tests.xml
 
+      - name: Validate versioned public pilot cases
+        run: |
+          python -m benchmark.taskpacks.cli validate \
+            --pack benchmark/taskpacks/pilot.json --device cpu \
+            --output reports/taskpack-cpu.json
+
       - name: Save CPU test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cpu-checks-${{ github.sha }}
-          path: reports/cpu-tests.xml
+          path: |
+            reports/cpu-tests.xml
+            reports/taskpack-cpu.json
           retention-days: 7
 
   validate:

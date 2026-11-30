@@ -160,6 +160,38 @@ Each operator in `benchmark.json` contains:
 
 ## Adding New Operators
 
+### TritonGym 2.0 development pilot
+
+The [versioned pilot pack](benchmark/taskpacks/pilot.json) provides **10 tasks
+and 40 public cases** with explicit dtypes, valid masks and indices, irregular
+shapes, and observable in-place state. It includes three additional task
+contracts: fused bias + GELU, masked softmax, and segmented sum. This is a
+development pack; its GPU oracle/performance validation is still pending.
+
+```bash
+python -m pytest tests/ci -q
+python -m benchmark.taskpacks.cli validate --device cpu --output reports/pilot-cpu.json
+python -m benchmark.taskpacks.cli check --task add --code candidate.py --device cpu
+```
+
+The check command validates correctness only. It explicitly reports timing
+and Triton eligibility as unmeasured/unchecked; a PyTorch stand-in is useful
+for CPU integration tests but is not a valid scored Triton submission.
+
+```mermaid
+flowchart TD
+    A[Agent policy] --> B[Public case checks]
+    B --> A
+    A --> C[Frozen submission]
+    C --> D[Private final evaluator]
+    D --> E[Researcher report]
+```
+
+See the [evaluation contract](docs/tritongym2-evaluation-contract.md),
+[weekly integration plan](docs/tritongym2-weekly-plan.md), and
+[benchmark health findings](docs/tritongym2-benchmark-health.md). The legacy
+dataset and its scores remain versioned separately from this pilot.
+
 New contributors can start with the [reference-test task](docs/first-contribution.md),
 which includes exact files, local checks, and a GPU verification command.
 
