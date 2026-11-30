@@ -48,6 +48,19 @@ jobs:
             --pack benchmark/taskpacks/pilot.json --device cpu \
             --output reports/taskpack-cpu.json
 
+      - name: Check and validate expanded development cases
+        run: |
+          python scripts/build_development_pack.py --check
+          python -m benchmark.taskpacks.cli validate \
+            --pack benchmark/taskpacks/development.json --device cpu \
+            --output reports/development-cpu.json
+
+      - name: Generate experiment plan without executing models
+        run: |
+          python scripts/plan_harness_experiments.py \
+            --pack benchmark/taskpacks/development.json \
+            --model ci-planning-placeholder --output reports/example-plan.json
+
       - name: Save CPU test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,6 +69,8 @@ jobs:
           path: |
             reports/cpu-tests.xml
             reports/taskpack-cpu.json
+            reports/development-cpu.json
+            reports/example-plan.json
           retention-days: 7
 
   validate:

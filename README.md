@@ -160,7 +160,7 @@ Each operator in `benchmark.json` contains:
 
 ## Adding New Operators
 
-### TritonGym 2.0 development pilot
+### TritonGym 2.0 development packs
 
 The [versioned pilot pack](benchmark/taskpacks/pilot.json) provides **10 tasks
 and 40 public cases** with explicit dtypes, valid masks and indices, irregular
@@ -168,10 +168,19 @@ shapes, and observable in-place state. It includes three additional task
 contracts: fused bias + GELU, masked softmax, and segmented sum. This is a
 development pack; its GPU oracle/performance validation is still pending.
 
+The expanded [development pack](benchmark/taskpacks/development.json) contains
+**20 tasks, 80 public cases, and 12 operator families**, including the original
+pilot. Ten additional contracts expose labels, indices, random draws, and cache
+destinations as explicit inputs. Close legacy variants share a canonical task.
+The [expansion guide](docs/tritongym2-development-pack.md) documents each mapping,
+GPU validation commands, and the remaining admission work.
+
 ```bash
 python -m pytest tests/ci -q
 python -m benchmark.taskpacks.cli validate --device cpu --output reports/pilot-cpu.json
 python -m benchmark.taskpacks.cli check --task add --code candidate.py --device cpu
+python scripts/build_development_pack.py --check
+python -m benchmark.taskpacks.cli validate --pack benchmark/taskpacks/development.json --device cpu --output reports/development-cpu.json
 ```
 
 The check command validates correctness only. It explicitly reports timing
@@ -189,8 +198,11 @@ flowchart TD
 
 See the [evaluation contract](docs/tritongym2-evaluation-contract.md),
 [weekly integration plan](docs/tritongym2-weekly-plan.md), and
-[benchmark health findings](docs/tritongym2-benchmark-health.md). The legacy
-dataset and its scores remain versioned separately from this pilot.
+[benchmark health findings](docs/tritongym2-benchmark-health.md). The
+[research protocol](docs/tritongym2-research-protocol.md) defines matched-budget
+comparisons, family-level splits, process-scoring experiments, and the path to
+the January draft. The legacy dataset and its scores remain versioned
+separately from these development packs.
 
 New contributors can start with the [reference-test task](docs/first-contribution.md),
 which includes exact files, local checks, and a GPU verification command.

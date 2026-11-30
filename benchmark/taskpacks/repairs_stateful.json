@@ -1,0 +1,747 @@
+{
+  "schema_version": 1,
+  "protocol_version": "tritongym-2-repairs-v1",
+  "tasks": [
+    {
+      "id": "paged_kv_cache_update",
+      "description": "triton_paged_kv_cache_update(k, v, k_cache, v_cache, slot_mapping): write K/V [tokens,heads,width] to explicit unique flat physical slots in [blocks,heads,block_size,width] caches. K and V widths may differ. Mutate and return both caches; unselected slots and all other inputs must remain unchanged. Slots are int32/int64 and in [0, blocks*block_size).",
+      "family": "cache_update",
+      "legacy_sources": [
+        "standard/copy_kv_to_blocked_cache",
+        "standard/fill_kv_cache"
+      ],
+      "contract_changes": "Consolidates random/implicit cache-address wrappers into an explicit physical-slot update. Both K and V caches are observable. Duplicate destinations are excluded; quantized and alternate cache layouts are outside this contract.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_paged_kv_cache_update"
+      },
+      "entry_point": "triton_paged_kv_cache_update",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [
+        2,
+        3
+      ],
+      "cases": [
+        {
+          "id": "distinct_widths",
+          "seed": 2101,
+          "args": [
+            {
+              "shape": [
+                3,
+                2,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                2,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                4,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                4,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int32",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 8
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_partial_pages",
+          "seed": 2102,
+          "args": [
+            {
+              "shape": [
+                5,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int64",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 9
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_inputs_and_cache",
+          "seed": 2103,
+          "args": [
+            {
+              "shape": [
+                4,
+                1,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                4,
+                1,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                1,
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                1,
+                5,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                4
+              ],
+              "dtype": "int64",
+              "distribution": "arange",
+              "low": 2,
+              "step": 2
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "last_slot_bfloat16",
+          "seed": 2104,
+          "args": [
+            {
+              "shape": [
+                1,
+                2,
+                4
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1,
+                2,
+                6
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                2,
+                4
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                2,
+                6
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                3
+              ]
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "flash_decode2",
+      "description": "triton_flash_decode2(mid_out, mid_out_logexpsum, out, seq_lengths, block_seq=8): merge the first ceil(seq_lengths[b]/block_seq) attention blocks for each batch. Float32 softmax weights and accumulation; cast once to out.dtype. Shapes [B,H,T,D], [B,H,T], [B,H,D], [B]. seq_lengths is int32/int64 in [0,T*block_seq]. A zero length writes zeros. Mutate and return out.",
+      "family": "attention_decode",
+      "legacy_sources": [
+        "standard/flash_decode2_llama",
+        "standard/flash_decode2_phi"
+      ],
+      "contract_changes": "Consolidates duplicate llama/phi merge operations while exposing sequence lengths. Defines zero-length output and float32 accumulation instead of hidden random lengths and an undefined 0/0 result.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_flash_decode2"
+      },
+      "entry_point": "triton_flash_decode2",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [
+        2
+      ],
+      "cases": [
+        {
+          "id": "full_and_partial",
+          "seed": 2201,
+          "args": [
+            {
+              "shape": [
+                2,
+                2,
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                9,
+                24
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 8
+          }
+        },
+        {
+          "id": "half_zero_and_tail",
+          "seed": 2202,
+          "args": [
+            {
+              "shape": [
+                3,
+                1,
+                4,
+                7
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                1,
+                4
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                1,
+                7
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                0,
+                1,
+                25
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 8
+          }
+        },
+        {
+          "id": "strided_phi_block_size",
+          "seed": 2203,
+          "args": [
+            {
+              "shape": [
+                2,
+                3,
+                5,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                3,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                17,
+                80
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 16
+          }
+        },
+        {
+          "id": "bfloat16_zero_and_full",
+          "seed": 2204,
+          "args": [
+            {
+              "shape": [
+                2,
+                2,
+                2,
+                13
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                2
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                13
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                6,
+                0
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantize_kv_transform",
+      "description": "triton_quantize_kv_transform(K, dest_locations): K is finite floating [S,H,D]; int32/int64 dest_locations is a permutation of [0,S). Per [S,H] vector, compute float32 max(abs(K))/127, quantize by truncating float32 K/scale toward zero into int8, and scatter to destinations. Zero vectors have zero quantized data and zero scale. Return (int8_data[S,H,D], float32_scales[S,H,1]); preserve inputs.",
+      "family": "quantization",
+      "legacy_sources": [
+        "standard/quantize_kv_transform"
+      ],
+      "contract_changes": "Exposes scatter destinations, requires a full permutation to prevent collisions/uninitialized rows, returns quantized values as well as scales, and defines zero-vector behavior with float32 scales.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_quantize_kv_transform"
+      },
+      "entry_point": "triton_quantize_kv_transform",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "permuted_rows",
+          "seed": 2301,
+          "args": [
+            {
+              "shape": [
+                7,
+                2,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7
+              ],
+              "dtype": "int32",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 7
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_channels",
+          "seed": 2302,
+          "args": [
+            {
+              "shape": [
+                5,
+                3,
+                17
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int64",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 5
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "zero_vectors",
+          "seed": 2303,
+          "args": [
+            {
+              "shape": [
+                4,
+                2,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "zeros"
+            },
+            {
+              "shape": [
+                4
+              ],
+              "dtype": "int32",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 4
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_bfloat16",
+          "seed": 2304,
+          "args": [
+            {
+              "shape": [
+                9,
+                2,
+                11
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                9
+              ],
+              "dtype": "int64",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 9
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "blocksparse_matmul",
+      "description": "triton_blocksparse_matmul(a, b, block_mask, BLOCK_M=8, BLOCK_N=8): multiply [M,K] by [K,N] with float32 accumulation and cast to the input dtype. Keep output tiles selected by Boolean mask[ceil(M/BLOCK_M),ceil(N/BLOCK_N)], zero other tiles, and crop partial final tiles. Inputs are read-only. This is output-tile sparsity, not K-dimension sparsity.",
+      "family": "matrix_multiplication",
+      "legacy_sources": [
+        "ood/blocksparse_matmul"
+      ],
+      "contract_changes": "Makes the output-tile mask an explicit input, handles partial tiles, and states accumulation/output precision. Removes internal random mask generation.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_blocksparse_matmul"
+      },
+      "entry_point": "triton_blocksparse_matmul",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "partial_tiles",
+          "seed": 2401,
+          "args": [
+            {
+              "shape": [
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.5
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 2,
+            "BLOCK_N": 4
+          }
+        },
+        {
+          "id": "half_rectangles",
+          "seed": 2402,
+          "args": [
+            {
+              "shape": [
+                17,
+                13
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                13,
+                11
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.6
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 8,
+            "BLOCK_N": 4
+          }
+        },
+        {
+          "id": "strided_matrices",
+          "seed": 2403,
+          "args": [
+            {
+              "shape": [
+                9,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                5,
+                14
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                3,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.5
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 4,
+            "BLOCK_N": 6
+          }
+        },
+        {
+          "id": "bfloat16_all_tiles",
+          "seed": 2404,
+          "args": [
+            {
+              "shape": [
+                7,
+                3
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                6
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                2
+              ],
+              "dtype": "bool",
+              "distribution": "ones"
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 3,
+            "BLOCK_N": 4
+          }
+        }
+      ]
+    }
+  ]
+}
