@@ -27,8 +27,8 @@ CUDA. They need GPU validation before being classified as semantic defects.
 | Priority | Evidence | Implemented here / next validation |
 | --- | --- | --- |
 | Valid domains and useful tolerances | `dropout`, `dequantize_rowwise`, and `per_block_int8` admit all-zero outputs under the old generic input/tolerance combination | The pilot supplies Boolean dropout masks, int8 dequantization inputs with meaningful scales, and a four-output quantization contract with exact integer checks. Regression tests reject zero-return shortcuts. These changes apply to the versioned pilot, not the old dataset. |
-| Observable state | The old `adam_update` reference mutates arguments 0 and 2; `fill_kv_cache` mutates arguments 2 and 3 | Pilot Adam checks both required mutations and the unchanged gradient. The KV-cache task still needs an explicit contract and GPU validation. |
-| Deterministic targets | Eleven Standard references and one OOD reference change on identical tensor inputs | Move hidden random choices into explicit inputs, or define a deliberate statistical task. Do not simply reseed the evaluator and leave the candidate unable to see required inputs. |
+| Observable state | The old `adam_update` reference mutates arguments 0 and 2; `fill_kv_cache` mutates arguments 2 and 3 | Pilot Adam checks both required mutations and the unchanged gradient. The expanded development pack adds explicit K/V destinations and checks both cache mutations, including untouched slots. GPU validation remains pending. |
+| Deterministic targets | Eleven Standard references and one OOD reference change on identical tensor inputs | All twelve now have declared successors in the expanded development pack: explicit labels/indices/draws and consolidated duplicate variants. These are new versioned contracts, not silent edits to the legacy dataset or scores. GPU oracle adaptation remains pending. |
 | GPU eligibility and timing | CPU reference checks cannot validate a Triton launch or an oracle timing | Yogya's separate scorer PRs supply shared eligibility/timing; Yichen admits cases only after GPU reference/oracle validation. |
 | Coverage | Fourteen first-shape probes exceed the CPU allocation limit | Preserve the skipped rows and rerun with reviewed limits on the appropriate machine. Do not count them as passes. |
 
@@ -39,6 +39,11 @@ The nondeterministic Standard references were `cache_transform`,
 The OOD reference was `blocksparse_matmul`. Randomized operations such as
 sampling may need an explicit stochastic contract rather than a blanket
 deterministic-output requirement.
+
+The [development-pack guide](tritongym2-development-pack.md) records the exact
+legacy-to-canonical mapping and changed semantics. Its ten new tasks add forty
+public cases. `iv_dependent_matmul` maps to the existing `matmul` task, and the
+two decode wrappers share one task; wrapper count is not task diversity.
 
 ## Reproduce and retain the evidence
 

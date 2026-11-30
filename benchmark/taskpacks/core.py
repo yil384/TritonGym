@@ -26,7 +26,10 @@ DTYPES = {name: getattr(torch, name) for name in (
     "float32", "float16", "bfloat16", "int8", "int32", "int64", "bool"
 )}
 FLOAT_DTYPES = {"float32", "float16", "bfloat16"}
-DISTRIBUTIONS = {"normal", "uniform", "randint", "bernoulli", "zeros", "ones"}
+DISTRIBUTIONS = {
+    "normal", "uniform", "randint", "bernoulli", "zeros", "ones",
+    "arange", "permutation", "literal",
+}
 
 
 class PackError(ValueError):
@@ -68,6 +71,7 @@ def validate_case(case: dict[str, Any]) -> None:
         _case_error(spec.get("dtype") not in DTYPES, "unsupported input dtype")
         distribution = spec.get("distribution")
         _case_error(distribution not in DISTRIBUTIONS, "unsupported input distribution")
+        count = math.prod(shape)
         layout = spec.get("layout", "contiguous")
         _case_error(layout not in {"contiguous", "transposed"}, "unsupported input layout")
         _case_error(layout == "transposed" and len(shape) < 2, "transposed layout needs rank >= 2")
@@ -89,6 +93,37 @@ def validate_case(case: dict[str, Any]) -> None:
         if distribution == "bernoulli":
             p = spec.get("p", 0.5)
             _case_error(type(p) not in {int, float} or not 0 <= p <= 1, "bernoulli p must be in [0, 1]")
+        if distribution in {"arange", "permutation"}:
+            _case_error(spec["dtype"] in FLOAT_DTYPES or spec["dtype"] == "bool",
+                        f"{distribution} requires an integer dtype")
+            low = spec.get("low", 0)
+            _case_error(type(low) is not int, f"{distribution} low must be an integer")
+            if distribution == "arange":
+                step = spec.get("step", 1)
+                _case_error(type(step) is not int or step == 0, "arange step must be a nonzero integer")
+                last = low + max(0, count - 1) * step
+                smallest, largest = min(low, last), max(low, last)
+            else:
+                high = spec.get("high", low + count)
+                _case_error(type(high) is not int or high < low or count > high - low,
+                            "permutation needs at least as many distinct values as requested elements")
+                smallest, largest = low, high - 1
+            info = torch.iinfo(DTYPES[spec["dtype"]])
+            _case_error(count > 0 and (smallest < info.min or largest > info.max),
+                        f"{distribution} values exceed dtype range")
+        if distribution == "literal":
+            values = spec.get("values")
+            _case_error(not isinstance(values, list) or len(values) != count,
+                        "literal values must be a flat list matching the shape")
+            for value in values:
+                _case_error(type(value) not in {int, float, bool} or not math.isfinite(value),
+                            "literal values must be finite numbers or booleans")
+                if spec["dtype"] == "bool":
+                    _case_error(value not in (0, 1), "boolean literals must be zero or one")
+                elif spec["dtype"] not in FLOAT_DTYPES:
+                    info = torch.iinfo(DTYPES[spec["dtype"]])
+                    _case_error(type(value) is not int or value < info.min or value > info.max,
+                                "integer literal is fractional or out of range")
     kwargs = case.get("kwargs", {})
     _case_error(not isinstance(kwargs, dict), "kwargs must be an object")
     for key, value in kwargs.items():
@@ -162,9 +197,10 @@ def materialize_case(case: dict[str, Any], device: str = "cpu", *,
     for spec in case["args"]:
         shape = list(spec["shape"])
         transpose = spec.get("layout", "contiguous") == "transposed"
-        if transpose:
-            shape[-2], shape[-1] = shape[-1], shape[-2]
         distribution = spec["distribution"]
+        explicit_values = distribution in {"literal", "arange", "permutation"}
+        if transpose and not explicit_values:
+            shape[-2], shape[-1] = shape[-1], shape[-2]
         dtype = DTYPES[spec["dtype"]]
         if distribution == "normal":
             tensor = torch.randn(shape, generator=generator)
@@ -177,11 +213,29 @@ def materialize_case(case: dict[str, Any], device: str = "cpu", *,
             tensor = torch.rand(shape, generator=generator) < spec.get("p", 0.5)
         elif distribution == "zeros":
             tensor = torch.zeros(shape)
-        else:
+        elif distribution == "ones":
             tensor = torch.ones(shape)
+        elif distribution == "arange":
+            tensor = (torch.arange(math.prod(shape), dtype=torch.int64) * spec.get("step", 1)
+                      + spec.get("low", 0)).reshape(shape)
+        elif distribution == "permutation":
+            count = math.prod(shape)
+            low = spec.get("low", 0)
+            span = spec.get("high", low + count) - low
+            if span > max_input_elements:
+                raise PackError("permutation population exceeds the allocation limit")
+            tensor = (torch.randperm(span, generator=generator)[:count] + low).reshape(shape)
+        else:  # literal
+            tensor = torch.tensor(spec["values"], dtype=dtype).reshape(shape)
         tensor = tensor.to(dtype=dtype, device=device)
+        if tensor.is_floating_point() and not bool(torch.isfinite(tensor).all()):
+            raise PackError(f"{case['id']}: input values overflow the declared dtype")
         if transpose:
-            tensor = tensor.transpose(-2, -1)
+            if explicit_values:
+                # A layout change must not permute declared literal/index values.
+                tensor = tensor.transpose(-2, -1).contiguous().transpose(-2, -1)
+            else:
+                tensor = tensor.transpose(-2, -1)
         tensors.append(tensor)
     return tuple(tensors), copy.deepcopy(case.get("kwargs", {}))
 

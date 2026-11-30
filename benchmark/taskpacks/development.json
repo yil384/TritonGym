@@ -1,0 +1,2802 @@
+{
+  "schema_version": 1,
+  "protocol_version": "tritongym-2-development-v2",
+  "purpose": "Public development cases; GPU oracles, timing, and private evaluation are not certified.",
+  "source_fragments_sha256": {
+    "pilot.json": "0da90a25884b1549c18821017b9da2fee77eae6529ba06e11c3d25286321b28c",
+    "repairs_indexed.json": "37c272dd3e777a272ea99b5ef50af431991ec717f7e9af78d637c6a20611965b",
+    "repairs_stateful.json": "1ef47857efb9b5d9dd13f785b450b1aacc65c76aa273b25401b66bfea65dc524"
+  },
+  "legacy_to_canonical_task": {
+    "standard/add": "add",
+    "standard/log_softmax": "log_softmax",
+    "standard/matmul": "matmul",
+    "standard/iv_dependent_matmul": "matmul",
+    "standard/dropout": "dropout",
+    "standard/dequantize_rowwise": "dequantize_rowwise",
+    "standard/adam_update": "adam_update",
+    "standard/per_block_int8": "per_block_int8",
+    "standard/cache_transform": "cache_transform",
+    "standard/embedding": "embedding",
+    "standard/cross_entropy_loss": "cross_entropy_loss",
+    "standard/fast_ce_loss": "fast_ce_loss",
+    "standard/token_attn_llama2": "token_attn_llama2",
+    "standard/multinomial_sampling": "multinomial_sampling",
+    "standard/copy_kv_to_blocked_cache": "paged_kv_cache_update",
+    "standard/fill_kv_cache": "paged_kv_cache_update",
+    "standard/flash_decode2_llama": "flash_decode2",
+    "standard/flash_decode2_phi": "flash_decode2",
+    "standard/quantize_kv_transform": "quantize_kv_transform",
+    "ood/blocksparse_matmul": "blocksparse_matmul"
+  },
+  "family_policy": "Keep aliases and close variants together in development/selection splits.",
+  "tasks": [
+    {
+      "id": "add",
+      "description": "triton_add(a, b): same-shape elementwise addition. Return the input shape and dtype, including non-contiguous inputs.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_add"
+      },
+      "entry_point": "triton_add",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "small_square",
+          "seed": 101,
+          "args": [
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "irregular_half",
+          "seed": 102,
+          "args": [
+            {
+              "shape": [
+                7,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transposed_float",
+          "seed": 103,
+          "args": [
+            {
+              "shape": [
+                13,
+                29
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                13,
+                29
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "vector_bfloat16",
+          "seed": 104,
+          "args": [
+            {
+              "shape": [
+                257
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                257
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "elementwise",
+      "legacy_sources": [
+        "standard/add"
+      ]
+    },
+    {
+      "id": "log_softmax",
+      "description": "triton_log_softmax(x, dim=-1): log-softmax along dim, returning the same shape and dtype.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_log_softmax"
+      },
+      "entry_point": "triton_log_softmax",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "odd_width",
+          "seed": 201,
+          "args": [
+            {
+              "shape": [
+                5,
+                37
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_width",
+          "seed": 202,
+          "args": [
+            {
+              "shape": [
+                3,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transposed_middle_axis",
+          "seed": 203,
+          "args": [
+            {
+              "shape": [
+                11,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {
+            "dim": 0
+          }
+        },
+        {
+          "id": "batched_last_axis",
+          "seed": 204,
+          "args": [
+            {
+              "shape": [
+                2,
+                3,
+                65
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "normalization",
+      "legacy_sources": [
+        "standard/log_softmax"
+      ]
+    },
+    {
+      "id": "matmul",
+      "description": "triton_matmul(a, b, transpose_a=False, transpose_b=False): matrix multiplication with float32 accumulation and float16 output. Transpose flags change the mathematical operands; non-contiguous storage is also supported.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_matmul"
+      },
+      "entry_point": "triton_matmul",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "square",
+          "seed": 301,
+          "args": [
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "rectangular_half",
+          "seed": 302,
+          "args": [
+            {
+              "shape": [
+                17,
+                31
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                31,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_inputs",
+          "seed": 303,
+          "args": [
+            {
+              "shape": [
+                13,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                7,
+                19
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transpose_flags",
+          "seed": 304,
+          "args": [
+            {
+              "shape": [
+                9,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                8,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "transpose_a": true,
+            "transpose_b": true
+          }
+        }
+      ],
+      "family": "matrix_multiplication",
+      "legacy_sources": [
+        "standard/matmul",
+        "standard/iv_dependent_matmul"
+      ],
+      "contract_changes": "Use the supplied matrices. The iv_dependent_matmul wrapper's internal re-randomization is removed by mapping it to this existing product task."
+    },
+    {
+      "id": "dropout",
+      "description": "triton_dropout(x, x_keep, p=0.5): explicit-mask dropout. Keep entries equal to 1 and divide by 1-p, otherwise return 0. Masks are Boolean or integer 0/1. No RNG is permitted inside the operator.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_dropout"
+      },
+      "entry_point": "triton_dropout",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "mixed_bool_mask",
+          "seed": 401,
+          "args": [
+            {
+              "shape": [
+                7,
+                33
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                33
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.5
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "sparse_half_mask",
+          "seed": 402,
+          "args": [
+            {
+              "shape": [
+                3,
+                65
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                65
+              ],
+              "dtype": "int32",
+              "distribution": "bernoulli",
+              "p": 0.25
+            }
+          ],
+          "kwargs": {
+            "p": 0.75
+          }
+        },
+        {
+          "id": "keep_all",
+          "seed": 403,
+          "args": [
+            {
+              "shape": [
+                19
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                19
+              ],
+              "dtype": "bool",
+              "distribution": "ones"
+            }
+          ],
+          "kwargs": {
+            "p": 0.0
+          }
+        },
+        {
+          "id": "strided_mask",
+          "seed": 404,
+          "args": [
+            {
+              "shape": [
+                5,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                5,
+                17
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.7,
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {
+            "p": 0.3
+          }
+        }
+      ],
+      "family": "elementwise",
+      "legacy_sources": [
+        "standard/dropout"
+      ]
+    },
+    {
+      "id": "dequantize_rowwise",
+      "description": "triton_dequantize_rowwise(x, state_x): x is int8 [R,C], state_x is positive float32 [R]. Return float16(x.float() * (state_x[:,None] / 127)).",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_dequantize_rowwise"
+      },
+      "entry_point": "triton_dequantize_rowwise",
+      "atol": 0.0001,
+      "rtol": 0.001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "int8_domain",
+          "seed": 501,
+          "args": [
+            {
+              "shape": [
+                3,
+                17
+              ],
+              "dtype": "int8",
+              "distribution": "randint",
+              "low": -127,
+              "high": 128
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0.5,
+              "high": 4.0
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "tail_columns",
+          "seed": 502,
+          "args": [
+            {
+              "shape": [
+                7,
+                65
+              ],
+              "dtype": "int8",
+              "distribution": "randint",
+              "low": -127,
+              "high": 128
+            },
+            {
+              "shape": [
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0.25,
+              "high": 2.0
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "one_row",
+          "seed": 503,
+          "args": [
+            {
+              "shape": [
+                1,
+                33
+              ],
+              "dtype": "int8",
+              "distribution": "randint",
+              "low": -127,
+              "high": 128
+            },
+            {
+              "shape": [
+                1
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 1.0,
+              "high": 3.0
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_int8",
+          "seed": 504,
+          "args": [
+            {
+              "shape": [
+                5,
+                13
+              ],
+              "dtype": "int8",
+              "distribution": "randint",
+              "low": -127,
+              "high": 128,
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0.5,
+              "high": 1.5
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "quantization",
+      "legacy_sources": [
+        "standard/dequantize_rowwise"
+      ]
+    },
+    {
+      "id": "adam_update",
+      "description": "triton_adam_update(p, grad, exp_avg, lr=0.01, wd=0.01, beta1=0.9, beta2=0.999): preserve the legacy sign-update rule in the reference, not conventional Adam. Mutate p and exp_avg, leave grad unchanged, return p. All three input states are checked.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_adam_update"
+      },
+      "entry_point": "triton_adam_update",
+      "atol": 0.0001,
+      "rtol": 0.001,
+      "observe_args": [
+        0,
+        1,
+        2
+      ],
+      "cases": [
+        {
+          "id": "vector_update",
+          "seed": 601,
+          "args": [
+            {
+              "shape": [
+                129
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                129
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                129
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "lr": 0.1
+          }
+        },
+        {
+          "id": "matrix_update",
+          "seed": 602,
+          "args": [
+            {
+              "shape": [
+                7,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "lr": 0.05,
+            "wd": 0.1,
+            "beta1": 0.5,
+            "beta2": 0.25
+          }
+        },
+        {
+          "id": "half_update",
+          "seed": 603,
+          "args": [
+            {
+              "shape": [
+                3,
+                65
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                65
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                65
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "lr": 0.1
+          }
+        },
+        {
+          "id": "strided_update",
+          "seed": 604,
+          "args": [
+            {
+              "shape": [
+                5,
+                13
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                5,
+                13
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5,
+                13
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {
+            "lr": 0.1,
+            "wd": 0.05
+          }
+        }
+      ],
+      "family": "optimizer",
+      "legacy_sources": [
+        "standard/adam_update"
+      ]
+    },
+    {
+      "id": "per_block_int8",
+      "description": "triton_per_block_int8(q, k, BLKQ=128, BLKK=64): [B,L,C] block quantization. Return (q_int8, q_scale, k_int8, k_scale), with int8 tensors of each input shape and float32 scales [B,ceil(L/block),1]. Q uses multiplier C**-0.5*log2(e); K uses 1. Round half away from zero. Zero blocks have zero scale and zero integer output. Q/K lengths may differ.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_per_block_int8"
+      },
+      "entry_point": "triton_per_block_int8",
+      "atol": 1e-06,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "partial_blocks",
+          "seed": 701,
+          "args": [
+            {
+              "shape": [
+                1,
+                19,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1,
+                13,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "BLKQ": 8,
+            "BLKK": 4
+          }
+        },
+        {
+          "id": "half_batched",
+          "seed": 702,
+          "args": [
+            {
+              "shape": [
+                2,
+                33,
+                16
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                33,
+                16
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "BLKQ": 16,
+            "BLKK": 8
+          }
+        },
+        {
+          "id": "one_block",
+          "seed": 703,
+          "args": [
+            {
+              "shape": [
+                1,
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1,
+                5,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "BLKQ": 128,
+            "BLKK": 64
+          }
+        },
+        {
+          "id": "strided_blocks",
+          "seed": 704,
+          "args": [
+            {
+              "shape": [
+                2,
+                17,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                21,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {
+            "BLKQ": 7,
+            "BLKK": 5
+          }
+        }
+      ],
+      "family": "quantization",
+      "legacy_sources": [
+        "standard/per_block_int8"
+      ]
+    },
+    {
+      "id": "fused_bias_gelu",
+      "description": "triton_fused_bias_gelu(x, bias): bias is a vector matching the last dimension. Add x and bias in float32, apply exact-erf GELU, cast to x.dtype. Supports arbitrary leading dimensions.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_fused_bias_gelu"
+      },
+      "entry_point": "triton_fused_bias_gelu",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "odd_width",
+          "seed": 801,
+          "args": [
+            {
+              "shape": [
+                7,
+                33
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                33
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_bias",
+          "seed": 802,
+          "args": [
+            {
+              "shape": [
+                5,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "batched_bias",
+          "seed": 803,
+          "args": [
+            {
+              "shape": [
+                2,
+                3,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "bfloat16_strided",
+          "seed": 804,
+          "args": [
+            {
+              "shape": [
+                11,
+                19
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                19
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "activation",
+      "legacy_sources": []
+    },
+    {
+      "id": "masked_softmax",
+      "description": "triton_masked_softmax(x, keep): keep is Boolean with x.shape. Compute last-axis softmax only over kept entries in float32, then cast to x.dtype. Masked entries and all-masked rows must be exactly zero.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_masked_softmax"
+      },
+      "entry_point": "triton_masked_softmax",
+      "atol": 0.0001,
+      "rtol": 0.001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "mixed_mask",
+          "seed": 901,
+          "args": [
+            {
+              "shape": [
+                7,
+                33
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                33
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.5
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_sparse_mask",
+          "seed": 902,
+          "args": [
+            {
+              "shape": [
+                5,
+                65
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5,
+                65
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.25
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "all_kept",
+          "seed": 903,
+          "args": [
+            {
+              "shape": [
+                3,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                17
+              ],
+              "dtype": "bool",
+              "distribution": "ones"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_sparse_rows",
+          "seed": 904,
+          "args": [
+            {
+              "shape": [
+                17,
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                17,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.3,
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "normalization",
+      "legacy_sources": []
+    },
+    {
+      "id": "segmented_sum",
+      "description": "triton_segmented_sum(values, segment_ids, num_segments): values [N,D], int32/int64 IDs [N] in [0,num_segments). Return [num_segments,D] sums with float32 accumulation and values.dtype output. IDs need not be sorted; absent segments are zero.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_segmented_sum"
+      },
+      "entry_point": "triton_segmented_sum",
+      "atol": 0.001,
+      "rtol": 0.001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "unsorted_ids",
+          "seed": 1001,
+          "args": [
+            {
+              "shape": [
+                31,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                31
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 5
+            }
+          ],
+          "kwargs": {
+            "num_segments": 5
+          }
+        },
+        {
+          "id": "half_rows",
+          "seed": 1002,
+          "args": [
+            {
+              "shape": [
+                65,
+                17
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                65
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 0,
+              "high": 9
+            }
+          ],
+          "kwargs": {
+            "num_segments": 9
+          }
+        },
+        {
+          "id": "missing_segments",
+          "seed": 1003,
+          "args": [
+            {
+              "shape": [
+                13,
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                13
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 2
+            }
+          ],
+          "kwargs": {
+            "num_segments": 5
+          }
+        },
+        {
+          "id": "strided_rows",
+          "seed": 1004,
+          "args": [
+            {
+              "shape": [
+                29,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                29
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 0,
+              "high": 7
+            }
+          ],
+          "kwargs": {
+            "num_segments": 7
+          }
+        }
+      ],
+      "family": "indexed_reduction",
+      "legacy_sources": []
+    },
+    {
+      "id": "cache_transform",
+      "family": "indexed_gather",
+      "legacy_sources": [
+        "standard/cache_transform"
+      ],
+      "contract_changes": "Sequence lengths are explicit instead of randomly generated. Decode now returns both cosine and sine so neither output is silently unobserved.",
+      "description": "triton_cache_transform(cos_cache, sin_cache, lengths, is_prompts=False): same-shaped/dtyped [L,D] caches and explicit integer lengths [B] in [1,L]. Return BOTH cosine and sine. Decode gathers length-1 per sequence; prompt mode concatenates cache[:length] per sequence. Preserve input dtype.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_indexed.py",
+        "symbol": "torch_cache_transform"
+      },
+      "entry_point": "triton_cache_transform",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "decode_odd",
+          "seed": 1101,
+          "args": [
+            {
+              "shape": [
+                9,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                9,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 1,
+              "high": 10
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "prompt_half",
+          "seed": 1102,
+          "args": [
+            {
+              "shape": [
+                11,
+                13
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                11,
+                13
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 1,
+              "high": 12
+            }
+          ],
+          "kwargs": {
+            "is_prompts": true
+          }
+        },
+        {
+          "id": "prompt_strided",
+          "seed": 1103,
+          "args": [
+            {
+              "shape": [
+                17,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                17,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                4
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 1,
+              "high": 18
+            }
+          ],
+          "kwargs": {
+            "is_prompts": true
+          }
+        },
+        {
+          "id": "single_position",
+          "seed": 1104,
+          "args": [
+            {
+              "shape": [
+                1,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int64",
+              "distribution": "ones"
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "embedding",
+      "family": "indexed_gather",
+      "legacy_sources": [
+        "standard/embedding"
+      ],
+      "contract_changes": "Token IDs are explicit, the vocabulary bound comes from actual weight rows, and out-of-shard IDs are defined as zero.",
+      "description": "triton_embedding(weight, input_ids, vocab_start=0): weight [V,D] and integer IDs of any shape. Gather local rows for global IDs in [vocab_start,vocab_start+V); return zeros for other IDs. Output shape is input_ids.shape+(D,) and dtype matches weight.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_indexed.py",
+        "symbol": "torch_embedding"
+      },
+      "entry_point": "triton_embedding",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "mixed_ids",
+          "seed": 1201,
+          "args": [
+            {
+              "shape": [
+                13,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                17
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": -2,
+              "high": 15
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "offset_half",
+          "seed": 1202,
+          "args": [
+            {
+              "shape": [
+                19,
+                11
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                5
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 8,
+              "high": 32
+            }
+          ],
+          "kwargs": {
+            "vocab_start": 10
+          }
+        },
+        {
+          "id": "strided_table",
+          "seed": 1203,
+          "args": [
+            {
+              "shape": [
+                23,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                11
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 23
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "singleton_table",
+          "seed": 1204,
+          "args": [
+            {
+              "shape": [
+                1,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": -1,
+              "high": 2
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "cross_entropy_loss",
+      "family": "cross_entropy",
+      "legacy_sources": [
+        "standard/cross_entropy_loss"
+      ],
+      "contract_changes": "Labels are explicit. FP32 output, valid class range, smoothing, LSE regularization, and ignored-row behavior are specified; inputs are immutable.",
+      "description": "triton_cross_entropy_loss(logits, labels, label_smoothing=0, lse_square_scale=0, ignored_index=-100): explicit labels for [N,C] logits. Return FP32 per-row losses [N]. Smoothing mixes with uniform classes; optional regularizer is scale*logsumexp(logits)^2. Ignored rows are zero.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_indexed.py",
+        "symbol": "torch_cross_entropy_loss"
+      },
+      "entry_point": "triton_cross_entropy_loss",
+      "atol": 1e-05,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "explicit_labels",
+          "seed": 1301,
+          "args": [
+            {
+              "shape": [
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 7
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_smoothed",
+          "seed": 1302,
+          "args": [
+            {
+              "shape": [
+                7,
+                13
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": -1,
+              "high": 13
+            }
+          ],
+          "kwargs": {
+            "label_smoothing": 0.1,
+            "ignored_index": -1
+          }
+        },
+        {
+          "id": "strided_regularized",
+          "seed": 1303,
+          "args": [
+            {
+              "shape": [
+                9,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                9
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 11
+            }
+          ],
+          "kwargs": {
+            "label_smoothing": 0.2,
+            "lse_square_scale": 0.01
+          }
+        },
+        {
+          "id": "all_ignored",
+          "seed": 1304,
+          "args": [
+            {
+              "shape": [
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int64",
+              "distribution": "zeros"
+            }
+          ],
+          "kwargs": {
+            "ignored_index": 0,
+            "label_smoothing": 0.2,
+            "lse_square_scale": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fast_ce_loss",
+      "family": "cross_entropy",
+      "legacy_sources": [
+        "standard/fast_ce_loss"
+      ],
+      "contract_changes": "Labels are explicit, FP32 accumulation/output are fixed, strided inputs are supported, and all-ignored normalization is defined instead of producing 0/0.",
+      "description": "triton_fast_ce_loss(logits, labels, logit_softcapping=0, logit_scaling=0, n_items=None, ignored_index=-100): [B,S,C] logits, explicit [B,S] labels, scalar FP32 CE. Nonzero scaling precedes positive softcapping. Normalize by valid-label count unless positive n_items is supplied; an all-ignored batch returns zero.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_indexed.py",
+        "symbol": "torch_fast_ce_loss"
+      },
+      "entry_point": "triton_fast_ce_loss",
+      "atol": 1e-05,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "mean_loss",
+          "seed": 1401,
+          "args": [
+            {
+              "shape": [
+                2,
+                3,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                3
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 7
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_scaled_capped",
+          "seed": 1402,
+          "args": [
+            {
+              "shape": [
+                3,
+                5,
+                11
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                5
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 0,
+              "high": 11
+            }
+          ],
+          "kwargs": {
+            "logit_scaling": 0.5,
+            "logit_softcapping": 2.5
+          }
+        },
+        {
+          "id": "strided_explicit_count",
+          "seed": 1403,
+          "args": [
+            {
+              "shape": [
+                2,
+                7,
+                13
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                7
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": -1,
+              "high": 13
+            }
+          ],
+          "kwargs": {
+            "ignored_index": -1,
+            "n_items": 14,
+            "logit_scaling": 1.5
+          }
+        },
+        {
+          "id": "all_ignored",
+          "seed": 1404,
+          "args": [
+            {
+              "shape": [
+                1,
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1,
+                3
+              ],
+              "dtype": "int64",
+              "distribution": "zeros"
+            }
+          ],
+          "kwargs": {
+            "ignored_index": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "token_attn_llama2",
+      "family": "attention",
+      "legacy_sources": [
+        "standard/token_attn_llama2"
+      ],
+      "contract_changes": "Key locations and sequence lengths are explicit. Zero lengths/padding and FP32 accumulation are defined; unnecessary random wrappers are removed.",
+      "description": "triton_token_attn_llama2(q,k,locations,lengths): q[B,H,S,D], k[B,H,T,D], integer locations[B,T], lengths[B] in [0,min(S,T)]. For n<length, output[b,h,n]=dot(q[b,h,n],k[b,h,locations[b,T-length+n]])/sqrt(D), accumulated FP32 then cast to q dtype. Output[B,H,S] has zero padding. This is indexed token-wise scoring, not full attention.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_indexed.py",
+        "symbol": "torch_token_attn_llama2"
+      },
+      "entry_point": "triton_token_attn_llama2",
+      "atol": 0.001,
+      "rtol": 0.001,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "indexed_scores",
+          "seed": 1501,
+          "args": [
+            {
+              "shape": [
+                2,
+                2,
+                5,
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "contiguous"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                7,
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "contiguous"
+            },
+            {
+              "shape": [
+                2,
+                7
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 7
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 1,
+              "high": 6
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_longer_cache",
+          "seed": 1502,
+          "args": [
+            {
+              "shape": [
+                3,
+                1,
+                7,
+                5
+              ],
+              "dtype": "float16",
+              "distribution": "normal",
+              "layout": "contiguous"
+            },
+            {
+              "shape": [
+                3,
+                1,
+                9,
+                5
+              ],
+              "dtype": "float16",
+              "distribution": "normal",
+              "layout": "contiguous"
+            },
+            {
+              "shape": [
+                3,
+                9
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 9
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int32",
+              "distribution": "randint",
+              "low": 1,
+              "high": 8
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_short_sequence",
+          "seed": 1503,
+          "args": [
+            {
+              "shape": [
+                1,
+                3,
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                1,
+                3,
+                8,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                1,
+                8
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 8
+            },
+            {
+              "shape": [
+                1
+              ],
+              "dtype": "int64",
+              "distribution": "ones"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "zero_lengths",
+          "seed": 1504,
+          "args": [
+            {
+              "shape": [
+                2,
+                2,
+                3,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "contiguous"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "contiguous"
+            },
+            {
+              "shape": [
+                2,
+                5
+              ],
+              "dtype": "int64",
+              "distribution": "randint",
+              "low": 0,
+              "high": 5
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int64",
+              "distribution": "zeros"
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "multinomial_sampling",
+      "family": "categorical_sampling",
+      "legacy_sources": [
+        "standard/multinomial_sampling"
+      ],
+      "contract_changes": "Random draws are explicit. Inverse-CDF boundaries and integer output are defined; this is a deterministic interface to sampling, not an argmax substitute.",
+      "description": "triton_multinomial_sampling(scores,uniform_draws): finite logits[B,V] and explicit uniform draws[B] in [0,1). Use FP32 softmax/CDF with final CDF entry exactly 1; choose the first CDF entry strictly greater than the draw. Return int64[B]. Uniform inputs preserve the categorical distribution; identical inputs have a fixed target.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_indexed.py",
+        "symbol": "torch_multinomial_sampling"
+      },
+      "entry_point": "triton_multinomial_sampling",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "random_logits",
+          "seed": 1601,
+          "args": [
+            {
+              "shape": [
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_logits",
+          "seed": 1602,
+          "args": [
+            {
+              "shape": [
+                7,
+                13
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "uniform_categories",
+          "seed": 1603,
+          "args": [
+            {
+              "shape": [
+                9,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "zeros"
+            },
+            {
+              "shape": [
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "single_category",
+          "seed": 1604,
+          "args": [
+            {
+              "shape": [
+                4,
+                1
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                4
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "paged_kv_cache_update",
+      "description": "triton_paged_kv_cache_update(k, v, k_cache, v_cache, slot_mapping): write K/V [tokens,heads,width] to explicit unique flat physical slots in [blocks,heads,block_size,width] caches. K and V widths may differ. Mutate and return both caches; unselected slots and all other inputs must remain unchanged. Slots are int32/int64 and in [0, blocks*block_size).",
+      "family": "cache_update",
+      "legacy_sources": [
+        "standard/copy_kv_to_blocked_cache",
+        "standard/fill_kv_cache"
+      ],
+      "contract_changes": "Consolidates random/implicit cache-address wrappers into an explicit physical-slot update. Both K and V caches are observable. Duplicate destinations are excluded; quantized and alternate cache layouts are outside this contract.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_paged_kv_cache_update"
+      },
+      "entry_point": "triton_paged_kv_cache_update",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [
+        2,
+        3
+      ],
+      "cases": [
+        {
+          "id": "distinct_widths",
+          "seed": 2101,
+          "args": [
+            {
+              "shape": [
+                3,
+                2,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                2,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                4,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                4,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int32",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 8
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_partial_pages",
+          "seed": 2102,
+          "args": [
+            {
+              "shape": [
+                5,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3,
+                3,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int64",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 9
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_inputs_and_cache",
+          "seed": 2103,
+          "args": [
+            {
+              "shape": [
+                4,
+                1,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                4,
+                1,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                1,
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                1,
+                5,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                4
+              ],
+              "dtype": "int64",
+              "distribution": "arange",
+              "low": 2,
+              "step": 2
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "last_slot_bfloat16",
+          "seed": 2104,
+          "args": [
+            {
+              "shape": [
+                1,
+                2,
+                4
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1,
+                2,
+                6
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                2,
+                4
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                2,
+                6
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                3
+              ]
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "flash_decode2",
+      "description": "triton_flash_decode2(mid_out, mid_out_logexpsum, out, seq_lengths, block_seq=8): merge the first ceil(seq_lengths[b]/block_seq) attention blocks for each batch. Float32 softmax weights and accumulation; cast once to out.dtype. Shapes [B,H,T,D], [B,H,T], [B,H,D], [B]. seq_lengths is int32/int64 in [0,T*block_seq]. A zero length writes zeros. Mutate and return out.",
+      "family": "attention",
+      "legacy_sources": [
+        "standard/flash_decode2_llama",
+        "standard/flash_decode2_phi"
+      ],
+      "contract_changes": "Consolidates duplicate llama/phi merge operations while exposing sequence lengths. Defines zero-length output and float32 accumulation instead of hidden random lengths and an undefined 0/0 result.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_flash_decode2"
+      },
+      "entry_point": "triton_flash_decode2",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [
+        2
+      ],
+      "cases": [
+        {
+          "id": "full_and_partial",
+          "seed": 2201,
+          "args": [
+            {
+              "shape": [
+                2,
+                2,
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                3
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                9,
+                24
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 8
+          }
+        },
+        {
+          "id": "half_zero_and_tail",
+          "seed": 2202,
+          "args": [
+            {
+              "shape": [
+                3,
+                1,
+                4,
+                7
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                1,
+                4
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                1,
+                7
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                0,
+                1,
+                25
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 8
+          }
+        },
+        {
+          "id": "strided_phi_block_size",
+          "seed": 2203,
+          "args": [
+            {
+              "shape": [
+                2,
+                3,
+                5,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2,
+                3,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                3,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                17,
+                80
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 16
+          }
+        },
+        {
+          "id": "bfloat16_zero_and_full",
+          "seed": 2204,
+          "args": [
+            {
+              "shape": [
+                2,
+                2,
+                2,
+                13
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                2
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2,
+                2,
+                13
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2
+              ],
+              "dtype": "int32",
+              "distribution": "literal",
+              "values": [
+                6,
+                0
+              ]
+            }
+          ],
+          "kwargs": {
+            "block_seq": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantize_kv_transform",
+      "description": "triton_quantize_kv_transform(K, dest_locations): K is finite floating [S,H,D]; int32/int64 dest_locations is a permutation of [0,S). Per [S,H] vector, compute float32 max(abs(K))/127, quantize by truncating float32 K/scale toward zero into int8, and scatter to destinations. Zero vectors have zero quantized data and zero scale. Return (int8_data[S,H,D], float32_scales[S,H,1]); preserve inputs.",
+      "family": "quantization",
+      "legacy_sources": [
+        "standard/quantize_kv_transform"
+      ],
+      "contract_changes": "Exposes scatter destinations, requires a full permutation to prevent collisions/uninitialized rows, returns quantized values as well as scales, and defines zero-vector behavior with float32 scales.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_quantize_kv_transform"
+      },
+      "entry_point": "triton_quantize_kv_transform",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "permuted_rows",
+          "seed": 2301,
+          "args": [
+            {
+              "shape": [
+                7,
+                2,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7
+              ],
+              "dtype": "int32",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 7
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_channels",
+          "seed": 2302,
+          "args": [
+            {
+              "shape": [
+                5,
+                3,
+                17
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                5
+              ],
+              "dtype": "int64",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 5
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "zero_vectors",
+          "seed": 2303,
+          "args": [
+            {
+              "shape": [
+                4,
+                2,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "zeros"
+            },
+            {
+              "shape": [
+                4
+              ],
+              "dtype": "int32",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 4
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_bfloat16",
+          "seed": 2304,
+          "args": [
+            {
+              "shape": [
+                9,
+                2,
+                11
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                9
+              ],
+              "dtype": "int64",
+              "distribution": "permutation",
+              "low": 0,
+              "high": 9
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "blocksparse_matmul",
+      "description": "triton_blocksparse_matmul(a, b, block_mask, BLOCK_M=8, BLOCK_N=8): multiply [M,K] by [K,N] with float32 accumulation and cast to the input dtype. Keep output tiles selected by Boolean mask[ceil(M/BLOCK_M),ceil(N/BLOCK_N)], zero other tiles, and crop partial final tiles. Inputs are read-only. This is output-tile sparsity, not K-dimension sparsity.",
+      "family": "matrix_multiplication",
+      "legacy_sources": [
+        "ood/blocksparse_matmul"
+      ],
+      "contract_changes": "Makes the output-tile mask an explicit input, handles partial tiles, and states accumulation/output precision. Removes internal random mask generation.",
+      "reference": {
+        "path": "benchmark/taskpacks/references_stateful.py",
+        "symbol": "torch_blocksparse_matmul"
+      },
+      "entry_point": "triton_blocksparse_matmul",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "partial_tiles",
+          "seed": 2401,
+          "args": [
+            {
+              "shape": [
+                5,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.5
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 2,
+            "BLOCK_N": 4
+          }
+        },
+        {
+          "id": "half_rectangles",
+          "seed": 2402,
+          "args": [
+            {
+              "shape": [
+                17,
+                13
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                13,
+                11
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.6
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 8,
+            "BLOCK_N": 4
+          }
+        },
+        {
+          "id": "strided_matrices",
+          "seed": 2403,
+          "args": [
+            {
+              "shape": [
+                9,
+                5
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                5,
+                14
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                3,
+                3
+              ],
+              "dtype": "bool",
+              "distribution": "bernoulli",
+              "p": 0.5
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 4,
+            "BLOCK_N": 6
+          }
+        },
+        {
+          "id": "bfloat16_all_tiles",
+          "seed": 2404,
+          "args": [
+            {
+              "shape": [
+                7,
+                3
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                6
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                3,
+                2
+              ],
+              "dtype": "bool",
+              "distribution": "ones"
+            }
+          ],
+          "kwargs": {
+            "BLOCK_M": 3,
+            "BLOCK_N": 4
+          }
+        }
+      ]
+    }
+  ]
+}
