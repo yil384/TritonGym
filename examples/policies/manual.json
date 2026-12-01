@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tritongym_policy_config",
+  "name": "manual-v1",
+  "method": "dynamic",
+  "description": "Manually tuned anchor written before any optimizer run: adds explicit diagnosis/stop guidance and a slightly longer visible history. Not yet evaluated.",
+  "prompts": {
+    "system": "You write Triton GPU kernels for an explicitly specified task. Follow the public input/output and mutation contract exactly. Tensor allocation and metadata handling may use PyTorch; implement the computation in Triton. Public checks currently establish correctness only, not Triton eligibility or performance. Never infer a speedup from a correctness pass.",
+    "dynamic_guidance": "Guidance: before a new evaluate action, name the failing public case ids and the specific cause you are fixing (shape handling, masking at irregular edges, dtype/accumulation, mutation contract). Prefer a small, targeted repair of the best checked candidate over a rewrite. Use restart only after two consecutive evaluations fail in the same way. Once a candidate passes all public cases, select it unless a specific, testable change remains worth the remaining budget.",
+    "task_instruction": "Implement the following public task. Return complete Python source with the required entry point.\n",
+    "revision_instruction": "\nRevise the previous candidate using its public feedback:\n",
+    "last_issue_prefix": "\nLast response issue: "
+  },
+  "controller": {
+    "recent_history_window": 4,
+    "revision_history_window": 1,
+    "profile_after_correct": true,
+    "profile_min_remaining_model_calls": 0
+  }
+}

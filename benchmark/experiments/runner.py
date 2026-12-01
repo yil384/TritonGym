@@ -12,7 +12,7 @@ import sys
 from benchmark.taskpacks import core
 from scripts.plan_harness_experiments import digest
 from .models import HTTPModelBackend, ModelReply
-from . import leader_adapter, policies, profiling as profile_tools
+from . import leader_adapter, policies, policy_config as policy_configs, profiling as profile_tools
 from .session import ExperimentSession, IdentityChanged, session_identity
 
 
@@ -192,13 +192,36 @@ def _write_json(path, data):
     temporary.replace(path)
 
 
+def resolve_policy_config(config, plan):
+    """Return a non-default validated config and its hash, or (None, None).
+
+    A configuration equal in behavior to the original default policy is
+    normalized to None, so default runs keep their original identities.
+    """
+    if config is None:
+        return None, None
+    config, error = policy_configs.validate_policy_config(config)
+    if error:
+        raise ValueError(f"invalid policy config: {error}")
+    if any(job["method"] == "leader" for job in plan["jobs"]):
+        raise ValueError("policy configs cannot run Leader-SS jobs; Leader-SS keeps its frozen adapter configuration")
+    methods = {job["method"] for job in plan["jobs"] if job["method"] in policies.METHODS}
+    if methods != {config["method"]}:
+        raise ValueError(f"policy config for method {config['method']!r} cannot run plan methods {sorted(methods)}")
+    if policy_configs.is_default(config):
+        return None, None
+    return config, policy_configs.policy_sha256(config)
+
+
 def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="cpu",
-                 timeout=30, resume=False, run_ids=None, execution_mode="model_experiment", profiling=None):
+                 timeout=30, resume=False, run_ids=None, execution_mode="model_experiment", profiling=None,
+                 policy_config=None):
     from .report import comparison_signatures, read_completed_run, write_summary
 
     if execution_mode not in {"offline_smoke", "model_experiment"}:
         raise ValueError("unsupported execution mode")
     plan = load_plan(plan_path, pack_path)
+    policy_config, policy_hash = resolve_policy_config(policy_config, plan)
     profiling = copy.deepcopy(profiling)
     if profiling is not None and (not isinstance(profiling, dict)
                                   or set(profiling) != {job["task"] for job in plan["jobs"]}
@@ -227,6 +250,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
              "backends": {key: backend.identity() for key, backend in backends.items()}}
     if profiling is not None:
         group["profiling"] = profile_identities
+    if policy_hash is not None:
+        group["policy_config_sha256"] = policy_hash
     identities = {}
     metadata = {}
     common_signature = None
@@ -242,6 +267,9 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
                 "execution_mode": execution_mode}
         if profiling is not None:
             meta["profile_oracle_sha256"] = oracle_hashes
+        if policy_hash is not None:
+            meta["policy_config_sha256"] = policy_hash
+            meta["policy_config"] = copy.deepcopy(policy_config)
         if job["method"] == "leader":
             meta["leader_adapter"] = leader_adapter.adapter_identity()
         metadata[job["run_id"]] = meta
@@ -291,7 +319,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
                                     profiling=None if profiling is None else profiling[job["task"]])
         if session.identity != identities[job["run_id"]]:
             raise IdentityChanged("execution inputs changed after preflight")
-        outcome = policies.run_policy(job["method"], session)
+        outcome = (policies.run_policy(job["method"], session) if policy_config is None
+                   else policies.run_policy(job["method"], session, policy_config))
         if _sources() != sources or _hash_file(plan_path) != plan_hash:
             raise IdentityChanged("experiment sources or plan changed during execution")
         session.record_action("policy_finished", {"method": job["method"], "reason": outcome.reason,
@@ -310,6 +339,8 @@ def main(argv=None):
     parser.add_argument("--fixture", type=Path)
     parser.add_argument("--profile-config", type=Path,
                         help="Opt-in public oracle manifest and finite per-run profiling cap; CUDA only.")
+    parser.add_argument("--policy-config", type=Path,
+                        help="Optional versioned policy configuration; a default-equivalent config keeps default identities.")
     parser.add_argument("--api-key-env")
     parser.add_argument("--base-url")
     parser.add_argument("--api-version")
@@ -326,6 +357,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         plan = load_plan(args.plan, args.pack)
+        policy_config = None
+        if args.policy_config is not None:
+            policy_config, error = policy_configs.load_policy_config(args.policy_config)
+            if error:
+                raise ValueError(f"invalid policy config: {error}")
+            resolve_policy_config(policy_config, plan)
         profiling = (None if args.profile_config is None else
                       profile_tools.load_config(args.profile_config, {job["task"] for job in plan["jobs"]}))
         if profiling is not None and args.device != "cuda":
@@ -362,7 +399,7 @@ def main(argv=None):
             return 0
         summary = execute_plan(args.plan, args.pack, args.output, factory, device=args.device,
                                timeout=args.check_timeout, resume=args.resume, run_ids=args.run_ids,
-                               execution_mode=mode, profiling=profiling)
+                               execution_mode=mode, profiling=profiling, policy_config=policy_config)
         print(json.dumps({"output": str(args.output), "mode": mode,
                           "summary": str(args.output / "summary.md"), "counts": summary["counts"]}, indent=2))
         selected_ids = set(args.run_ids) if args.run_ids is not None else None

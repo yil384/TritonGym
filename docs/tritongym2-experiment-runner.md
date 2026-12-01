@@ -69,6 +69,11 @@ every method. The [compatibility record](tritongym2-leader-adapter.md) lists
 each change from `benchmark/agents/leader_agent.py`. Report the method as
 "Leader-SS (shared-session adaptation)", not as the historical agent.
 
+The policies' editable prompt text and controller settings are also available
+as a versioned configuration (`--policy-config`). Omitting it or passing the
+frozen `examples/policies/initial.json` keeps the original prompts and run
+identities. See [the bounded policy optimizer](tritongym2-policy-optimizer.md).
+
 ## Offline smoke: no credentials or model requests
 
 The fixture deliberately provides an incorrect candidate followed by a correct

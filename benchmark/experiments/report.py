@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from . import profiling as profile_tools
+from . import policy_config as policy_configs, profiling as profile_tools
 
 
 class ReportError(ValueError):
@@ -436,6 +436,14 @@ def comparison_signatures(identity):
     common.update(source_sha256=source_hashes, plan_sha256=metadata["plan_sha256"],
                   execution_mode=mode,
                   limits={key: limits[key] for key in ("max_model_calls", "max_evaluation_batches")})
+    if "policy_config_sha256" in metadata or "policy_config" in metadata:
+        # Present only for non-default policy configurations.
+        config, error = policy_configs.validate_policy_config(metadata.get("policy_config"))
+        _require(error is None and config == metadata["policy_config"]
+                 and not policy_configs.is_default(config)
+                 and metadata.get("policy_config_sha256") == policy_configs.policy_sha256(config),
+                 "invalid or mismatched policy configuration identity")
+        common["policy_config_sha256"] = metadata["policy_config_sha256"]
     common["profiling"] = profile_tools.comparison_identity(identity.get("profiling"))
     common["profile_oracle_sha256"] = metadata.get("profile_oracle_sha256")
     if identity.get("profiling") is not None:
