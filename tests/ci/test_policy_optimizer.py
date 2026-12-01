@@ -229,10 +229,111 @@ def test_valid_fenced_proposal_only_changes_editable_fields():
     assert parent == pc.default_config()
 
 
-def _outcome(objective, correct, *, evaluator_errors=0):
+@pytest.mark.parametrize("method, profiling, update, reason", [
+    ("dynamic", True, {"prompts": {"task_instruction": "X"}}, "inert_field:prompts.task_instruction"),
+    ("dynamic", True, {"prompts": {"revision_instruction": "X"}}, "inert_field:prompts.revision_instruction"),
+    ("dynamic", True, {"prompts": {"last_issue_prefix": "X"}}, "inert_field:prompts.last_issue_prefix"),
+    ("dynamic", True, {"controller": {"profile_after_correct": False}}, "inert_field:controller.profile_after_correct"),
+    ("dynamic", True, {"controller": {"revision_history_window": 4}}, "inert_field:controller.revision_history_window"),
+    ("dynamic", True, {"controller": {"profile_min_remaining_model_calls": 100}},
+     "inert_field:controller.profile_min_remaining_model_calls"),
+    # One inert edit among active ones still rejects the whole proposal.
+    ("dynamic", True, {"prompts": {"dynamic_guidance": "g", "task_instruction": "X"}},
+     "inert_field:prompts.task_instruction"),
+    ("fixed", True, {"prompts": {"dynamic_guidance": "X"}}, "inert_field:prompts.dynamic_guidance"),
+    ("fixed", True, {"controller": {"recent_history_window": 1}}, "inert_field:controller.recent_history_window"),
+    ("fixed", False, {"controller": {"profile_after_correct": False}}, "inert_field:controller.profile_after_correct"),
+    ("resampling", True, {"prompts": {"revision_instruction": "X"}}, "inert_field:prompts.revision_instruction"),
+    ("resampling", True, {"controller": {"revision_history_window": 2}},
+     "inert_field:controller.revision_history_window"),
+])
+def test_edits_to_fields_the_method_never_reads_are_rejected(method, profiling, update, reason):
+    response = json.dumps({"motivation": "m", **update})
+    config, error = optimizer.parse_proposal(response, pc.default_config(method), name="p", profiling=profiling)
+    assert config is None and error == reason
+
+
+@pytest.mark.parametrize("method, profiling, update", [
+    ("fixed", True, {"prompts": {"task_instruction": "X"}, "controller": {"profile_after_correct": False}}),
+    ("fixed", False, {"controller": {"revision_history_window": 2}}),
+    ("resampling", True, {"controller": {"profile_min_remaining_model_calls": 3}}),
+])
+def test_edits_to_active_fields_are_accepted_for_each_method(method, profiling, update):
+    response = json.dumps({"motivation": "m", **update})
+    config, error = optimizer.parse_proposal(response, pc.default_config(method), name="p", profiling=profiling)
+    assert error is None and not pc.is_default(config)
+
+
+@pytest.mark.parametrize("text", [
+    "Return raw JSON, no ``` fences.",
+    "Wrap nothing in ```python blocks; return source only.",
+])
+def test_unfenced_proposal_may_mention_code_fences_in_its_text(text):
+    response = json.dumps({"motivation": "m ```", "prompts": {"dynamic_guidance": text}})
+    config, error = optimizer.parse_proposal(response, pc.default_config(), name="p")
+    assert error is None and config["prompts"]["dynamic_guidance"] == text
+    # A single fenced block whose JSON mentions a fence marker also parses.
+    config, error = optimizer.parse_proposal("```json\n" + response + "\n```", pc.default_config(), name="p")
+    assert error is None and config["prompts"]["dynamic_guidance"] == text
+    # Plain fenced JSON keeps working.
+    fenced = "```json\n" + json.dumps({"motivation": "m", "prompts": {"dynamic_guidance": "g"}}) + "\n```"
+    assert optimizer.parse_proposal(fenced, pc.default_config(), name="p")[1] is None
+
+
+def test_inert_only_proposals_are_never_evaluated_or_promoted(tmp_path, monkeypatch):
+    """A dynamic proposal touching only unread fields cannot become a candidate."""
+    monkeypatch.setattr(core, "check_candidate", checker)
+    inert = json.dumps({"motivation": "m", "prompts": {"task_instruction": "PROMOTE-ME"},
+                        "controller": {"profile_after_correct": False}})
+    result = run(tmp_path, ListOuter([inert] * 4))
+    assert [item["rejection_reason"] for item in result["proposals"]] == [
+        "inert_field:prompts.task_instruction"] * 4
+    assert [item["origin"]["kind"] for item in result["candidates"]] == ["anchor", "anchor"]
+    assert not result["promoted"]
+    surface = json.loads(next((tmp_path / "opt/outer").glob("*.prompt.txt")).read_text())["editable_surface"]
+    assert set(surface["prompts"]) == {"system", "dynamic_guidance"}
+    assert set(surface["controller"]) == {"recent_history_window"}
+
+
+def test_manual_anchor_differing_only_in_inert_fields_is_rejected(tmp_path):
+    def edit(manifest, plan):
+        inert = pc.default_config("dynamic", name="inert-manual")
+        inert["prompts"]["task_instruction"] = "Unused by dynamic.\n"
+        (tmp_path / "inert.json").write_text(json.dumps(inert))
+        manifest["anchors"]["manual"] = {"path": "inert.json", "policy_sha256": pc.policy_sha256(inert)}
+    path, plan_path, pack, plan, manifest = setup(tmp_path, edit=edit)
+    bundle, error = optimizer.load_manifest(path, plan_path, pack)
+    assert bundle is None and "manual anchor must differ" in error
+
+
+def _outcome(objective, correct, *, evaluator_errors=0, model_errors=0):
     from fractions import Fraction
     return {"objective": optimizer._fraction(Fraction(objective)), "correct_rate": optimizer._fraction(Fraction(correct)),
-            "errors": {"evaluator_error": evaluator_errors, "model_error": 0}, "runs": 1}
+            "errors": {"evaluator_error": evaluator_errors, "model_error": model_errors}, "runs": 1}
+
+
+def test_model_errors_make_promotion_inconclusive():
+    # Incumbent lost a run to provider/transport failure: not evidence for the challenger.
+    incumbent = _candidate("inc", _outcome("1/2", "1/2", model_errors=1))
+    selected, rows = optimizer.decide_promotion(incumbent, [_candidate("ch", _outcome("1", "1"))])
+    assert selected == "inc" and rows[0]["decision"] == "inconclusive_model_error"
+    incumbent = _candidate("inc", _outcome("1/2", "1/2"))
+    selected, rows = optimizer.decide_promotion(incumbent, [_candidate("ch", _outcome("1", "1", model_errors=1))])
+    assert selected == "inc" and rows[0]["decision"] == "inconclusive_model_error"
+    # A clean later finalist can still be promoted.
+    selected, rows = optimizer.decide_promotion(incumbent, [_candidate("err", _outcome("1", "1", model_errors=1)),
+                                                            _candidate("ok", _outcome("1", "1"))])
+    assert selected == "ok" and [row["decision"] for row in rows] == ["inconclusive_model_error", "promoted"]
+
+
+def test_screening_rank_puts_infrastructure_errors_after_clean_candidates():
+    opt = optimizer._Optimizer.__new__(optimizer._Optimizer)
+    def screened(name, order, **errors):
+        outcome = _outcome("1", "1", **errors) if errors else _outcome("1/2", "1/2")
+        return {"policy_sha256": name, "order": order, "screening": outcome}
+    opt.candidates = [screened("model_err", 0, model_errors=1), screened("eval_err", 1, evaluator_errors=1),
+                      screened("clean", 2), {"policy_sha256": "skipped", "order": 3, "screening": None}]
+    assert [item["policy_sha256"] for item in opt.screening_rank()] == ["clean", "model_err", "eval_err"]
 
 
 def _candidate(name, outcome):

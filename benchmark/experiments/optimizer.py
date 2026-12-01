@@ -237,8 +237,12 @@ def load_manifest(manifest_path, plan_path, pack_path):
         loaded[name] = config
     if not configs.is_default(loaded["initial"]):
         return None, "the initial anchor must be the frozen default policy"
-    if configs.policy_sha256(loaded["manual"]) == configs.policy_sha256(loaded["initial"]):
-        return None, "the manual anchor must differ from the initial policy"
+    enabled = profiling_spec is not None
+    effective = [configs.effective_sha256(loaded[name], profiling=enabled) for name in ("initial", "manual")]
+    if any(error for _, error in effective):
+        return None, "cannot hash anchor behavior"
+    if effective[0][0] == effective[1][0]:
+        return None, "the manual anchor must differ from the initial policy in a field its method reads"
 
     budgets = manifest["budgets"]
     if not isinstance(budgets, dict) or set(budgets) != {*STAGES, "outer"}:
@@ -278,6 +282,14 @@ def load_manifest(manifest_path, plan_path, pack_path):
 
 def _extract_json_text(text):
     stripped = text.strip()
+    # A complete JSON object may legitimately mention ``` inside a string
+    # (e.g. guidance about code fences); only fall back to fenced-block
+    # extraction when the whole response is not valid JSON.
+    if configs.parse_json(stripped)[1] is None:
+        return stripped, None
+    outer = re.fullmatch(r"```(?:json)?[ \t]*\n(.*)\n[ \t]*```", stripped, re.S)
+    if outer is not None and configs.parse_json(outer.group(1).strip())[1] is None:
+        return outer.group(1).strip(), None
     if "```" in stripped:
         blocks = re.findall(r"```(?:json)?\s*\n(.*?)```", stripped, re.S)
         if len(blocks) != 1:
@@ -291,8 +303,14 @@ def _surface_violation(key):
     return lowered in IMMUTABLE_NAMES or lowered.startswith("max_") or "budget" in lowered or "limit" in lowered
 
 
-def parse_proposal(text, parent, *, name):
-    """Apply an outer-model proposal to the parent; reject any immutable edit."""
+def parse_proposal(text, parent, *, name, profiling=True):
+    """Apply an outer-model proposal to the parent; reject any immutable edit.
+
+    Edits to a field the parent's method never reads (``profiling`` says
+    whether the profile-schedule fields can be read) are rejected as
+    ``inert_field:<section>.<name>``: they cannot change behavior, so
+    evaluating them would only spend budget and invite noise promotions.
+    """
     if not isinstance(text, str) or not text.strip() or len(text.encode("utf-8")) > 200_000:
         return None, "empty_or_oversized_response"
     body, error = _extract_json_text(text)
@@ -310,6 +328,9 @@ def parse_proposal(text, parent, *, name):
     motivation = proposal.get("motivation")
     if not isinstance(motivation, str) or not motivation.strip() or len(motivation) > 4000:
         return None, "missing_or_invalid_motivation"
+    active, error = configs.active_fields(parent["method"], profiling=profiling)
+    if error:
+        return None, "invalid_parent:" + error
     changes = 0
     config = copy.deepcopy(parent)
     for section, allowed in (("prompts", configs.PROMPT_FIELDS), ("controller", configs.CONTROLLER_FIELDS)):
@@ -320,6 +341,8 @@ def parse_proposal(text, parent, *, name):
             if key not in allowed:
                 kind = "immutable_surface_violation" if _surface_violation(key) else "unknown_field"
                 return None, f"{kind}:{section}.{key}"
+            if key not in active[section]:
+                return None, f"inert_field:{section}.{key}"
             config[section][key] = value
             changes += 1
     if not changes:
@@ -441,7 +464,7 @@ def decide_promotion(incumbent, finalists):
     """Frozen promotion rule; finalists are in predeclared screening-rank order.
 
     A finalist is eligible only if both evaluations completed without
-    evaluator errors, its public correctness rate is not lower than the
+    evaluator or model (all-calls-failed) errors, its public correctness rate is not lower than the
     incumbent's, and its objective is strictly greater. Ties keep the
     incumbent; among eligible finalists the highest objective wins and ties go
     to the earlier (higher screening-ranked) finalist.
@@ -455,6 +478,10 @@ def decide_promotion(incumbent, finalists):
             row["decision"] = "not_evaluated"
         elif base["errors"]["evaluator_error"] or outcome["errors"]["evaluator_error"]:
             row["decision"] = "inconclusive_evaluator_error"
+        elif base["errors"].get("model_error") or outcome["errors"].get("model_error"):
+            # Every model call of some run failed (transport/provider). That is
+            # infrastructure noise, not evidence about either policy.
+            row["decision"] = "inconclusive_model_error"
         elif _read_fraction(outcome["correct_rate"]) < _read_fraction(base["correct_rate"]):
             row["decision"] = "rejected_correctness_constraint"
         elif _read_fraction(outcome["objective"]) <= _read_fraction(base["objective"]):
@@ -557,6 +584,8 @@ class _Optimizer:
         self.spent = {stage: {key: 0 for key in SPENT.values()} for stage in STAGES}
         self.candidates = []      # evaluation order; index 0 is the incumbent
         self.by_hash = {}
+        self.by_effective_hash = {}
+        self.profiling_enabled = bundle["profiling"] is not None
         self.outer_calls = []
 
     # -- inner evaluation through the shared runner path
@@ -588,11 +617,25 @@ class _Optimizer:
         _write_once(self.root / "policies" / (policy_hash + ".json"), config)
         self.candidates.append(candidate)
         self.by_hash[policy_hash] = candidate
+        self.by_effective_hash.setdefault(self.effective_hash(config), candidate)
         return candidate
 
+    def effective_hash(self, config):
+        value, error = configs.effective_sha256(config, profiling=self.profiling_enabled)
+        if error:
+            raise OptimizerError(error)
+        return value
+
     def screening_rank(self):
+        """Clean screenings first (no evaluator or all-calls-failed model errors).
+
+        Infrastructure failures say nothing about a policy, so a candidate
+        whose screening contains them is ranked after every clean candidate.
+        """
         evaluated = [item for item in self.candidates if item.get("screening") is not None]
-        return sorted(evaluated, key=lambda item: (-_read_fraction(item["screening"]["objective"]),
+        return sorted(evaluated, key=lambda item: (bool(item["screening"]["errors"]["evaluator_error"]
+                                                        or item["screening"]["errors"].get("model_error")),
+                                                   -_read_fraction(item["screening"]["objective"]),
                                                    -_read_fraction(item["screening"]["correct_rate"]),
                                                    item["order"]))
 
@@ -680,7 +723,8 @@ class _Optimizer:
                     "round": round_index, "proposal_index": proposal_index,
                     "parent_policy_sha256": parent["policy_sha256"],
                     "parent_policy": configs.behavior(parent["config"]),
-                    "editable_surface": configs.editable_surface(),
+                    "editable_surface": configs.editable_surface(self.manifest["method"],
+                                                                 profiling=self.profiling_enabled),
                     "objective": self.manifest["objective"],
                     "parent_development_screening": {key: parent["screening"][key]
                                                      for key in ("objective", "correct_rate", "errors", "usage")},
@@ -704,14 +748,18 @@ class _Optimizer:
                     record.update(status="invalid", rejection_reason="outer_call_failed:" + call["error_kind"])
                 else:
                     config, error = parse_proposal(call["response_text"], parent["config"],
-                                                   name=f"{self.manifest['name']}-{proposal_id}"[:64])
+                                                   name=f"{self.manifest['name']}-{proposal_id}"[:64],
+                                                   profiling=self.profiling_enabled)
                     parsed, _ = configs.parse_json(_extract_json_text(call["response_text"])[0] or "null")
                     record["proposal"] = parsed if isinstance(parsed, dict) else None
                     if isinstance(parsed, dict) and isinstance(parsed.get("motivation"), str):
                         record["motivation"] = parsed["motivation"]
                     if error:
                         record.update(status="invalid", rejection_reason=error)
-                    elif configs.policy_sha256(config) in self.by_hash:
+                    elif (configs.policy_sha256(config) in self.by_hash
+                          or self.effective_hash(config) in self.by_effective_hash):
+                        # Behaviorally identical to an earlier candidate (same
+                        # effective fields), even if an inert field differs.
                         record.update(status="invalid", rejection_reason="duplicate_policy",
                                       policy_sha256=configs.policy_sha256(config))
                     else:

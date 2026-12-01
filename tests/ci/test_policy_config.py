@@ -273,3 +273,62 @@ def test_report_rejects_tampered_or_default_policy_identity(tmp_path):
     default["metadata"]["policy_config_sha256"] = pc.policy_sha256(pc.default_config())
     with pytest.raises(ReportError, match="policy configuration"):
         comparison_signatures(default)
+
+
+INERT_VALUES = {"system": "CHANGED SYSTEM", "dynamic_guidance": "CHANGED GUIDANCE",
+                "task_instruction": "CHANGED TASK\n", "revision_instruction": "\nCHANGED REVISION\n",
+                "last_issue_prefix": "\nCHANGED ISSUE: ", "recent_history_window": 1,
+                "revision_history_window": 3, "profile_after_correct": False,
+                "profile_min_remaining_model_calls": 100}
+
+
+def _with_inert_edits(method, profiling):
+    """Default config with every field the method does not read changed."""
+    fields, error = pc.active_fields(method, profiling=profiling)
+    assert error is None
+    config = pc.default_config(method, name="inert-edits")
+    for section in ("prompts", "controller"):
+        for key in config[section]:
+            if key not in fields[section]:
+                config[section][key] = INERT_VALUES[key]
+    return config
+
+
+@pytest.mark.parametrize("method", ["dynamic", "fixed", "resampling"])
+def test_inactive_fields_do_not_change_any_model_request(tmp_path, method):
+    """ACTIVE_FIELDS must agree with what run_policy actually reads."""
+    path, pack, plan = _plan(tmp_path, (method,), calls=3)
+    factory = lambda job: runner.ScriptedBackend(FIXTURE, job)  # noqa: E731
+    runner.execute_plan(path, pack, tmp_path / "plain", factory, execution_mode="offline_smoke")
+    inert = _with_inert_edits(method, profiling=False)
+    assert pc.policy_sha256(inert) != pc.policy_sha256(pc.default_config(method))
+    runner.execute_plan(path, pack, tmp_path / "inert", factory, execution_mode="offline_smoke", policy_config=inert)
+
+    def requests(root):
+        return {run: [(row["system"], row["prompt"]) for row in rows if row["event"] == "model_started"]
+                for run, rows in _traces(root, plan).items()}
+    plain = requests(tmp_path / "plain")
+    assert plain == requests(tmp_path / "inert") and any(len(rows) > 1 for rows in plain.values())
+    # Behaviorally identical, so the effective hash matches the default's.
+    assert pc.effective_sha256(inert, profiling=False) == pc.effective_sha256(pc.default_config(method),
+                                                                              profiling=False)
+
+
+def test_active_fields_and_method_specific_surface():
+    assert pc.active_fields("dynamic") == ({"prompts": ["system", "dynamic_guidance"],
+                                            "controller": ["recent_history_window"]}, None)
+    assert pc.active_fields("fixed", profiling=False)[0]["controller"] == ["revision_history_window"]
+    assert pc.active_fields("resampling", profiling=False)[0]["controller"] == []
+    assert pc.active_fields("leader")[0] is None
+    surface = pc.editable_surface("dynamic")
+    assert set(surface["prompts"]) == {"system", "dynamic_guidance"}
+    assert set(surface["controller"]) == {"recent_history_window"}
+    # Without a method the full schema is unchanged.
+    assert set(pc.editable_surface()["prompts"]) == set(pc.PROMPT_FIELDS)
+    # The min-remaining gate is read only while profile_after_correct is true.
+    off = pc.default_config("fixed")
+    off["controller"]["profile_after_correct"] = False
+    gated = copy.deepcopy(off)
+    gated["controller"]["profile_min_remaining_model_calls"] = 7
+    assert pc.effective_sha256(off) == pc.effective_sha256(gated)
+    assert pc.effective_sha256(off) != pc.effective_sha256(pc.default_config("fixed"))

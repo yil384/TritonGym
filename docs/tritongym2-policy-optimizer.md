@@ -50,6 +50,21 @@ Prompt segments cannot contain control characters other than tab and
 newline. `policy_sha256` is the canonical SHA-256 of
 `{schema_version, method, prompts, controller}`.
 
+Each method reads only some fields (`policy_config.ACTIVE_FIELDS`, checked
+against `run_policy` request-for-request by a CPU test):
+
+| Method | Prompt fields read | Controller fields read |
+| --- | --- | --- |
+| `dynamic` | `system`, `dynamic_guidance` | `recent_history_window` |
+| `fixed` | `system`, `task_instruction`, `revision_instruction`, `last_issue_prefix` | `revision_history_window`, `profile_after_correct`*, `profile_min_remaining_model_calls`* |
+| `resampling` | `system`, `task_instruction` | `profile_after_correct`*, `profile_min_remaining_model_calls`* |
+
+\* Read only when the public profiling tool is enabled; the min-remaining
+gate is read only while `profile_after_correct` is true.
+`effective_sha256(config, profiling=...)` hashes the configuration with every
+unread field reset to its default; two configs with equal effective hashes
+send identical model requests.
+
 - `examples/policies/initial.json` is the frozen starting policy (dynamic):
   `6e42776bd2ca1dcb885c220278d15b9b2372c086e76cca1f25bc0769705a95df`.
   Tests check that running it gives the same prompts, traces, identities,
@@ -106,7 +121,7 @@ Validation enforces these rules:
 - Screening IDs must be `development`-split jobs. Selection IDs must be
   `selection_validation`-split jobs, as recorded in the validated plan.
 - The `initial` anchor must be the default policy, and `manual` must differ
-  from it.
+  from it in a field the method reads (effective hash).
 - Each stage budget must cover its required evaluations. Screening must cover
   the 2 anchors. Selection must cover the incumbent plus the finalists. Each
   evaluation costs the summed per-job limits of that stage, plus the profile
@@ -119,13 +134,16 @@ Validation enforces these rules:
 
 Objectives are exact fractions. Repeats are averaged within each task, then
 tasks are averaged. Failed, evaluator-error, and model-error runs count as
-failures.
+failures in the objective; evaluator and model errors additionally make a
+promotion comparison inconclusive (see step 6).
 
 ## Procedure (`benchmark/experiments/optimizer.py`)
 
 1. The frozen initial policy and the manual anchor are screened on the
    development jobs.
-2. Each round takes the best screening policy as its parent. Ties go to the
+2. Each round takes the best screening policy as its parent. Candidates whose
+   screening contains an evaluator error or a model error (every model call
+   of a run failed) rank after all clean candidates. Ties go to the
    earlier, simpler candidate, so the initial policy wins a tie. The outer
    model receives the parent config, the editable-surface schema, the
    parent's development objective, and summaries of **its development
@@ -140,7 +158,10 @@ failures.
    - status
 
    The following are retained and not evaluated: failed calls, invalid JSON,
-   unknown fields, out-of-range values, duplicates, and immutable-surface
+   unknown fields, out-of-range values, duplicates (same `policy_sha256` *or*
+   same effective hash as an earlier candidate), edits to a field the
+   manifest method does not read (`inert_field:<section>.<name>`; the outer
+   model is shown only the method-specific surface), and immutable-surface
    edits (for example `budgets`, `limits`, `evaluator`, `splits`, `metric`,
    `tools`, `method`, `controller.max_model_calls`). Once the outer cap is
    reached, remaining slots are recorded as `not_generated`.
@@ -152,7 +173,9 @@ failures.
    evaluated.
 5. The incumbent and the predeclared number of finalists, in screening-rank
    order, run on the selection-validation jobs.
-6. Promotion requires that both runs finished without evaluator errors, that
+6. Promotion requires that both runs finished without evaluator errors or
+   model errors (`inconclusive_evaluator_error` / `inconclusive_model_error`
+   otherwise; infrastructure failures are not policy evidence), that
    the candidate's public-correctness rate is at least the incumbent's, and
    that the frozen objective **strictly** improves. Ties keep the incumbent.
    All comparisons and rejected candidates are stored.
@@ -212,7 +235,9 @@ python scripts/optimize_policy.py --manifest examples/policies/offline-smoke-man
 ```
 
 In that smoke, all policies tie because the scripted inner model ignores
-prompts, so the incumbent is kept. The outer fixture produces one valid
+prompts, so the incumbent is kept. Outer responses are parsed as strict JSON first, so guidance text that
+mentions code fences is accepted; a single fenced JSON block is also
+accepted. The outer fixture produces one valid
 proposal, one budget-change proposal (rejected), one failed call, and one
 invalid JSON response.
 

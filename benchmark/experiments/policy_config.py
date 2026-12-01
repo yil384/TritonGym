@@ -186,11 +186,79 @@ def render(config):
     return {"prompts": dict(config["prompts"]), "controller": dict(config["controller"])}
 
 
-def editable_surface():
-    """Machine-readable description of what an outer optimizer may change."""
-    return {"prompts": {field: {"type": "string", "min_length": low, "max_length": high}
-                        for field, (low, high) in PROMPT_FIELDS.items()},
-            "controller": {field: ({"type": "boolean"} if rule[0] == "bool" else
-                                   {"type": "integer", "minimum": rule[1], "maximum": rule[2]})
-                           for field, rule in CONTROLLER_FIELDS.items()},
-            "max_total_prompt_characters": MAX_PROMPT_CHARACTERS}
+# Fields each method actually reads in policies.run_policy. Any other field is
+# inert for that method: editing it cannot change behavior. The profile
+# schedule fields are read only by fixed/resampling and only when the public
+# profiling tool is enabled; profile_min_remaining_model_calls is read only
+# while profile_after_correct is true.
+ACTIVE_FIELDS = {
+    "dynamic": {"prompts": ("system", "dynamic_guidance"),
+                "controller": ("recent_history_window",)},
+    "fixed": {"prompts": ("system", "task_instruction", "revision_instruction", "last_issue_prefix"),
+              "controller": ("revision_history_window", "profile_after_correct",
+                             "profile_min_remaining_model_calls")},
+    "resampling": {"prompts": ("system", "task_instruction"),
+                   "controller": ("profile_after_correct", "profile_min_remaining_model_calls")},
+}
+PROFILING_FIELDS = ("profile_after_correct", "profile_min_remaining_model_calls")
+
+
+def active_fields(method, *, profiling=True):
+    """Return ({"prompts": [...], "controller": [...]}, None) for fields method reads."""
+    if method not in ACTIVE_FIELDS:
+        return None, f"unknown policy method: {method!r}"
+    fields = ACTIVE_FIELDS[method]
+    controller = [field for field in fields["controller"] if profiling or field not in PROFILING_FIELDS]
+    return {"prompts": list(fields["prompts"]), "controller": controller}, None
+
+
+def effective_behavior(config, *, profiling=True):
+    """Behavior with every field the method does not read reset to its default.
+
+    Two configurations with equal effective behavior produce identical model
+    requests and control flow, so they are the same policy for search purposes.
+    """
+    fields, error = active_fields(config["method"], profiling=profiling)
+    if error:
+        return None, error
+    prompts = {key: (config["prompts"][key] if key in fields["prompts"] else DEFAULT_PROMPTS[key])
+               for key in PROMPT_FIELDS}
+    controller = {key: (config["controller"][key] if key in fields["controller"] else DEFAULT_CONTROLLER[key])
+                  for key in CONTROLLER_FIELDS}
+    if not controller["profile_after_correct"]:
+        controller["profile_min_remaining_model_calls"] = DEFAULT_CONTROLLER["profile_min_remaining_model_calls"]
+    return {"schema_version": config["schema_version"], "method": config["method"],
+            "prompts": prompts, "controller": controller}, None
+
+
+def effective_sha256(config, *, profiling=True):
+    """Return (hash of effective_behavior, None) or (None, reason)."""
+    value, error = effective_behavior(config, profiling=profiling)
+    if error:
+        return None, error
+    return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest(), None
+
+
+def editable_surface(method=None, *, profiling=True):
+    """Machine-readable description of what an outer optimizer may change.
+
+    With ``method``, only the fields that method reads are listed (see
+    ACTIVE_FIELDS); without it, every configurable field is listed.
+    """
+    prompt_names, controller_names = list(PROMPT_FIELDS), list(CONTROLLER_FIELDS)
+    if method is not None:
+        fields, error = active_fields(method, profiling=profiling)
+        if error:
+            raise ValueError(error)
+        prompt_names, controller_names = fields["prompts"], fields["controller"]
+    surface = {"prompts": {field: {"type": "string", "min_length": PROMPT_FIELDS[field][0],
+                                   "max_length": PROMPT_FIELDS[field][1]} for field in prompt_names},
+               "controller": {field: ({"type": "boolean"} if CONTROLLER_FIELDS[field][0] == "bool" else
+                                      {"type": "integer", "minimum": CONTROLLER_FIELDS[field][1],
+                                       "maximum": CONTROLLER_FIELDS[field][2]})
+                              for field in controller_names},
+               "max_total_prompt_characters": MAX_PROMPT_CHARACTERS}
+    if method is not None:
+        surface["method"] = method
+        surface["note"] = "Fields not listed are not read by this method; edits to them are rejected."
+    return surface
