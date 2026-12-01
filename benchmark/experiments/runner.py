@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import sys
 from benchmark.taskpacks import core
 from scripts.plan_harness_experiments import digest
 from .models import HTTPModelBackend, ModelReply
-from . import policies
+from . import policies, profiling as profile_tools
 from .session import ExperimentSession, IdentityChanged, session_identity
 
 
@@ -183,12 +184,21 @@ def _write_json(path, data):
 
 
 def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="cpu",
-                 timeout=30, resume=False, run_ids=None, execution_mode="model_experiment"):
+                 timeout=30, resume=False, run_ids=None, execution_mode="model_experiment", profiling=None):
     from .report import comparison_signatures, read_completed_run, write_summary
 
     if execution_mode not in {"offline_smoke", "model_experiment"}:
         raise ValueError("unsupported execution mode")
     plan = load_plan(plan_path, pack_path)
+    profiling = copy.deepcopy(profiling)
+    if profiling is not None and (not isinstance(profiling, dict)
+                                  or set(profiling) != {job["task"] for job in plan["jobs"]}
+                                  or any(not isinstance(config, dict) for config in profiling.values())):
+        raise ValueError("profiling must cover exactly the planned public tasks")
+    profile_identities = (None if profiling is None else
+                          {task: profile_tools.prepare(config, device=device) for task, config in profiling.items()})
+    oracle_hashes = (None if profile_identities is None else
+                     {task: identity["oracle_sha256"] for task, identity in profile_identities.items()})
     selected = set(run_ids) if run_ids is not None else {job["run_id"] for job in plan["jobs"]}
     if not selected or selected - {job["run_id"] for job in plan["jobs"]}:
         raise ValueError("select at least one known run id")
@@ -204,6 +214,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
              "protocol_version": plan["protocol_version"], "source_sha256": sources,
              "execution_mode": execution_mode, "device": device, "timeout": timeout,
              "backends": {key: backend.identity() for key, backend in backends.items()}}
+    if profiling is not None:
+        group["profiling"] = profile_identities
     identities = {}
     metadata = {}
     common_signature = None
@@ -219,9 +231,12 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
             raise ValueError("scripted runs must be explicitly labeled offline_smoke")
         meta = {"job": job, "plan_sha256": plan_hash, "source_sha256": sources,
                 "execution_mode": execution_mode}
+        if profiling is not None:
+            meta["profile_oracle_sha256"] = oracle_hashes
         metadata[job["run_id"]] = meta
         identity = session_identity(pack_path, job["task"], backend, job["limits"],
-                                    job["run_id"], device=device, timeout=timeout, metadata=meta)
+                                    job["run_id"], device=device, timeout=timeout, metadata=meta,
+                                    profiling=None if profiling is None else profiling[job["task"]])
         expected = {key: job[key] for key in ("run_id", "pack_sha256", "reference_sha256",
                                              "task_definition_sha256", "public_case_ids", "limits")}
         expected.update(task_id=job["task"], protocol_version=plan["protocol_version"])
@@ -261,7 +276,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
             raise IdentityChanged("experiment sources or plan changed")
         session = ExperimentSession(pack_path, job["task"], backends[job["run_id"]], job["limits"],
                                     output_root / job["run_id"], job["run_id"], device=device,
-                                    timeout=timeout, metadata=metadata[job["run_id"]])
+                                    timeout=timeout, metadata=metadata[job["run_id"]],
+                                    profiling=None if profiling is None else profiling[job["task"]])
         if session.identity != identities[job["run_id"]]:
             raise IdentityChanged("execution inputs changed after preflight")
         outcome = policies.run_policy(job["method"], session)
@@ -281,6 +297,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--provider", choices=("scripted", "deepseek", "anthropic"), required=True)
     parser.add_argument("--fixture", type=Path)
+    parser.add_argument("--profile-config", type=Path,
+                        help="Opt-in public oracle manifest and finite per-run profiling cap; CUDA only.")
     parser.add_argument("--api-key-env")
     parser.add_argument("--base-url")
     parser.add_argument("--api-version")
@@ -297,6 +315,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         plan = load_plan(args.plan, args.pack)
+        profiling = (None if args.profile_config is None else
+                      profile_tools.load_config(args.profile_config, {job["task"] for job in plan["jobs"]}))
+        if profiling is not None and args.device != "cuda":
+            raise ValueError("--profile-config requires --device cuda")
         if args.provider == "scripted":
             if args.fixture is None:
                 raise ValueError("scripted runs require --fixture")
@@ -315,12 +337,21 @@ def main(argv=None):
         if not args.execute:
             for job in plan["jobs"]:
                 factory(job)  # Configuration and fixture validation only; never reads an API key.
-            print(json.dumps({"execution_status": "not_run", "mode": mode,
-                              "reservation_totals": plan["reservation_totals"]}))
+            preview = {"execution_status": "not_run", "mode": mode,
+                       "reservation_totals": plan["reservation_totals"]}
+            if profiling is not None:
+                calls, work = 0, {}
+                for job in plan["jobs"]:
+                    identity = profile_tools.prepare(profiling[job["task"]], device="cuda")
+                    calls += identity["max_profile_calls"]
+                    for key, value in profile_tools.reservation(identity, len(job["public_case_ids"])).items():
+                        work[key] = work.get(key, 0) + value * identity["max_profile_calls"]
+                preview["profiling_reservation"] = {"max_profile_calls": calls, "work": work}
+            print(json.dumps(preview))
             return 0
         summary = execute_plan(args.plan, args.pack, args.output, factory, device=args.device,
                                timeout=args.check_timeout, resume=args.resume, run_ids=args.run_ids,
-                               execution_mode=mode)
+                               execution_mode=mode, profiling=profiling)
         print(json.dumps({"output": str(args.output), "mode": mode,
                           "summary": str(args.output / "summary.md"), "counts": summary["counts"]}, indent=2))
         selected_ids = set(args.run_ids) if args.run_ids is not None else None

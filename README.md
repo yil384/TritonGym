@@ -201,9 +201,20 @@ model transports, resource caps, and validated traces. It supports DeepSeek
 Chat Completions and Anthropic Messages without hidden request retries. A
 scripted CPU smoke example runs without credentials; live execution is explicit.
 Completed runs can be resumed without repeating model calls, while interrupted
-or inconsistent evidence is preserved for inspection. Its reports currently
-measure public correctness and recorded cost, with GPU timing/eligibility and
-private final evaluation still separate.
+or inconsistent evidence is preserved for inspection.
+
+An opt-in [public GPU profiler](docs/tritongym2-gpu-scoring.md) adds runtime
+Triton eligibility and repeated correctness/timing feedback against a pinned
+oracle. Every method uses the same tool and a separate finite profiling cap;
+the runner records its repeated work and validates the saved evidence on
+resume. These are diagnostic measurements, with no official score or private
+evaluation. Actual GPU admission, representative workloads, and measurement
+bias checks remain required before performance claims.
+
+The [example profile configuration](examples/experiments/public-profile.json)
+points to three self-contained, untuned Triton oracle sources. The runner guide
+includes their real GPU admission commands. These are starting kernels;
+CPU CI does not admit them on a GPU.
 
 ```mermaid
 flowchart TD
@@ -219,8 +230,10 @@ See the [evaluation contract](docs/tritongym2-evaluation-contract.md),
 [benchmark health findings](docs/tritongym2-benchmark-health.md). The
 [research protocol](docs/tritongym2-research-protocol.md) defines matched-budget
 comparisons, family-level splits, process-scoring experiments, and the path to
-the January draft. The legacy dataset and its scores remain versioned
-separately from these development packs.
+the January draft. The complete [Claude Code handoff](docs/CLAUDE_CODE_HANDOFF.md)
+provides server commands, the ordered implementation backlog, acceptance gates,
+and the remaining research schedule. The legacy dataset and its scores remain
+versioned separately from these development packs.
 
 New contributors can start with the [reference-test task](docs/first-contribution.md),
 which includes exact files, local checks, and a GPU verification command.

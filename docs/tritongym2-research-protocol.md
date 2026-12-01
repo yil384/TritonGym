@@ -2,6 +2,12 @@
 
 November 30, 2026. Proposed experiments, not completed results.
 
+For executable server commands, implementation gates, and the complete
+continuation brief, use the [Claude Code handoff](CLAUDE_CODE_HANDOFF.md).
+The merged public runner supplies the initial policies and accounting. The
+shared scorer/profile path must still be qualified on the actual GPU before
+it supports performance claims; no such results are established by CPU CI.
+
 ## Research question and contribution
 
 **Can a controller learn when to repair, optimize, restart, revisit, or stop,
@@ -13,9 +19,11 @@ mechanism. More tasks, a stronger model, or additional attempts alone cannot
 establish that mechanism. An ICML submission is the goal; superiority and
 awards depend on evidence and external review.
 
-Yichen owns benchmark admission, explicit inputs, reference semantics, private
-cases, and evaluation integrity. Yogya owns adapters, policies, shared execution,
-Triton eligibility, timing, and traces. See the
+Yichen leads benchmark admission, explicit inputs, reference semantics, private
+cases, and evaluation integrity. Yogya's harness contributions cover adapters,
+policies, shared execution, Triton eligibility, timing, and traces. Yichen or an
+assigned coding agent may advance either implementation track, with an explicit
+handoff and preserved contributor attribution. See the
 [evaluation contract](tritongym2-evaluation-contract.md) and
 [weekly deliverables](tritongym2-weekly-plan.md). The public pilot and expansion
 are development data; CPU checks do not certify GPU correctness or performance.
@@ -114,6 +122,11 @@ duplicated variants cannot inflate coverage. Specify aggregation before runs.
 Record model calls, input/output and available reasoning tokens, evaluation
 batches **and cases**, GPU time, wall time, compilation/warmup, failures, and
 hardware/software versions. Include planning, judging, and failed calls.
+Profiling is an additional bounded tool, with its own attempts, correctness
+sweeps, warmup, and measured calls recorded. A correctness-only manifest's
+batch reservation does not include this extra work. CUDA-event sample time is
+not total GPU occupancy; retain wall time and distinguish measured from
+unobserved costs. Do not infer zero usage from a missing provider field.
 Report outer-search cost separately and the deployment volume required to
 amortize it. Compare quality–cost curves, not only nominal call caps. Pair
 methods by task; uncertainty estimates must respect operator/family clusters
@@ -122,6 +135,39 @@ rather than treat every case or repeated timing as independent evidence.
 KernelBench transfer supports kernel-domain generality. A claim about general
 agent workloads additionally needs a non-kernel benchmark with its own trusted
 adapter; otherwise narrow the claim.
+
+## Benchmark reliability and admission
+
+Use the same frozen corpus to compare legacy and repaired verification. Include
+ordinary correct/incorrect candidates and deliberately constructed failures:
+non-finite outputs, broadcastable wrong shapes, missing in-place mutations,
+complex-component errors, and integer errors above floating-point exactness.
+Add runtime eligibility probes for pure PyTorch and dummy Triton launches
+followed by PyTorch computation. Distinguish these diagnostic probes from
+naturally generated model failures when reporting prevalence.
+
+Adjudicate disagreements against the task semantics and an independent
+calculation or reviewed implementation. Keep candidate source hashes, evaluator
+versions, outcomes, and reasons. Report both acceptance changes and whether
+method rankings change; do not infer a real-world failure rate from an
+adversarial probe corpus alone.
+
+Keep correctness cases and representative performance cases separately
+versioned. Add a task only after validating domains, deterministic reference
+behavior, strict output/mutation checks, independent oracle correctness on GPU,
+eligibility, and stable timing. Publish the admission status and exclusions.
+Legacy wrappers with the same mathematical contract remain one canonical task.
+Do not count a new shape as a new task or silently exclude a hard task after
+observing method results.
+
+The initial runtime eligibility policy and subprocess boundary are scoped
+engineering checks, not complete anti-cheating or security guarantees. State
+what is observed, which operations are allowed, and what fails closed. Final
+evaluation must add restricted execution before claiming enforced secrecy.
+The public profiler initially instruments candidate execution differently from
+the trusted oracle path. Measure that overhead and freeze a matched timing
+protocol before making paper-level speed claims; low sample dispersion alone
+does not rule out systematic measurement bias.
 
 ## Process scoring: a bounded exploration
 
@@ -155,7 +201,19 @@ calibration and downstream usefulness are demonstrated.
 | Dec 14–20 | Unseen-family and cross-benchmark transfer; freeze method and baseline choices. |
 | Dec 21–27 | Targeted ablations, uncertainty, failure analysis; optional process-scoring pilot. |
 | Dec 28–Jan 3 | Freeze code, splits, scorer, and candidate-selection rules; final evaluation and reproducibility bundle. |
-| Jan 4 | Begin the paper draft using supported claims. Verify conference deadlines separately. |
+| Jan 4–7 | Write the complete first paper draft using supported claims and actual figures. |
+| Jan 8–13 | Internal review and reproducibility check; internal abstract submission target is **Jan 13 PST**. |
+| Jan 14, 23:59 AoE | Official ICML 2027 abstract deadline, equivalent to Jan 15, 03:59 PST. |
+| Jan 15–21 | Revise the paper, appendix, limitations, and artifact instructions; regenerate every reported number. |
+| Jan 22, 23:59 AoE | Official ICML 2027 full-paper deadline. |
+
+The [official call for papers](https://icml.cc/Conferences/2027/CallForPapers)
+and [November 24 announcement](https://blog.icml.cc/2026/11/24/new-peer-review-policies-for-icml-2027/)
+were checked November 30, 2026. The deadlines convert to January **15, 03:59
+PST** for abstracts and January **23, 03:59 PST** for papers. Thus a January 15
+reference can be correct in Pacific local time; include the timezone in every
+deadline communication. Recheck official dates and author requirements before
+submission. The January 4 drafting milestone remains unchanged.
 
 **Go/no-go:** no scored admission without GPU reference/oracle checks and
 adversarial verifier regressions; no generalization claim from development

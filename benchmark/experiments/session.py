@@ -19,6 +19,7 @@ import time
 import torch
 
 from benchmark.taskpacks import core
+from . import profiling as profile_tools
 
 
 class SessionError(RuntimeError):
@@ -92,7 +93,7 @@ def _backend_redact_env(backend):
     return list(core.normalize_redact_env(()) if name is None else core.normalize_redact_env((name,)))
 
 
-def _prepare(pack_path, task_id, backend, limits, run_id, *, device, timeout, metadata):
+def _prepare(pack_path, task_id, backend, limits, run_id, *, device, timeout, metadata, profiling=None):
     if not isinstance(limits, dict) or set(limits) != set(LIMITS):
         raise ValueError("limits must specify model calls, evaluation batches, and individual case checks")
     if any(type(limits[key]) is not int or limits[key] < 1 for key in LIMITS):
@@ -123,6 +124,9 @@ def _prepare(pack_path, task_id, backend, limits, run_id, *, device, timeout, me
     _reject_credentials(metadata)
     files = {"pack": pack_path, "reference": core.REPO_ROOT / task["reference"]["path"],
              "checker": Path(core.__file__), "session": Path(__file__), "backend": Path(source)}
+    profile_identity = profile_tools.prepare(profiling, device=device)
+    if profile_identity is not None:
+        files.update({"profile_" + name: path for name, path in profile_tools.source_paths().items()})
     hashes = {key: _file_hash(path) for key, path in files.items()}
     if hashes["pack"] != hashlib.sha256(before).hexdigest() or hashes["reference"] != public["reference_sha256"]:
         raise IdentityChanged("sources changed while loading")
@@ -136,21 +140,23 @@ def _prepare(pack_path, task_id, backend, limits, run_id, *, device, timeout, me
                 "redact_env": _backend_redact_env(backend),
                 "runtime": _runtime(device), "limits": copy.deepcopy(limits),
                 "timeout": timeout, "metadata": metadata}
+    if profile_identity is not None:
+        identity["profiling"] = profile_identity
     return identity, task, public, files, hashes
 
 
 def session_identity(pack_path, task_id, backend, limits, run_id, *, device="cpu",
-                     timeout=30, metadata=None):
+                     timeout=30, metadata=None, profiling=None):
     """Compute resume identity without creating files or calling the backend."""
     return _prepare(pack_path, task_id, backend, limits, run_id, device=device,
-                    timeout=timeout, metadata=metadata)[0]
+                    timeout=timeout, metadata=metadata, profiling=profiling)[0]
 
 
 class ExperimentSession:
     def __init__(self, pack_path, task_id, backend, limits, output_dir, run_id, *,
-                 device="cpu", timeout=30, metadata=None):
+                 device="cpu", timeout=30, metadata=None, profiling=None):
         prepared = _prepare(pack_path, task_id, backend, limits, run_id, device=device,
-                            timeout=timeout, metadata=metadata)
+                            timeout=timeout, metadata=metadata, profiling=profiling)
         self._identity, self._task, self._public, self._files, self._hashes = prepared
         self._backend = backend
         self._limits = copy.deepcopy(limits)
@@ -164,6 +170,13 @@ class ExperimentSession:
         self._finished = False
         self._terminal_failure = None
         self._checks = {}
+        self._profiles = {}
+        self._profile_config = copy.deepcopy(profiling)
+        self._profile_usage = None
+        if profiling is not None:
+            (self.output_dir / "profiles").mkdir()
+            (self.output_dir / "profiles/oracle.py").write_text(profiling["oracle_code"], encoding="utf-8")
+            self._profile_usage = profile_tools.empty_usage(self._identity["profiling"], len(self._task["cases"]))
         self._usage = {key: 0 for key in (
             "model_calls", "model_calls_failed", "evaluation_batches", "individual_case_checks",
             "case_results_returned", "evaluation_failures", "known_input_tokens",
@@ -176,6 +189,10 @@ class ExperimentSession:
     @property
     def identity(self):
         return copy.deepcopy(self._identity)
+
+    @property
+    def profiling_enabled(self):
+        return self._profile_usage is not None
 
     def _emit(self, event, **payload):
         record = {"sequence": self._sequence, "event": event,
@@ -200,6 +217,12 @@ class ExperimentSession:
             raise IdentityChanged("backend credential environment configuration changed")
         if core.task_fingerprints(self._task)["task_definition_sha256"] != self._identity["task_definition_sha256"]:
             raise IdentityChanged("task definition changed")
+        if self.profiling_enabled:
+            oracle = self.output_dir / "profiles/oracle.py"
+            if (not oracle.is_file() or _file_hash(oracle) != self._identity["profiling"]["oracle_sha256"]
+                    or profile_tools.prepare(self._profile_config, device=self._identity["runtime"]["device"])
+                    != self._identity["profiling"]):
+                raise IdentityChanged("profiling configuration or oracle changed")
 
     def _ensure_open(self, *, allow_terminal=False):
         if self._finished:
@@ -344,7 +367,53 @@ class ExperimentSession:
         self._usage["case_results_returned"] += len(report["cases"])
         self._usage["evaluation_failures"] += int(not report["all_correct"])
         self._checks[digest] = copy.deepcopy(report)
+        # A fresh single invocation cannot undo a repeated-call failure for
+        # unchanged source. Positive timings are stale after any new check.
+        if self._profiles.get(digest, {}).get("candidate_correctness") is not False:
+            self._profiles.pop(digest, None)
         self._emit("check_finished", attempt=attempt, report=report)
+        self._assert_unchanged()
+        return copy.deepcopy(report)
+
+    def profile(self, candidate_sha256):
+        """Profile a previously passing public candidate with a separate hard cap."""
+        self._ensure_open()
+        if not self.profiling_enabled:
+            raise SessionError("profiling was not enabled for this run")
+        identity = self._identity["profiling"]
+        if self._profile_usage["profile_calls"] >= identity["max_profile_calls"]:
+            self._emit("budget_denied", resource="profile_calls", required=1)
+            raise BudgetExceeded("profile_calls")
+        profile_tools.charge(self._profile_usage, identity, len(self._task["cases"]))
+        attempt = self._profile_usage["profile_calls"]
+        if (not isinstance(candidate_sha256, str) or candidate_sha256 not in self._checks
+                or not self._checks[candidate_sha256]["all_correct"]
+                or self._profiles.get(candidate_sha256, {}).get("candidate_correctness") is False):
+            profile_tools.account_invalid(self._profile_usage)
+            self._emit("profile_error", attempt=attempt, kind="invalid_candidate", profiler_called=False)
+            raise SessionError("profile requires a publicly correct candidate checked in this run")
+        path = self.output_dir / "candidates" / (candidate_sha256 + ".py")
+        if not path.is_file() or _file_hash(path) != candidate_sha256:
+            raise IdentityChanged("saved candidate source changed")
+        self._emit("profile_started", attempt=attempt, candidate_sha256=candidate_sha256,
+                   source_path=str(path.relative_to(self.output_dir)), oracle_path="profiles/oracle.py",
+                   reservation=profile_tools.reservation(identity, len(self._task["cases"])))
+        try:
+            report = profile_tools.scoring.profile_candidate(
+                copy.deepcopy(self._task), path.read_bytes().decode("utf-8"), self._profile_config["oracle_code"],
+                protocol_version=self._identity["protocol_version"], device="cuda",
+                settings=identity["settings"], timeout=identity["timeout"],
+                max_input_elements=identity["max_input_elements"], redact_env=self._identity["redact_env"])
+            report = _json_copy(report)
+            failure = profile_tools.validate_report(report, self._identity, candidate_sha256)
+        except Exception as exc:
+            report = profile_tools.failure_report(self._identity, candidate_sha256, type(exc).__name__)
+            failure = "evaluator_error"
+        if failure:
+            self._terminal_failure = failure
+        profile_tools.account(self._profile_usage, report)
+        self._profiles[candidate_sha256] = copy.deepcopy(report)
+        self._emit("profile_finished", attempt=attempt, report=report)
         self._assert_unchanged()
         return copy.deepcopy(report)
 
@@ -359,6 +428,8 @@ class ExperimentSession:
         usage["wall_seconds"] = (self._ended if self._ended is not None else time.monotonic()) - self._started
         usage["returned_models"] = sorted(self._returned_models)
         usage["terminal_status"] = self._terminal_failure
+        if self.profiling_enabled:
+            usage["profiling"] = profile_tools.snapshot(self._profile_usage)
         return usage
 
     def finish(self, code, *, status="completed"):
@@ -379,8 +450,11 @@ class ExperimentSession:
                 stream.flush()
                 os.fsync(stream.fileno())
             selected = {"candidate_sha256": digest, "source_path": str(path.relative_to(self.output_dir)),
-                        "submission_path": "submission.py", "public_correct": self._checks[digest]["all_correct"],
+                        "submission_path": "submission.py", "public_correct": profile_tools.selected_correct(
+                            self._checks[digest], self._profiles.get(digest)),
                         "check": copy.deepcopy(self._checks[digest])}
+            if digest in self._profiles:
+                selected["profile"] = copy.deepcopy(self._profiles[digest])
         status = self._terminal_failure or status
         self._ended = time.monotonic()
         self._emit("session_finished", status=status,
@@ -389,8 +463,8 @@ class ExperimentSession:
         result = {"schema_version": 1, "run_id": self._identity["run_id"], "status": status,
                   "identity": self.identity, "identity_sha256": _digest(self._identity),
                   "usage": self.snapshot(), "selected_candidate": selected,
-                  "scored_submission": False, "timing_status": "not_measured",
-                  "triton_eligibility": "not_checked", "private_evaluation": "not_run",
+                  "scored_submission": False, "private_evaluation": "not_run",
+                  **profile_tools.selected_metadata(selected.get("profile") if selected else None),
                   "trace_sha256": _file_hash(self._trace)}
         temporary = self.output_dir / "result.json.tmp"
         with temporary.open("x", encoding="utf-8") as stream:
