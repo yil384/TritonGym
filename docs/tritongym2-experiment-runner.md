@@ -10,7 +10,7 @@ final evaluation and outer-loop policy optimization are separate stages.
 ```mermaid
 flowchart TD
     P["Pinned experiment plan"] --> R["Runner and identity checks"]
-    R --> C["Dynamic, fixed, or resampling policy"]
+    R --> C["Dynamic, fixed, resampling, or Leader-SS policy"]
     C --> S["Budgeted public session"]
     S --> M["Single-attempt model transport"]
     S --> E["Isolated public correctness check"]
@@ -29,6 +29,7 @@ flowchart TD
 | `fixed` | Repeatedly generate, check, and revise within the same hard caps; when profiling is enabled, profile correct candidates until its cap. | Previous candidate and public correctness/profile feedback. |
 | `resampling` | Generate independent candidates from the original task prompt. | No earlier candidate or verifier feedback in subsequent generation prompts. |
 | `dynamic` | A model chooses `evaluate`, `restart`, `select`, or `stop` through validated JSON, plus `profile` when enabled. | Remaining resources, recent public trajectory, and the best checked candidate's hash. |
+| `leader` (opt-in) | Leader-SS: the historical Leader workflow (analysis, generation, check, profile when enabled, optimization analysis; at most four iterations), with every call routed through the session. | Leader's own prompts: the public contract, recent errors, analysis recommendations, and a code diff. |
 
 Dynamic `evaluate` includes complete candidate source in the decision, so one
 model response can choose and propose a candidate. `restart` clears visible
@@ -55,8 +56,18 @@ feedback. Its measured evidence is used only for selection. Dynamic profile
 decisions consume a model call as well as a separately charged profile attempt.
 
 These are initial policies for a controlled comparison, not evidence of an
-optimized or superior harness. The legacy Leader is not silently substituted
-with one of them; a Leader plan needs a shared-session adapter before execution.
+optimized or superior harness.
+
+`leader` is scheduled only when it is requested explicitly with
+`--methods dynamic fixed resampling leader`. The default 27-run plan and its
+hash are unchanged. Leader-SS uses the same caps, model settings, cases,
+checker, and profiler as the other methods. Its analysis calls count as model
+calls. Its historical abstract costs are not used. Its prompts, control
+constants, and pinned historical source hash are part of the run identity and
+are recorded as the first trace action. Web search is disabled, as it is for
+every method. The [compatibility record](tritongym2-leader-adapter.md) lists
+each change from `benchmark/agents/leader_agent.py`. Report the method as
+"Leader-SS (shared-session adaptation)", not as the historical agent.
 
 ## Offline smoke: no credentials or model requests
 
@@ -77,7 +88,11 @@ python -m benchmark.experiments.runner \
 ```
 
 This schedules three tasks by three policies: nine runs, up to eighteen model
-fixture calls and eighteen evaluation batches. Every task has four public
+fixture calls and eighteen evaluation batches. Adding `--methods dynamic fixed
+resampling leader` also runs Leader-SS. Its fixture answers analysis prompts
+with fixed text and generation prompts with the same candidates. With two
+calls per run, Leader-SS spends both on analysis and the first, wrong
+candidate. CI's three-method smoke is unchanged. Every task has four public
 cases. CI runs this path and publishes the evidence with its test artifacts.
 All reports are labeled `offline_smoke`, with Triton eligibility and timing
 still unchecked/unmeasured.

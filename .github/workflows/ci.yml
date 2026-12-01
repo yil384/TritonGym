@@ -57,6 +57,18 @@ jobs:
             --pack benchmark/taskpacks/development.json --device cpu \
             --output reports/development-cpu.json
 
+      - name: Check and validate public performance cases
+        # Full-size CPU reference health and float64 semantic cross-check
+        # (about 45 s single-threaded). No GPU execution, oracle, or timing.
+        run: |
+          python scripts/build_performance_pack.py --check
+          python -m benchmark.taskpacks.admission
+          python -m benchmark.taskpacks.cli validate \
+            --pack benchmark/taskpacks/performance.json --device cpu \
+            --output reports/performance-cpu.json
+          python -m benchmark.taskpacks.performance cpu-semantics --full-size \
+            --output reports/performance-cpu-semantics.json
+
       - name: Generate experiment plan without executing models
         run: |
           python scripts/plan_harness_experiments.py \
@@ -110,6 +122,8 @@ jobs:
             reports/cpu-tests.xml
             reports/taskpack-cpu.json
             reports/development-cpu.json
+            reports/performance-cpu.json
+            reports/performance-cpu-semantics.json
             reports/example-plan.json
             reports/smoke-plan.json
             reports/experiment-smoke/

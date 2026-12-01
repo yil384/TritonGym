@@ -1,0 +1,961 @@
+{
+  "schema_version": 1,
+  "protocol_version": "tritongym-2-development-v2",
+  "identity": {
+    "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+    "checker_sha256": "d45fe388c5e4f7fd7740476a394115629a082f454bd70cc01350ffa6bc9aa00e",
+    "gpu_runner_sha256": "825c0f584f6536150870e82867dc5bf241473c88070ce581878d532ae844aabc",
+    "references": {
+      "add": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "log_softmax": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "matmul": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "dropout": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "dequantize_rowwise": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "adam_update": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "per_block_int8": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "fused_bias_gelu": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "masked_softmax": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "segmented_sum": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "cache_transform": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "embedding": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "cross_entropy_loss": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "fast_ce_loss": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "token_attn_llama2": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "multinomial_sampling": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "paged_kv_cache_update": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+      "flash_decode2": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+      "quantize_kv_transform": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+      "blocksparse_matmul": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d"
+    },
+    "environment": {
+      "python": "3.13.9",
+      "torch": "2.10.0+cu128",
+      "cuda_runtime": "12.8",
+      "cuda_available": true,
+      "triton": "3.6.0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "compute_capability": [
+        9,
+        0
+      ],
+      "memory_bytes": 85017493504
+    },
+    "mode": "reference_only",
+    "timeout": 120,
+    "max_input_elements": 16777216
+  },
+  "status": "passed",
+  "all_gpu_correct": true,
+  "leaderboard_ready": false,
+  "timing_status": "not_measured",
+  "triton_eligibility": "not_checked",
+  "tasks": [
+    {
+      "task_id": "add",
+      "family": "elementwise",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "small_square",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "irregular_half",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transposed_float",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "vector_bfloat16",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "add",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "512154d78c4cfad5f588ea7b2ea20b63e0613d444675faa2417b3fab9e08dac7",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "97294de4a2ec06223c39bce0daa2fa31e47660dcf5d7472af2e82e4151abd2f9",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "log_softmax",
+      "family": "normalization",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "odd_width",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_width",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transposed_middle_axis",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "batched_last_axis",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "log_softmax",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "5c65480185da7c79580e056254ea6111dd857a41d5ba56f6184fed178eaea92c",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "ae5c7485af30d1d30fe83cc4ac3caf47b20e62f5f4e206d2b052e9a3acb12ace",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "matmul",
+      "family": "matrix_multiplication",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "square",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "rectangular_half",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_inputs",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transpose_flags",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "matmul",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "fb3f1fe69e9610d98c815ede8d040856edb7174be0842d9ed7880b104d16e46f",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "3b1ea358524c1f095ce2ad17f5b2b324b5414ea49462ec94a5c4b39aea9f5419",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "dropout",
+      "family": "elementwise",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "mixed_bool_mask",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "sparse_half_mask",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "keep_all",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_mask",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "dropout",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "2e2809ef83735a099fa94d727ed20f1ffb767e4ba4a075f3252b281097238a46",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "18382fa4588f3be2252901736899c9cd30cb2159b6d186e0daa929bc8a3260ac",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "dequantize_rowwise",
+      "family": "quantization",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "int8_domain",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "tail_columns",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "one_row",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_int8",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "dequantize_rowwise",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "6779c95c2260b70feddd70773845893da5994be974650f8fb317f373c0014735",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "99e4b57cbc7062005a161c45ee5de017b453dbc8e53ff77cc55d63ce493dec78",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "adam_update",
+      "family": "optimizer",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "vector_update",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "matrix_update",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_update",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_update",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "adam_update",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "15b896fd6885d166d766296234db166a0272a152a568d50d680dfbd447c8b615",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "f3d7049f57b216dfbeb0c9b3dbd7cb3f84f595f6c1c29f4bec7e1b05ec9eaedf",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "per_block_int8",
+      "family": "quantization",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "partial_blocks",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_batched",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "one_block",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_blocks",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "per_block_int8",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "2f70d3e92b72071f99077c2ec9b233663bbf4e8cdee3d95d119ad896cc2f675d",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "184a25d908136932030a3f145cb85f0c6b2259a4430762bff51af75bf8a4ef97",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "fused_bias_gelu",
+      "family": "activation",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "odd_width",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_bias",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "batched_bias",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "bfloat16_strided",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "fused_bias_gelu",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "01e7635f74f319a55158ac1dfc2a057beee192bb8a6593227684e94fd9483b66",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "32c10f26b36d64f1091e097be41b0439946cf45e20bc41aafd2c74cba9ff3a59",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "masked_softmax",
+      "family": "normalization",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "mixed_mask",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_sparse_mask",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "all_kept",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_sparse_rows",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "masked_softmax",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "9be6e686aadc21b92bcb1a5f7b26c1083f0016d8239388be5725afa6ee37b25b",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "4cd4b9401a1d5a3961942ec3b6d32a47b6eb58689e41ad78775246afc7fc5d4e",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "segmented_sum",
+      "family": "indexed_reduction",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "unsorted_ids",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_rows",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "missing_segments",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_rows",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "segmented_sum",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "27e397720e47147681c58584a2a891e678020ecea252d06e348729d18dbc996b",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "2883f88809aedfe5d3046f22de7f5efffd1784e80bb2e29ec0b7e9c667cfa8cb",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "cache_transform",
+      "family": "indexed_gather",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "decode_odd",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "prompt_half",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "prompt_strided",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "single_position",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "cache_transform",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "8c3ea9b21a4ce6502f05be814f1458507749c06bfaaab81dca122bd83cf33d12",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "049f82b9dc67d24e8094a8045dbcaf06a1cb33a0bb42a68d98cf9e74d6a10a84",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "embedding",
+      "family": "indexed_gather",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "mixed_ids",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "offset_half",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_table",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "singleton_table",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "embedding",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "a8661e26cdfd31ff313757af18be88cc22e9bc240742d2109d25e084e28a953e",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "5ade9e62cbd13bdc3d0448b5caa8de835fae36168d280918b7ad15dadd73357e",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "cross_entropy_loss",
+      "family": "cross_entropy",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "explicit_labels",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_smoothed",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_regularized",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "all_ignored",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "cross_entropy_loss",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "6d275910b9297be68cbd9b6f6684f307572f7046da6074a8faa8bf4ddae9e520",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "4781f315f44a3425f6d7afa13fdd6e73b2cf186a1f27f19ef44cf437ea65ef00",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "fast_ce_loss",
+      "family": "cross_entropy",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "mean_loss",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_scaled_capped",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_explicit_count",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "all_ignored",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "fast_ce_loss",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "c66788b9b2a27b37fc5f81e04ac377aa14b223a3c62065b09d45ab0198120b1e",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "c98e2812375f9e1217a866b13641d50774dcd0166fba39e4d4e91729a5013814",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "token_attn_llama2",
+      "family": "attention",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "indexed_scores",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_longer_cache",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_short_sequence",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "zero_lengths",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "token_attn_llama2",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "333f7d31f87080380d281118022fc933105581b5aec1d2a2534235771d15ddd0",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "73b8694e0272e09645613881da6232b397814d2e3b52557bc46456e44b3b7919",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "multinomial_sampling",
+      "family": "categorical_sampling",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "random_logits",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_logits",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "uniform_categories",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "single_category",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "multinomial_sampling",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "928178585d1c54ee32214c1c7f603496a782f91766819df64fdd106f38a5b974",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "3373c334a636f999966acde8a33a5ab2eb20bf6e4d89ed4d638d224cd88131d2",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "paged_kv_cache_update",
+      "family": "cache_update",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "distinct_widths",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_partial_pages",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_inputs_and_cache",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "last_slot_bfloat16",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "paged_kv_cache_update",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "a09bb7b7c5b4157793bc40f29eb7580d1a155df53dd48721af9af69e93e12a91",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "aee72799e0611eb99a4e4045da70ca0cd4fe020289584c5631ce8fce347e6040",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "flash_decode2",
+      "family": "attention",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "full_and_partial",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_zero_and_tail",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_phi_block_size",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "bfloat16_zero_and_full",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "flash_decode2",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "e114c9970e43587d62cb6dbb01cea0f3ec7fd31c55656d3737ccb64fae90d4c3",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "e611361657cb17dad53e4a7882bafb287a2a9c7a5718a529fc67286b6c0110af",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "quantize_kv_transform",
+      "family": "quantization",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "permuted_rows",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_channels",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "zero_vectors",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_bfloat16",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "quantize_kv_transform",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "d4c664b837213542aa6f041a403ea5b226a1ceafd1dfc0c691a80176fb0ff96f",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "3e9875d68b062ac3972c5df2e20859c1bbe4e776b5ff0d2c317297509c9bd4de",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "blocksparse_matmul",
+      "family": "matrix_multiplication",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "partial_tiles",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "half_rectangles",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "strided_matrices",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "bfloat16_all_tiles",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "blocksparse_matmul",
+        "protocol_version": "tritongym-2-development-v2",
+        "candidate_sha256": "78ea21f9aae680ebea30e4d16654f822316e4507dfada3d325aa6b0545f79501",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 4,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "09c66693b9e5c4a3b3a446ee473cba2272447340e501fa6e08068b81677bf5ce",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    }
+  ],
+  "task_count": 20,
+  "pending_qualification": [
+    "oracle_correctness",
+    "triton_eligibility",
+    "timing",
+    "private_evaluation"
+  ]
+}

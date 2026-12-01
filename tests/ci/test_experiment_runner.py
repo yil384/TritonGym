@@ -202,10 +202,22 @@ def test_mixed_backend_config_is_rejected_before_first_model_call(tmp_path):
     assert not (tmp_path / "runs").exists()
 
 
-def test_leader_is_not_silently_replaced_by_another_method(tmp_path):
+def test_leader_is_not_silently_replaced_by_another_method(tmp_path, monkeypatch):
+    from benchmark.experiments import leader_adapter
     path, pack, plan = setup_plan(tmp_path, methods=("leader",))
-    with pytest.raises(ValueError, match="Leader requires"):
-        runner.execute_plan(path, pack, tmp_path / "runs", lambda job: pytest.fail("backend constructed"))
+    monkeypatch.setattr(core, "check_candidate", correct_checker)
+    entered = []
+    original = leader_adapter.run_leader
+    monkeypatch.setattr(leader_adapter, "run_leader", lambda session: entered.append(1) or original(session))
+    def baseline(*args, **kwargs):
+        pytest.fail("Leader dispatched to a baseline schedule")
+    monkeypatch.setattr(runner.policies, "decode_source", baseline)
+    monkeypatch.setattr(runner.policies, "decode_decision", baseline)
+    backends = []
+    runner.execute_plan(path, pack, tmp_path / "runs", factory_list(backends))
+    assert entered == [1]
+    result = json.loads((tmp_path / "runs" / plan["jobs"][0]["run_id"] / "result.json").read_text())
+    assert result["identity"]["metadata"]["leader_adapter"]["label"] == "Leader-SS (shared-session adaptation)"
 
 
 def test_cli_preview_neither_calls_provider_nor_creates_output(tmp_path, monkeypatch, capsys):

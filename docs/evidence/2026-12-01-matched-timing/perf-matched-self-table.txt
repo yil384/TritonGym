@@ -1,0 +1,32 @@
+task/case                                         K   orc ms         c/o r1         c/o r2 in tol r1/r2
+add/flat_4m_fp32                                  5   0.0353          0.998          0.968          T/T
+add/activation_1024x4096_bf16                     5   0.0344          0.996          1.011          T/T
+add/activation_512x8192_fp16                      5   0.0332          1.004          1.000          T/T
+add/prime_tail_fp16                               5   0.0337          1.004          0.988          T/T
+add/odd_rows_2047x2049_fp32                       5   0.0688          1.016          1.177          T/T
+add/transposed_lhs_2049x2047_fp32                 5   0.0555          1.003          0.996          T/T
+add/transposed_both_1531x2731_bf16                5   0.0853          0.997          0.996          T/T
+add/batched_7x1025x583_fp16                       5   0.0502          0.994          0.997          T/T
+log_softmax/attention_rows_2048x4096_fp16         4   0.0504          1.010          1.003          T/T
+log_softmax/hidden_rows_1024x8192_fp32            4   0.0447          1.002          1.020          T/T
+log_softmax/vocab_slice_512x16384_bf16            4   0.0422          0.998          0.985          T/T
+log_softmax/odd_width_2731x3071_fp32              4   0.0454          1.000          1.021          T/T
+log_softmax/near_limit_width_601x13001_fp16       4   0.0405          0.998          1.024          T/T
+log_softmax/many_short_rows_131071x63_fp32        4   0.1005          0.997          1.002          T/T
+log_softmax/column_axis_4096x2047_fp32            4   0.2257          0.999          0.999          T/T
+log_softmax/transposed_storage_dim0_8191x1023_fp16    4   0.1689          0.998          0.997          T/T
+log_softmax/middle_axis_32x1999x131_fp32          4   0.2185          1.000          1.000          T/T
+log_softmax/batched_16x255x2049_bf16              4   0.0423          1.009          0.987          T/T
+matmul/square_1024_fp16                           5   0.2174          1.001          0.999          T/T
+matmul/square_2048_fp16                           1   1.6318          1.000          1.001          T/T
+matmul/square_2048_fp32                           1   1.2687          0.999          1.000          T/T
+matmul/square_1536_bf16                           2   0.6954          1.001          1.000          T/T
+matmul/linear_512x4096_by_weight_1024x4096_fp16    1   1.3995          1.000          0.999          T/T
+matmul/decode_m16_k4096_n2032_fp16                7   0.0630          0.994          1.001          T/T
+matmul/k_tail_3000x1100x4000_bf16                 1   2.5235          1.000          1.001          T/T
+matmul/odd_strided_1531x1023x2047_fp32            1   2.2100          1.000          0.997          T/T
+matmul/transpose_flags_2051x1027x1999_fp16        1   2.9500          1.000          1.002          T/T
+add median ratio 0.998 range [0.968, 1.177] n=16
+log_softmax median ratio 1.000 range [0.985, 1.024] n=20
+matmul median ratio 1.000 range [0.994, 1.002] n=18
+statuses [('add', 'measured'), ('log_softmax', 'incomplete'), ('matmul', 'measured')] [('add', 'incomplete'), ('log_softmax', 'measured'), ('matmul', 'measured')]

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "max_profile_calls": 3,
+  "settings": {
+    "warmup_iterations": 5,
+    "measured_iterations": 20,
+    "max_relative_iqr": 0.25
+  },
+  "timeout": 900,
+  "max_input_elements": 8388608,
+  "oracles": {
+    "add": "oracles/add.py",
+    "log_softmax": "oracles/log_softmax.py",
+    "matmul": "oracles/matmul.py"
+  }
+}

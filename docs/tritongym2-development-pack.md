@@ -32,6 +32,10 @@ Each of the ten additions has four cases. Cases cover valid input domains,
 irregular shapes, selected precision modes, and boundary behavior. They are
 small enough for CI and are not a representative performance suite. Legacy
 Triton oracles may require signature and semantic changes before reuse.
+The separately versioned [performance pack](tritongym2-performance-pack.md)
+reuses the `add`, `log_softmax`, and `matmul` contracts with large and awkward
+cases. Per-task admission status for both packs is in
+`benchmark/taskpacks/admission.json`.
 
 ## Build and validate locally
 
@@ -126,6 +130,8 @@ deterministic provider behavior.
 
 Family metadata keeps close variants together. `--validation-families` splits
 the entire public pack for development/selection, while `--operators` chooses
-jobs to schedule. This does not create a hidden final suite. Follow the
+jobs to schedule. This does not create a hidden final suite. A proposed
+(not yet frozen) family split manifest with leak checks is described in
+[the split proposal](tritongym2-splits.md). Follow the
 [research protocol](tritongym2-research-protocol.md) for matched-budget controls,
 outer-optimization cost, family-disjoint transfer, and process-scoring trials.
