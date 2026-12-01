@@ -5,6 +5,15 @@ December 1, 2026. Implements the infrastructure for handoff Section 4,
 results below are probe results and a CPU-interpreter diagnostic. They are
 not GPU results, prevalence estimates or adjudicated findings.
 
+**P1 gate status: not met.** The gate requires disagreements adjudicated
+against semantics. All 69 disagreement rows (11 probe, 58 natural) are
+`unadjudicated`, and the natural numbers come only from Triton's CPU
+interpreter. This track delivers tooling plus a diagnostic run. Remaining
+steps: (1) `--device cuda` on the same frozen corpus
+(`corpus_sha256 66a80d5a…`); (2) the uncapped corpus; (3) two independent
+semantic reviews of the sheet. Agreement rates and ranking claims wait for
+all three.
+
 ## What is compared
 
 The legacy scoring path is `benchmark/eval` (`tools._make_evaluator`,
@@ -39,10 +48,14 @@ legacy `data_v2`/`data_ood_v2` spec files are identical at the `legacy` and
 2. **Score.** Every (candidate, revision) pair runs in its own process with
    a timeout, one torch thread, and Triton/inductor caches and `TMPDIR` inside
    the study directory. Records go to `results/<label>.<device>.jsonl`. Pairs
-   already recorded for the same commit, source hash and worker-mode protocol
+   already recorded for the same commit, source hash, worker-mode protocol
    (`score-v1`, `independent-v2` in `study.py`; bump it when a mode's behaviour
-   changes) are not rerun. Externally killed workers are rerun. Each record also
-   keeps the exact worker file hash.
+   changes) and `--triton-interpret` setting are not rerun. A recorded timeout
+   is retried when `--timeout` is larger than the one it ran under.
+   Externally killed workers are rerun. Each record also keeps the exact
+   worker file hash. `report` and `independent` read only records made under
+   their own `--triton-interpret` setting, so interpreter and non-interpreter
+   results never mix; `report.json` lists the settings under `execution`.
 3. **Independent recomputation** (`worker.py independent`). This step imports
    no evaluator revision. It rebuilds the legacy inputs (seed 42, standard
    normal, first shape case), evaluates the reference in `float64` on the CPU,
@@ -63,18 +76,29 @@ legacy `data_v2`/`data_ood_v2` spec files are identical at the `legacy` and
 A cause explains why two revisions decided differently. It is not a
 correctness verdict. Each cause is derived from the rejecting revision's own
 message and, where needed, the independent recomputation:
-`wrong_shape_broadcast`, `nonfinite`, `missing_mutation` (newer rejects; the
-reference mutates inputs the candidate leaves unchanged), `shared_input_aliasing`
-(the reference mutates inputs; any other disagreement), `dtype_complex_cast`,
-`integer_precision_above_2_53`, `integer_exactness`, `tolerance_only`,
-`nondeterministic_reference`, `crash_timeout`, `evaluator_error`.
+`wrong_shape_broadcast`, `nonfinite`, `non_tensor_output` (e.g. "expected a
+tensor, got int"), `missing_mutation` (newer rejects; the reference mutates
+inputs the candidate leaves unchanged), `shared_input_aliasing` (the reference
+mutates inputs; any other disagreement), `candidate_input_mutation` (the
+candidate mutates inputs the reference leaves alone), `dtype_complex_cast`,
+`integer_precision_above_2_53`, `integer_exactness`, `tolerance_only` (the
+rejecting error is at most 10× the 1e-2 tolerance), `large_error_not_reproduced`
+(a larger rejecting error that one fresh-input `float64` run does not
+reproduce), `large_error`, `nondeterministic_reference`, `crash_timeout`,
+`evaluator_error`.
 
 ### Adjudication
 
 Every sheet row starts with `semantic_verdict: "unadjudicated"`. Allowed values
 are `semantically_correct`, `semantically_incorrect`, and `contract_ambiguous`.
 `auto_suggestion` comes only from the `float64` recomputation. Neither
-revision's verdict is treated as ground truth. Regenerating the report keeps
+revision's verdict is treated as ground truth. Input state counts: when the
+returned values match `float64` but the candidate does not reproduce an
+argument the reference mutates, or mutates an argument the reference leaves
+alone, the suggestion is `manual_review_reference_mutation_not_reproduced` or
+`manual_review_candidate_mutates_inputs_reference_does_not`, never
+`consistent`. No evaluator revision checks mutation, which is a gap relative
+to research-protocol hypothesis 1. Regenerating the report keeps
 any filled `semantic_verdict`, `adjudicator` and `adjudication_notes` for an
 unchanged source hash. Probe rows also carry the probe's construction label.
 That label states what the probe was built to be; it is not an adjudication.
@@ -82,6 +106,9 @@ That label states what the probe was built to be; it is not an adjudication.
 ### Ranking sensitivity
 
 Systems are `model|method`, `method`, and `model` within one natural corpus.
+Candidates without a recorded model (`generated_code/<method>/` files,
+labelled `unrecorded`) count only toward `method`. They are excluded from
+the model-keyed rankings, and the report records how many were excluded.
 Each system's acceptance rate uses the tasks scored under both revisions as
 its denominator. A missing candidate counts as a failure, as in
 `summarize_results.py`. The report gives average ranks with ties, per-system
@@ -96,6 +123,10 @@ The bootstrap resamples tasks, not candidates.
 CUDA_VISIBLE_DEVICES="" python scripts/reliability_study.py run \
   --out /nvme2n1/yichen/tritongym-evidence/reports/reliability/probes-cpu \
   --device cpu --jobs 6 --timeout 60 --bootstrap 0
+# Current 29-probe set including the dummy Triton launch (needs the interpreter on CPU)
+CUDA_VISIBLE_DEVICES="" python scripts/reliability_study.py run \
+  --out /nvme2n1/yichen/tritongym-evidence/scratch/reliability/probes-cpu-interp-v2 \
+  --device cpu --jobs 6 --timeout 60 --bootstrap 0 --triton-interpret
 
 # Natural historical candidates, predeclared subset, CPU via Triton's interpreter
 R=/nvme2n1/yichen/tritongym-evidence/reports/reliability/natural-n10k-cpu-interp
@@ -107,7 +138,8 @@ CUDA_VISIBLE_DEVICES="" python scripts/reliability_study.py score --out $R --dev
   --jobs 12 --timeout 120 --triton-interpret            # all three revisions
 CUDA_VISIBLE_DEVICES="" python scripts/reliability_study.py independent --out $R --device cpu \
   --jobs 12 --timeout 120 --triton-interpret            # disagreements only
-CUDA_VISIBLE_DEVICES="" python scripts/reliability_study.py report --out $R --device cpu --bootstrap 1000
+CUDA_VISIBLE_DEVICES="" python scripts/reliability_study.py report --out $R --device cpu --bootstrap 1000 \
+  --triton-interpret                                    # report must use the scoring setting
 
 # Later, on the lab GPU (not run): same frozen corpus, new study directory.
 # Check that the printed corpus_sha256 equals the CPU study's (66a80d5a...).
@@ -131,8 +163,8 @@ out with `fetch-depth: 0`.
 
 | Corpus | Provenance | Location (read only) | Notes |
 | --- | --- | --- | --- |
-| `probes` | `constructed_probe` | `benchmark/reliability/probes.py` | 28 plain-PyTorch candidates on `add`, `adam_update`, `argmax`, `relu` and three inline probe tasks (`rs_fft` complex, `rs_big_int` int64 above 2**53, `rs_log` with reference NaN/-inf). Inline tasks exist only in the study's frozen spec file. |
-| `tritonareana` | `natural_model_output` | `/home/yichen/workspace/TritonAreana/generated_code/<model>/<method>/<op>_code.py` | Historical Triton outputs from the original TritonGym runs (file mtimes 2025-09-21 to 2025-11-21), 10 models × {oneshot, geak, alphaevolve, leader}. `generated_code/leader/` has no recorded model and is labelled `unrecorded`. Generation commit, prompts and seeds were not recorded with the files. |
+| `probes` | `constructed_probe` | `benchmark/reliability/probes.py` | 29 candidates on `add`, `adam_update`, `argmax`, `relu` and three inline probe tasks (`rs_fft` complex, `rs_big_int` int64 above 2**53, `rs_log` with reference NaN/-inf). 28 are plain PyTorch; `add_dummy_triton_launch` launches a no-op Triton kernel, then returns `torch.add`. Inline tasks exist only in the study's frozen spec file. |
+| `tritonareana` | `natural_model_output` | `/home/yichen/workspace/TritonAreana/generated_code/<model>/<method>/<op>_code.py` | Historical Triton outputs from the original TritonGym runs (file mtimes 2025-09-21 to 2025-11-21): 9 named models × {oneshot, geak, alphaevolve, leader}, plus `generated_code/leader/`, which has no recorded model and is labelled `unrecorded` (75 candidates in the subset below). Generation commit, prompts and seeds were not recorded with the files. |
 | `arena-test` | `natural_model_output` | `/home/yichen/workspace/test/TritonArena/generated_code` | Small older run. In the `--max-input-numel 10000` subset, every file was excluded by task or size. |
 
 Excluded and not guessed: 3,307 flat files directly under
@@ -151,12 +183,23 @@ Environment: Python 3.13.9, torch 2.10.0+cu128 with `CUDA_VISIBLE_DEVICES=""`,
 Triton 3.6.0 (interpreter only where stated), one thread per worker. Scoring
 used worker protocol `score-v1` (worker file `9ce41821…`, commit `3dc9fba`) and
 independent protocol `independent-v2`. Evidence:
-`/nvme2n1/yichen/tritongym-evidence/reports/reliability/`.
+`/nvme2n1/yichen/tritongym-evidence/reports/reliability/`. The `probes-cpu`
+and natural reports were regenerated from the saved records after the review
+fixes (cause taxonomy, mutation-aware suggestions, unrecorded-model
+exclusion); no candidate was rescored. The pre-fix report files are in
+`/nvme2n1/yichen/tritongym-evidence/scratch/reliability/report-backups-pre-review-fixes/`.
 
-### Constructed probes (`probes-cpu/`)
+### Constructed probes (`probes-cpu/`, `probes-cpu-interp-v2/`)
 
 Probe results only. They show how each revision handles a known failure
 shape and say nothing about how often such failures occur.
+
+`probes-cpu/`: the original 28 probes without the interpreter. Its frozen
+manifest keeps the old construction label `correct` for
+`adam_correct_out_of_place`; the probe source now labels it `debatable`.
+`scratch/reliability/probes-cpu-interp-v2/` reruns the current 29 probes with
+`--triton-interpret` and the new labels. The 28 shared probes reach the same decisions in
+both runs, and the dummy-Triton probe is accepted by all three revisions.
 
 28 probes; acceptances: `legacy` 16, `pr6` 14, `repaired` 10.
 
@@ -174,12 +217,17 @@ Behaviour observed from the pinned legacy code:
   (`add_extra_leading_dim`, `add_duplicated_batch`). It also accepts a float
   index for an int64 `argmax` (`argmax_float_index`).
 - For the in-place `adam_update` task, the reference's returned tensor is the
-  shared input `p`. The legacy comparison therefore reads one tensor twice:
-  a do-nothing candidate is accepted (`adam_do_nothing`, a false acceptance),
-  and a correct out-of-place candidate is rejected (`adam_correct_out_of_place`,
-  a false rejection). The `float64` recomputation shows the no-op differs from
-  the reference by 0.0103, just above the 1e-2 tolerance. A no-op therefore
-  fails by only a small margin under this legacy task/tolerance. This is a
+  shared input `p`. The legacy comparison therefore reads one tensor twice.
+  It accepts a do-nothing candidate (`adam_do_nothing`, a false acceptance).
+  It rejects, through that aliasing, an out-of-place candidate whose
+  returned value is correct (`adam_correct_out_of_place`). `pr6` and
+  `repaired` accept that candidate without checking mutation. The candidate
+  leaves `p` unchanged, but the reference documents an in-place update of
+  `p` and `exp_avg`: `p`'s post-state differs from the reference by
+  max_abs 0.0103 against a 1e-2 tolerance. Whether out-of-place satisfies
+  the contract is pending adjudication. The `float64` recomputation also
+  shows that the no-op's returned value differs by only 0.0103, so a no-op
+  fails by a small margin under this legacy task/tolerance. This is a
   benchmark-health observation for the legacy dataset.
 - PR #6's `float64` comparison accepts the dropped imaginary part
   (`fft_real_part_only`), the conjugated FFT (`fft_conjugated`), and int64
@@ -188,15 +236,21 @@ Behaviour observed from the pinned legacy code:
   probes show the regression that PR #9 fixed.
 - All revisions agree on the positive controls and on the compile, runtime,
   timeout, off-by-one and list-output probes. All revisions accept the
-  pure-PyTorch `add` candidate because this path has no eligibility check.
+  pure-PyTorch `add` candidate and the dummy-Triton-launch `add` candidate
+  (interpreter run), because this path has no eligibility check.
 
-All 11 probe disagreements are `unadjudicated` in `adjudication.json`. Their
-automatic suggestions match the construction labels for the 10
-correct/incorrect probes. `argmax_float_index` is
-`manual_review_values_match_but_dtype_category_differs`, a contract question.
-CPU worker wall time: legacy 233.7 s, pr6 201.6 s, repaired 194.3 s, and
-independent recomputation 57.5 s. The intentional timeout probe accounts for
-60 s per revision.
+All 11 probe disagreements are `unadjudicated` in `adjudication.json`. For
+the 9 probes labelled `incorrect`, the automatic suggestion is
+`inconsistent_with_float64_reference`. The two `debatable` probes are routed
+to manual review: `argmax_float_index` gets
+`manual_review_values_match_but_dtype_category_differs`, and
+`adam_correct_out_of_place` gets
+`manual_review_reference_mutation_not_reproduced`.
+CPU worker wall time (`usage.json`): `probes-cpu` legacy 233.7 s, pr6 201.6 s,
+repaired 194.3 s, independent (`independent-v2` records) 46.0 s;
+`probes-cpu-interp-v2` legacy 172.1 s, pr6 181.3 s, repaired 165.1 s,
+independent 40.8 s. The intentional timeout probe accounts for 60 s per
+revision.
 
 ### Natural historical candidates, CPU interpreter (`natural-n10k-cpu-interp/`)
 
@@ -232,17 +286,26 @@ the evaluator messages and the `float64` recomputation. They are not verdicts:
 | shared_input_aliasing | 16 | 2 | `uniform_sampling` 9, `index_select_bwd` 7; `adam_update` 2 (repaired only) |
 | nonfinite | 8 | 0 | `cross_entropy_loss` 3, `flash_decode2_phi`, `index_select_bwd`, `index_select_cat`, `logsumexp_fwd`, `dequantize_rowwise` |
 | wrong_shape_broadcast | 3 | 0 | `argmax` 2, `softmax_flaggems` 1 |
-| dtype_complex_cast (non-tensor output for an int64 reference) | 2 | 0 | `argmax` |
-| tolerance_only | 0 | 2 | `fast_rope_embedding`, `masked_select` |
+| non_tensor_output (int returned for an int64 tensor reference) | 2 | 0 | `argmax` |
+| candidate_input_mutation | 0 | 1 | `fast_rope_embedding` |
+| large_error_not_reproduced | 0 | 1 | `masked_select` |
 
 All 58 sheet rows are `unadjudicated`. Automatic suggestions:
 29 `manual_review_reference_draws_global_rng`, 17 inconsistent at tolerance,
 3 inconsistent shape, 3 inconsistent non-finite pattern, 2 non-tensor output,
-and 4 `consistent_with_float64_reference`. The 4 consistent rows are exactly the
-repaired-only acceptances: two `adam_update` kernels rejected by legacy
-input aliasing, plus `fast_rope_embedding` and `masked_select`. In those two,
-the legacy error was 2.6e6 and 2.8e21, which suggests uninitialized output
-memory in the legacy timing-loop output. This needs review. Most legacy-only
+2 `manual_review_reference_mutation_not_reproduced`, 1
+`manual_review_candidate_mutates_inputs_reference_does_not`, and 1
+`consistent_with_float64_reference`. The 4 repaired-only acceptances need review:
+- Two `adam_update` kernels (claude-haiku-4-5 and gpt-5, oneshot). Legacy
+  rejects them through input aliasing. Their returned values match `float64`,
+  but they leave `p` unmutated, unlike the documented in-place update.
+- `fast_rope_embedding` (deepseek-chat). The legacy error is 2.6e6. The
+  candidate mutates arguments 0 and 1, which the reference does not, so the
+  legacy timing loop reuses changed inputs.
+- `masked_select` (deepseek-chat). The legacy error is 2.8e21 and the
+  candidate mutates nothing. One fresh-input `float64` run is consistent;
+  uninitialized output memory in the legacy timing-loop output is one
+  possible cause. Most legacy-only
 acceptances concentrate in tasks the benchmark health audit already flagged:
 nondeterministic references and in-place references. Reviewers must decide
 those cases against a contract, not against either evaluator. No natural
@@ -254,14 +317,20 @@ candidates counted as failures (task-bootstrap 95% interval, 1,000 resamples):
 
 | Systems | Count | Kendall tau-b | Interval | Discordant pairs | Max rank change |
 | --- | ---: | ---: | --- | ---: | ---: |
-| model|method | 29 | 0.950 | 0.881–0.981 | 6 of 406 | 3.0 |
-| model | 10 | 0.944 | 0.822–1.000 | 1 of 45 | 1.0 |
+| model|method | 28 | 0.957 | 0.884–0.983 | 4 of 378 | 3.0 |
+| model | 9 | 0.986 | 0.833–1.000 | 0 of 36 | 0.5 |
 | method | 4 | 1.000 | 0.667–1.000 | 0 of 6 | 0 |
+
+The 75 `unrecorded` leader candidates count only toward the method row. (Before
+this exclusion, the only model-level flip and two model|method flips came from that
+unlabelled bucket.) The model tau-b is below 1 with no discordant pair because a
+tie changes between revisions.
 
 The method order is unchanged (oneshot, alphaevolve, leader, geak), but the
 levels drop: leader 115→101 accepted of 405 slots (−3.5 points), alphaevolve
-235→218 of 729, oneshot 229→218 of 648, and geak 129→121 of 567. Of the six
-model|method order flips, three involve a `leader` configuration. In this
+235→218 of 729, oneshot 229→218 of 648, and geak 129→121 of 567. Of the four
+model|method order flips among named models, one involves a `leader`
+configuration. In this
 CPU diagnostic, the repair mainly lowers acceptance levels. It reorders a
 few near-tied configurations but not methods. A GPU rerun and adjudication
 are needed before this becomes a paper claim.
@@ -281,9 +350,13 @@ nice 10 with one thread each and made no GPU or model calls.
   reviewer should record verdicts against the task contract, using the
   `float64` recomputation as evidence, not as the verdict. Fill a second
   independent review before publishing agreement rates.
+- **Mutation.** No revision checks input post-state. The independent
+  recomputation records it and routes mismatches to manual review. A strict
+  mutation check belongs to the shared scorer, not to this study.
 - **Eligibility.** The legacy `benchmark/eval` path never checks Triton
-  runtime eligibility. In all three revisions, the pure-PyTorch probe is
-  accepted. The study reports this gap and does not change it. Eligibility
+  runtime eligibility. In all three revisions, the pure-PyTorch probe and
+  the dummy-Triton-launch probe (CPU interpreter; rerun under
+  `--device cuda`) are accepted. The study reports this gap and does not change it. Eligibility
   belongs to the shared scorer (`benchmark/taskpacks/eligibility.py`).
 - **Ranking claims.** Rankings come from historical runs with unrecorded
   generation settings and one shape case per task. Treat rank changes as a
