@@ -1,0 +1,93 @@
+{
+ "legacy": {
+  "commit": "3befd9aebbd14d7c1656ca10f6c4473ec1affcdd",
+  "evaluator_files_sha256": {
+   "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/eval/runner.py": "fe769024850898a29ab2f99fd8845cccf54e99b76070f0382d8c4f21b67d492f",
+   "benchmark/eval/tools.py": "be603b09e182b52ee8520d84bdcf29a9c4a76ab7286ea58d4a682ec0cd653b54"
+  },
+  "files": {
+   "benchmark/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/alphaevolve_agent.py": "18ea98721bc871847eecc442c682715ab942e3d63283a7071a918c6a63e8200b",
+   "benchmark/agents/base.py": "11be966b59f3fbf093f693f9d70665884c3e8a2334832134775a7dc3bdfd812b",
+   "benchmark/agents/clients/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/clients/anthropic_client.py": "330caf6b35659e5368462333413e8491c0b49862f60420f1472f16a70e556913",
+   "benchmark/agents/clients/base.py": "0a80fc24290c9b8b69fbee1035d2a804440a9dd1da7c7388352ec7d1c4566e5f",
+   "benchmark/agents/clients/deepseek_client.py": "4a8275484260b62293a705652d5056cedcc556acc80e56a89d888b3e6951fe62",
+   "benchmark/agents/clients/google_client.py": "d416f2442ffc8f7bc2e2c78b5b27e8fc9c6b6b834fe84281c4f09c073a1171ab",
+   "benchmark/agents/clients/meta_client.py": "8da2a8948e355e3f6b8e47eda3b9826c5839fe410e770e3f71ea6bfe0a6517b2",
+   "benchmark/agents/clients/openai_client.py": "c18de32e364765c3c5f7b7068cd60657f0257d2a1e2d00d40513d3be337b6e30",
+   "benchmark/agents/geak_agent.py": "d3c579df95c3c733dd5a54910a4ee1374e4d8d9b75751a7d68b79bdbf341f99c",
+   "benchmark/agents/leader_agent.py": "2da8d0dd910fdaca7152383331a131e879b26542a10f25057ac92c9641707b43",
+   "benchmark/agents/oneshot_agent.py": "4fda0fc709f2b56dcdded3074934b8dcfa08edba4b5c0343ace848a4b5cd8757",
+   "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/eval/runner.py": "fe769024850898a29ab2f99fd8845cccf54e99b76070f0382d8c4f21b67d492f",
+   "benchmark/eval/tools.py": "be603b09e182b52ee8520d84bdcf29a9c4a76ab7286ea58d4a682ec0cd653b54"
+  },
+  "label": "legacy",
+  "requested_ref": "3befd9aebbd14d7c1656ca10f6c4473ec1affcdd"
+ },
+ "pr6": {
+  "commit": "3ead5b8e48924bdfd0aa4b38a217311a69f17d59",
+  "evaluator_files_sha256": {
+   "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/eval/correctness.py": "e08b48136e0f79b1355a2d7d36a7f8645b73f9e4ac771a988f269acd1f7bf464",
+   "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+   "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+  },
+  "files": {
+   "benchmark/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/alphaevolve_agent.py": "18ea98721bc871847eecc442c682715ab942e3d63283a7071a918c6a63e8200b",
+   "benchmark/agents/base.py": "11be966b59f3fbf093f693f9d70665884c3e8a2334832134775a7dc3bdfd812b",
+   "benchmark/agents/clients/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/clients/anthropic_client.py": "330caf6b35659e5368462333413e8491c0b49862f60420f1472f16a70e556913",
+   "benchmark/agents/clients/base.py": "0a80fc24290c9b8b69fbee1035d2a804440a9dd1da7c7388352ec7d1c4566e5f",
+   "benchmark/agents/clients/deepseek_client.py": "4a8275484260b62293a705652d5056cedcc556acc80e56a89d888b3e6951fe62",
+   "benchmark/agents/clients/google_client.py": "d416f2442ffc8f7bc2e2c78b5b27e8fc9c6b6b834fe84281c4f09c073a1171ab",
+   "benchmark/agents/clients/meta_client.py": "8da2a8948e355e3f6b8e47eda3b9826c5839fe410e770e3f71ea6bfe0a6517b2",
+   "benchmark/agents/clients/openai_client.py": "c18de32e364765c3c5f7b7068cd60657f0257d2a1e2d00d40513d3be337b6e30",
+   "benchmark/agents/geak_agent.py": "d3c579df95c3c733dd5a54910a4ee1374e4d8d9b75751a7d68b79bdbf341f99c",
+   "benchmark/agents/leader_agent.py": "2da8d0dd910fdaca7152383331a131e879b26542a10f25057ac92c9641707b43",
+   "benchmark/agents/oneshot_agent.py": "4fda0fc709f2b56dcdded3074934b8dcfa08edba4b5c0343ace848a4b5cd8757",
+   "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/eval/correctness.py": "e08b48136e0f79b1355a2d7d36a7f8645b73f9e4ac771a988f269acd1f7bf464",
+   "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+   "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+  },
+  "label": "pr6",
+  "requested_ref": "3ead5b8e48924bdfd0aa4b38a217311a69f17d59"
+ },
+ "repaired": {
+  "commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+  "evaluator_files_sha256": {
+   "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/eval/correctness.py": "56c0c89f89af6c792211c562cd6b49cd8c5247a2ae143aa8275e69dbed71df65",
+   "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+   "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+  },
+  "files": {
+   "benchmark/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/alphaevolve_agent.py": "18ea98721bc871847eecc442c682715ab942e3d63283a7071a918c6a63e8200b",
+   "benchmark/agents/base.py": "11be966b59f3fbf093f693f9d70665884c3e8a2334832134775a7dc3bdfd812b",
+   "benchmark/agents/clients/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/agents/clients/anthropic_client.py": "330caf6b35659e5368462333413e8491c0b49862f60420f1472f16a70e556913",
+   "benchmark/agents/clients/base.py": "0a80fc24290c9b8b69fbee1035d2a804440a9dd1da7c7388352ec7d1c4566e5f",
+   "benchmark/agents/clients/deepseek_client.py": "4a8275484260b62293a705652d5056cedcc556acc80e56a89d888b3e6951fe62",
+   "benchmark/agents/clients/google_client.py": "d416f2442ffc8f7bc2e2c78b5b27e8fc9c6b6b834fe84281c4f09c073a1171ab",
+   "benchmark/agents/clients/meta_client.py": "8da2a8948e355e3f6b8e47eda3b9826c5839fe410e770e3f71ea6bfe0a6517b2",
+   "benchmark/agents/clients/openai_client.py": "c18de32e364765c3c5f7b7068cd60657f0257d2a1e2d00d40513d3be337b6e30",
+   "benchmark/agents/geak_agent.py": "d3c579df95c3c733dd5a54910a4ee1374e4d8d9b75751a7d68b79bdbf341f99c",
+   "benchmark/agents/leader_agent.py": "2da8d0dd910fdaca7152383331a131e879b26542a10f25057ac92c9641707b43",
+   "benchmark/agents/oneshot_agent.py": "4fda0fc709f2b56dcdded3074934b8dcfa08edba4b5c0343ace848a4b5cd8757",
+   "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "benchmark/eval/correctness.py": "56c0c89f89af6c792211c562cd6b49cd8c5247a2ae143aa8275e69dbed71df65",
+   "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+   "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+  },
+  "label": "repaired",
+  "requested_ref": "40ccb2f693e10f138450a0df44618650fdd7d5da"
+ }
+}

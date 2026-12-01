@@ -1,0 +1,17 @@
+{
+ "independent": {
+  "wall_seconds_sum": 46.0
+ },
+ "legacy": {
+  "timeouts": 1,
+  "wall_seconds_sum": 233.7
+ },
+ "pr6": {
+  "timeouts": 1,
+  "wall_seconds_sum": 201.6
+ },
+ "repaired": {
+  "timeouts": 1,
+  "wall_seconds_sum": 194.3
+ }
+}
