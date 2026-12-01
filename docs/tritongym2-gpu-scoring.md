@@ -231,6 +231,13 @@ are deliberately small correctness probes; host barrier and guard overhead can
 dominate their latency. A clean tiny-case smoke test is not evidence of useful
 GPU optimization, and it must not enter a paper's headline performance table.
 
+The Section 3.4 probe matrix (`scripts/qualify_gpu.py`), the derived
+three-task pack (`scripts/derive_task_pack.py`), and the diagnostic-only
+synchronization/instrumentation bias measurement
+(`scripts/measure_timing_bias.py`) are described in the
+[GPU qualification guide](tritongym2-gpu-qualification.md). They are
+implemented and CPU-tested; no GPU run of them is recorded yet.
+
 The runtime policy is an observable restriction, not proof of semantic
 dependence on Triton. A hostile implementation may tamper with instrumentation,
 use native APIs, or combine a dummy launch with previously cached values. True
