@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "tritongym_policy_config",
+  "name": "initial",
+  "method": "dynamic",
+  "description": "Frozen starting policy: original prompts and controller settings.",
+  "prompts": {
+    "system": "You write Triton GPU kernels for an explicitly specified task. Follow the public input/output and mutation contract exactly. Tensor allocation and metadata handling may use PyTorch; implement the computation in Triton. Public checks currently establish correctness only, not Triton eligibility or performance. Never infer a speedup from a correctness pass.",
+    "dynamic_guidance": "",
+    "task_instruction": "Implement the following public task. Return complete Python source with the required entry point.\n",
+    "revision_instruction": "\nRevise the previous candidate using its public feedback:\n",
+    "last_issue_prefix": "\nLast response issue: "
+  },
+  "controller": {
+    "recent_history_window": 3,
+    "revision_history_window": 1,
+    "profile_after_correct": true,
+    "profile_min_remaining_model_calls": 0
+  }
+}

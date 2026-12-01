@@ -58,6 +58,11 @@ These are initial policies for a controlled comparison, not evidence of an
 optimized or superior harness. The legacy Leader is not silently substituted
 with one of them; a Leader plan needs a shared-session adapter before execution.
 
+The policies' editable prompt text and controller settings are also available
+as a versioned configuration (`--policy-config`). Omitting it or passing the
+frozen `examples/policies/initial.json` keeps the original prompts and run
+identities. See [the bounded policy optimizer](tritongym2-policy-optimizer.md).
+
 ## Offline smoke: no credentials or model requests
 
 The fixture deliberately provides an incorrect candidate followed by a correct

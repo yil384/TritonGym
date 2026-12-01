@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import json
 import re
 
+from . import policy_config as configs
 from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionError
 
 
@@ -22,7 +23,9 @@ SYSTEM = (
     "Public checks currently establish correctness only, not Triton eligibility "
     "or performance. Never infer a speedup from a correctness pass."
 )
-DYNAMIC_SYSTEM = SYSTEM + (
+# The action protocol and profiling-tool text describe fixed tool contracts.
+# They are not part of a policy configuration's editable surface.
+ACTION_PROTOCOL = (
     '\nChoose one action and return one JSON object only: '
     '{"action":"evaluate","code":"complete Python source","reason":"short hypothesis"}, '
     '{"action":"restart","reason":"why a fresh attempt helps"}, '
@@ -33,6 +36,7 @@ DYNAMIC_SYSTEM = SYSTEM + (
     'Select ends the run with that checked candidate; stop uses the best checked '
     'candidate. Every response consumes one model call, including invalid actions.'
 )
+DYNAMIC_SYSTEM = SYSTEM + ACTION_PROTOCOL
 PROFILE_SYSTEM = (
     '\nThis run also enables a bounded public profiling tool for previously '
     'correct candidates. It checks runtime Triton eligibility and repeated '
@@ -124,13 +128,27 @@ def _quality(candidate):
             0 if invalidated else sum(row.get("status") == "correct" for row in check.get("cases", [])))
 
 
-def run_policy(method, session):
-    """Run a bounded starting policy; return a checked selection for finish()."""
+def run_policy(method, session, config=None):
+    """Run a bounded starting policy; return a checked selection for finish().
+
+    ``config`` is an optional validated policy configuration (see
+    policy_config.py). ``None`` means the original default policy.
+    """
     if method not in METHODS:
         raise ValueError(f"unsupported policy: {method}")
+    if config is None:
+        config = configs.default_config(method)
+    else:
+        config, error = configs.validate_policy_config(config)
+        if error:
+            raise ValueError(f"invalid policy config: {error}")
+        if config["method"] != method:
+            raise ValueError("policy config method differs from the run method")
+    prompts, controller = config["prompts"], config["controller"]
+    history_window = controller["recent_history_window"]
+    revision_window = controller["revision_history_window"]
     contract = session.task()
-    original_prompt = ("Implement the following public task. Return complete Python "
-                       "source with the required entry point.\n" +
+    original_prompt = (prompts["task_instruction"] +
                        json.dumps(contract, sort_keys=True, allow_nan=False))
     known, history = {}, []
     best = None
@@ -173,23 +191,27 @@ def run_policy(method, session):
             if method != "dynamic" or not can_profile:
                 return outcome("evaluation_budget_exhausted")
         if method == "resampling":
-            prompt, system = original_prompt, SYSTEM
+            prompt, system = original_prompt, prompts["system"]
         elif method == "fixed":
             prompt = original_prompt
             if history:
-                prompt += "\nRevise the previous candidate using its public feedback:\n" + json.dumps(history[-1])
+                prompt += prompts["revision_instruction"] + json.dumps(
+                    history[-1] if revision_window == 1 else history[-revision_window:])
             if last_feedback:
-                prompt += "\nLast response issue: " + last_feedback
-            system = SYSTEM
+                prompt += prompts["last_issue_prefix"] + last_feedback
+            system = prompts["system"]
         else:
             prompt = json.dumps({"task": contract, "remaining": remaining,
-                                 "best_candidate": best, "recent_history": history[-3:],
+                                 "best_candidate": best,
+                                 "recent_history": history[-history_window:] if history_window else [],
                                  "last_response_issue": last_feedback,
                                  **({"profiling": session.snapshot()["profiling"]} if profiling else {})},
                                 sort_keys=True, allow_nan=False)
-            system = DYNAMIC_SYSTEM
+            system = prompts["system"] + ACTION_PROTOCOL
         if profiling:
             system += PROFILE_SYSTEM + (PROFILE_ACTION if method == "dynamic" else "")
+        if method == "dynamic" and prompts["dynamic_guidance"]:
+            system += "\n" + prompts["dynamic_guidance"]
         steps += 1
         try:
             reply = session.model(system, prompt, purpose="decision" if method == "dynamic" else "generate")
@@ -248,8 +270,11 @@ def run_policy(method, session):
         last_feedback = None
         if check["status"] in {"reference_error", "evaluator_error"} or check.get("failure_class") == "evaluator_error":
             return outcome("evaluator_failed", "evaluator_error")
-        if (profiling and method != "dynamic" and _quality(known[candidate])[0]
-                and session.snapshot()["profiling"]["remaining_calls"] > 0):
+        if (profiling and method != "dynamic" and controller["profile_after_correct"]
+                and _quality(known[candidate])[0]
+                and session.snapshot()["profiling"]["remaining_calls"] > 0
+                and session.snapshot()["remaining"]["model_calls"]
+                >= controller["profile_min_remaining_model_calls"]):
             session.record_action("profile", {"candidate_sha256": candidate,
                                               "reason": "fixed profile-after-correct schedule"})
             if profile_candidate(candidate):
