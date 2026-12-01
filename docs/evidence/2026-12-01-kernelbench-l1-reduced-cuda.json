@@ -1,0 +1,727 @@
+{
+  "protocol_version": "tritongym-2-kernelbench-l1-reduced-v1",
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "all_healthy": true,
+  "task_count": 21,
+  "case_count": 105,
+  "oracle_validation": "not_run",
+  "performance_validation": "not_run",
+  "tasks": [
+    {
+      "task_id": "kb_l1_1_square_matrix_multiplication",
+      "healthy": true,
+      "task_definition_sha256": "f6295b99a11cd8fbabaf59c17123a50225ae2dfb0d9340712fdb0484df0d4370",
+      "reference_sha256": "0e5bec96070c3c6d05f9a387c7d7ad4f69bad8ec02376c8981fc307cc4e0c8f0",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_2_standard_matrix_multiplication",
+      "healthy": true,
+      "task_definition_sha256": "b39cb78cafc66c07019807234983eda1aa1ad31b3d2dea1f3d47d8a7dbef5c2f",
+      "reference_sha256": "333c841efd72f602b50dca5f80b51c1593814eb4f84206100689ad6708fb3e57",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_3_batched_matrix_multiplication",
+      "healthy": true,
+      "task_definition_sha256": "5d8fcd58e5299dc9bb18b5afa3f5deeaee4d1a469acef51ed45650139f522cb5",
+      "reference_sha256": "1dcc74c1bd1c412e0ab5d57eae1ded8deab7799384d566a01cbd8ab48db88107",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_19_relu",
+      "healthy": true,
+      "task_definition_sha256": "bd22075da23b0177ad8793bc0242073a3e25e6e09f6e7b9780f03c97ee61bdef",
+      "reference_sha256": "5a4562fb1f9181541df03d52d130e5dad29cf2a9e6ba19bb4c1632b291ee11cd",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_20_leakyrelu",
+      "healthy": true,
+      "task_definition_sha256": "16900681357772f64e0fefa0d6ca31dfe332aa55d782baf07c13548296ca5161",
+      "reference_sha256": "c95e1b79574cab0a0a917d44339262e50ef957d876dc7b1793b87d4fe622e4a2",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_21_sigmoid",
+      "healthy": true,
+      "task_definition_sha256": "ed9080395866978cddf62918586bb4532d7ab453e7473a4bf5fb52a1cc6b4c80",
+      "reference_sha256": "5962e38d0f162180efcff8955a76fded1dac91fa2c33b4e5fe9f145c54da5a8c",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_23_softmax",
+      "healthy": true,
+      "task_definition_sha256": "84dccb9abba60b1972a2f825153b8b1bbedc7f44890c00d013b1064d3635741c",
+      "reference_sha256": "2a27987d42976a0f371e3384b2ca01ca2702db034d618e862dcac1079f06f058",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_24_logsoftmax",
+      "healthy": true,
+      "task_definition_sha256": "af505d7ba26a8a77613fe31eb97d4e3d172d3856a4431bb730d616ac1a23cbf7",
+      "reference_sha256": "8f413f506ef22ab632d524821c739ca353e10bc7c5927871beba05cfb4975cdb",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_36_rmsnorm",
+      "healthy": true,
+      "task_definition_sha256": "89f13aec1652e5c5dfec71b7803ebe8d795ccd1aaa68a53a780f38aa22bcb9ba",
+      "reference_sha256": "0bf4a4e62a46561f65cc057b295d08ae08d1bf31e025e3793e5c4ac8757feeb1",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_37_frobeniusnorm",
+      "healthy": true,
+      "task_definition_sha256": "f14829ebcc68d818c41b7e35bd29712b4f7c753c11b56d5caf29daeb4c885387",
+      "reference_sha256": "54d2c1af6804ae148dadbf6e5e3398a8719622a9f6dd51cbcc20e15d2d5ff5f6",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_38_l1norm",
+      "healthy": true,
+      "task_definition_sha256": "75ab4a805884b8129cc79dd7ecb9bee2d1cb03a03d86621b8155ed82fd7191be",
+      "reference_sha256": "b1550a691166c62421fd42afe1accfd7fbbd88ad8bbb9bbddda1685304ccfedf",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_41_max_pooling_1d",
+      "healthy": true,
+      "task_definition_sha256": "24c8048365e1f2e7d62ff95b967a3a2a69971f51550dd274248ea272229028cc",
+      "reference_sha256": "2a0b5fd8f663b997a9846424db3b14d1883cb4fddea8276a3c19a063ef0b8053",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_42_max_pooling_2d",
+      "healthy": true,
+      "task_definition_sha256": "a20c3cd38353a899fdc27715f03abc602e9c78d3fa21e0c919463f452e409281",
+      "reference_sha256": "75aa2d980e04d253a3ceccf5de99a8bc2c4c706599f60c81022b1d40760b951c",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_43_max_pooling_3d",
+      "healthy": true,
+      "task_definition_sha256": "582210ee8d8a29b56f5868a577017af457fd663e769b5099f96459bf4d969906",
+      "reference_sha256": "4922b7ffeb993504a53e83f902af21d496d7b7b18b53a73b96a1a9bd2660c8ec",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_47_sum_reduction_over_a_dimension",
+      "healthy": true,
+      "task_definition_sha256": "4d6923ca875b1304b4e5e79e74093cd979c5abdd06861f75672b81190175c2c1",
+      "reference_sha256": "668bc6899402e8fa42a84805a3ec8eb0fa03a67d3ad6c818debb53cd5e2f9a8d",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_48_mean_reduction_over_a_dimension",
+      "healthy": true,
+      "task_definition_sha256": "259b2c8feafdecd63bbd7d8e5a1eed7d9b28953a8fddf2fed3016933372d4089",
+      "reference_sha256": "9aa2bdd9fe362aa0c558436eca4aa74c2d83d4a51c69662ebd5af7472f2ab2d0",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_49_max_reduction_over_a_dimension",
+      "healthy": true,
+      "task_definition_sha256": "e9c38e4830dfe62d0fc94cb9f6c4fe5d9470b92729ab74476205d35ec784837e",
+      "reference_sha256": "a255f54d8f2b3038a6df1037d74a95165d06a250f29687a0e81cd438dba753dc",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_89_cumsum",
+      "healthy": true,
+      "task_definition_sha256": "496812bad9f6db5a19fb9af8227d7eb696dddc53ed83353128823ccb127159a6",
+      "reference_sha256": "6143c0308b5fd2962e68a34fb5329b90730d8bd8805c88eef11ecbc1950ef8c4",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_90_cumprod",
+      "healthy": true,
+      "task_definition_sha256": "f03dba62693f9b166d1bfc64a62500e4d4ccc7ba672627bc015935749040fd74",
+      "reference_sha256": "fc6c543fc27db8595e8870b0156d81a7f29f72d803c77d1ba99938533ffc2c79",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_91_cumsum_reverse",
+      "healthy": true,
+      "task_definition_sha256": "59d2642d8775733c5cca43df9379144e4a848c40c79db0cdb0d9147e37f2ef96",
+      "reference_sha256": "ffc71872b6d82373347114c4844f3f39a0dd04bd71f957e6a73f65c6efb9a3b9",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    },
+    {
+      "task_id": "kb_l1_97_scaleddotproductattention",
+      "healthy": true,
+      "task_definition_sha256": "084c472ff7fa3a28dc5c5f769b04d789d1f74c0bf05e469704d28cb873dc632e",
+      "reference_sha256": "0bb0cb4857b6bf46b8928380c3a4c6aeade5ccd1343f2a76b41a46a4b444f948",
+      "rejects_zero_return_on_at_least_one_case": true,
+      "cases": [
+        {
+          "case_id": "reduced_trial0",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial1",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial2",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial3",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        },
+        {
+          "case_id": "reduced_trial4",
+          "status": "healthy",
+          "zero_return_would_pass": false
+        }
+      ]
+    }
+  ],
+  "pack_sha256": "93bc52c1c99d094467076af46a94cad71f4aca9d4bcf94582778716ad0091874"
+}
