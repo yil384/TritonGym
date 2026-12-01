@@ -731,6 +731,22 @@ def build_parser():
     compare.add_argument("second", type=Path)
     compare.add_argument("--output", type=Path, required=True)
     compare.add_argument("--max-ratio-change", type=float, default=0.05)
+    matched = commands.add_parser(
+        "matched-self", help="Self-vs-self check of the matched_replay_v1 protocol (identical oracle source "
+                             "as candidate and oracle); verdict passed/failed/incomplete.")
+    matched.add_argument("--output", type=Path, required=True)
+    matched.add_argument("--pack", "--case-pack", dest="pack", type=Path,
+                         default=core.REPO_ROOT / "benchmark/taskpacks/performance.json")
+    matched_sources = matched.add_mutually_exclusive_group()
+    matched_sources.add_argument("--oracle-dir", type=Path, help="Directory of reviewed <task_id>.py oracles.")
+    matched_sources.add_argument("--profile-config", type=Path, help="Profile manifest whose oracle map to use.")
+    matched.add_argument("--tasks", nargs="+", help="Task ids (default: every task in the pack).")
+    matched.add_argument("--settings-json", dest="settings", type=json.loads, default={},
+                         help="matched_replay_v1 settings overrides (see matched_timing.DEFAULT_SETTINGS).")
+    matched.add_argument("--max-input-elements", type=int, default=8_388_608)
+    matched.add_argument("--timeout", type=float, default=900)
+    matched.add_argument("--tolerance", type=float, default=0.05,
+                         help="A case passes when its bootstrap ci95 intersects [1 - tol, 1 + tol].")
     return parser
 
 
@@ -754,6 +770,18 @@ def main(argv=None):
         return COMPARE_EXIT_STATUS[comparison["verdict"]]
     if not isinstance(args.settings, dict):
         parser.error("--settings-json must be a JSON object")
+    if args.command == "matched-self":
+        from benchmark.diagnostics import matched_self  # imported only for this subcommand
+        report, error = matched_self.measure(args.output, pack_path=args.pack, oracle_dir=args.oracle_dir,
+                                             profile_config=args.profile_config, tasks=args.tasks,
+                                             settings=args.settings, max_input_elements=args.max_input_elements,
+                                             timeout=args.timeout, tolerance=args.tolerance)
+        if error:
+            print(f"Configuration error: {error}", file=sys.stderr)
+            return 2
+        print(json.dumps({"report_kind": report["report_kind"], "verdict": report["verdict"],
+                          "output": str(args.output)}, indent=2))
+        return matched_self.EXIT_STATUS[report["verdict"]]
     if args.command == "run-twice":
         _, error = normalize_settings(args.settings)
         if error:

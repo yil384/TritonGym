@@ -2,8 +2,10 @@
 """DIAGNOSTIC ONLY: measure scorer synchronization/instrumentation timing bias.
 
 Subcommands: ``measure``, ``run-twice`` (two independent process invocations
-plus a comparison), and ``compare``. Outputs are labeled
-``diagnostic_bias_measurement`` and are never scored results. Select the device
+plus a comparison), ``compare``, and ``matched-self`` (self-vs-self check of
+the matched_replay_v1 protocol). Outputs are labeled
+``diagnostic_bias_measurement`` / ``diagnostic_matched_self_vs_self`` and are
+never scored results. Select the device
 with CUDA_VISIBLE_DEVICES. See docs/tritongym2-gpu-qualification.md.
 """
 from pathlib import Path
