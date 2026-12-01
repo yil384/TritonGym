@@ -18,7 +18,7 @@ def load_revision_rows(out_dir: Path, manifest: dict, revisions: Dict[str, dict]
 
 def load_independent(out_dir: Path, manifest: dict, device: str) -> Dict[str, dict]:
     sources = {c["candidate_id"]: c["source_sha256"] for c in manifest["candidates"]}
-    return latest_by_candidate(read_jsonl(results_path(out_dir, "independent", device)), None, sources)
+    return latest_by_candidate(read_jsonl(results_path(out_dir, "independent", device)), None, sources, "independent")
 
 
 def default_pairs(labels: Sequence[str]) -> List[Tuple[str, str]]:

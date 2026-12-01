@@ -26,8 +26,26 @@ from typing import Dict, Iterable, List, Optional, Tuple
 WORKER = Path(__file__).resolve().with_name("worker.py")
 
 
+# Resume identity is the worker *mode protocol*, bumped whenever a mode's behaviour changes, so
+# an edit to one mode does not invalidate saved results of the other. Records written before the
+# protocol field existed are mapped from the exact worker file hash that produced them.
+SCORE_PROTOCOL = "score-v1"
+INDEPENDENT_PROTOCOL = "independent-v2"
+_PROTOCOL_BY_WORKER_SHA = {
+    "9ce41821f75b54f2337c4523c678fc7982e97be523ff2c22d324adbc78e8cb7d": {
+        "score": "score-v1", "independent": "independent-v1"},
+}
+
+
 def worker_sha256() -> str:
     return hashlib.sha256(WORKER.read_bytes()).hexdigest()
+
+
+def record_protocol(row: dict, mode: str) -> Optional[str]:
+    """The protocol a saved record was produced under (explicit field, or legacy hash mapping)."""
+    if row.get("protocol"):
+        return row["protocol"]
+    return _PROTOCOL_BY_WORKER_SHA.get(row.get("worker_sha256", ""), {}).get(mode)
 
 
 def results_path(out_dir: Path, label: str, device: str) -> Path:
@@ -114,11 +132,11 @@ def run_worker(out_dir: Path, mode: str, cand: dict, task_spec: Path, device: st
     return record
 
 
-def _pending(done_rows: Iterable[dict], candidates: List[dict], key_extra: dict) -> List[dict]:
-    done = {(r.get("candidate_id"), r.get("source_sha256"), r.get("commit"), r.get("worker_sha256"))
+def _pending(done_rows: Iterable[dict], candidates: List[dict], key_extra: dict, mode: str) -> List[dict]:
+    done = {(r.get("candidate_id"), r.get("source_sha256"), r.get("commit"), record_protocol(r, mode))
             for r in done_rows if r.get("outcome") != "interrupted"}
     return [c for c in candidates
-            if (c["candidate_id"], c["source_sha256"], key_extra.get("commit"), key_extra["worker_sha256"]) not in done]
+            if (c["candidate_id"], c["source_sha256"], key_extra.get("commit"), key_extra["protocol"]) not in done]
 
 
 def run_jobs(out_dir: Path, path: Path, jobs_spec: List[Tuple[dict, dict]], jobs: int, runner) -> int:
@@ -156,8 +174,9 @@ def score_corpus(out_dir: Path, manifest: dict, revisions: Dict[str, dict], devi
     for label, rev in revisions.items():
         path = results_path(out_dir, label, device)
         extra = {"revision": label, "commit": rev["commit"], "device": device, "worker_sha256": wsha,
+                 "protocol": SCORE_PROTOCOL,
                  "triton_interpret": bool(triton_interpret), "timeout_seconds": timeout}
-        pending = _pending(read_jsonl(path), candidates, extra)
+        pending = _pending(read_jsonl(path), candidates, extra, "score")
 
         def runner(cand, extra, tree=rev["tree"]):
             return run_worker(out_dir, "score", cand, spec, device, timeout, threads, triton_interpret, tree=tree)
@@ -173,9 +192,10 @@ def run_independent(out_dir: Path, manifest: dict, candidate_ids: set, device: s
     spec = out_dir / manifest["spec_file"]["path"]
     path = results_path(out_dir, "independent", device)
     extra = {"revision": "independent", "commit": None, "device": device, "worker_sha256": worker_sha256(),
+             "protocol": INDEPENDENT_PROTOCOL,
              "triton_interpret": bool(triton_interpret), "timeout_seconds": timeout}
     candidates = [c for c in manifest["candidates"] if c["candidate_id"] in candidate_ids]
-    pending = _pending(read_jsonl(path), candidates, extra)
+    pending = _pending(read_jsonl(path), candidates, extra, "independent")
 
     def runner(cand, extra):
         return run_worker(out_dir, "independent", cand, spec, device, timeout, threads, triton_interpret)
@@ -184,11 +204,13 @@ def run_independent(out_dir: Path, manifest: dict, candidate_ids: set, device: s
             "ran": run_jobs(out_dir, path, [(c, dict(extra)) for c in pending], jobs, runner)}, None
 
 
-def latest_by_candidate(rows: Iterable[dict], commit: Optional[str], source_by_id: Dict[str, str]) -> Dict[str, dict]:
-    """Keep the last record per candidate whose commit and source hash match the manifest."""
+def latest_by_candidate(rows: Iterable[dict], commit: Optional[str], source_by_id: Dict[str, str],
+                        mode: str = "score") -> Dict[str, dict]:
+    """Keep the last current-protocol record per candidate whose commit and source hash match."""
+    current = SCORE_PROTOCOL if mode == "score" else INDEPENDENT_PROTOCOL
     chosen: Dict[str, dict] = {}
     for row in rows:
-        if row.get("outcome") == "interrupted":
+        if row.get("outcome") == "interrupted" or record_protocol(row, mode) != current:
             continue
         cid = row.get("candidate_id")
         if cid in source_by_id and row.get("source_sha256") == source_by_id[cid] and row.get("commit") == commit:

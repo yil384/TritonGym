@@ -296,6 +296,18 @@ def independent(args):
     repeatable = len(ref_native) == len(ref_native_2) and all(
         _same(torch, a, b) for a, b in zip(ref_native, ref_native_2))
     result["reference_repeatable"] = bool(repeatable)
+    # The evaluators never reseed between the reference and candidate calls, so a reference that
+    # draws from the global RNG (e.g. torch.randint inside it) gives each side different values.
+    try:
+        torch.manual_seed(12345)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(12345)
+        other_rng = _seq(ref_fn(*tuple(t.clone() for t in base)))
+        result["reference_consumes_global_rng"] = not (len(other_rng) == len(ref_native) and all(
+            _same(torch, a, b) for a, b in zip(ref_native, other_rng)))
+    except Exception as exc:
+        result["reference_consumes_global_rng"] = None
+        result["reference_rng_probe_error"] = f"{type(exc).__name__}: {exc}"[:300]
     result["reference_mutated_args"] = [i for i, (pre, post) in enumerate(zip(base, native_a))
                                         if not _same(torch, pre, post)]
     float64_inputs = tuple(t.detach().cpu().double() for t in base)

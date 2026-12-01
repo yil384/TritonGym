@@ -102,11 +102,12 @@ def disagreement_cause(row_a: dict, row_b: dict, independent: Optional[dict] = N
             return "dtype_complex_cast", "independent_recomputation"
         if not ind:
             return "tolerance_only", "messages_only_independent_check_not_run"
-        if not independent.get("reference_repeatable", True):
+        if not independent.get("reference_repeatable", True) or independent.get("reference_consumes_global_rng"):
             return "nondeterministic_reference", "independent_recomputation"
         if independent.get("reference_mutated_args"):
-            missing = [m for m in independent.get("mutation_checks") or [] if not m.get("matches_reference_post_state")]
-            if rejecting_is_newer and missing:
+            # Missing: an argument the reference updates is left untouched by the candidate.
+            untouched = set(independent["reference_mutated_args"]) - set(independent.get("candidate_mutated_args") or [])
+            if rejecting_is_newer and untouched:
                 return "missing_mutation", "independent_recomputation"
             return "shared_input_aliasing", "independent_recomputation"
         return "tolerance_only", "independent_recomputation"
@@ -124,6 +125,8 @@ def auto_suggestion(independent: Optional[dict]) -> str:
         return f"independent_check_{status or 'error'}"
     if not independent.get("reference_repeatable", True):
         return "manual_review_reference_nondeterministic"
+    if independent.get("reference_consumes_global_rng"):
+        return "manual_review_reference_draws_global_rng"
     problems = independent.get("problems") or []
     if not problems:
         return "consistent_with_float64_reference"
@@ -196,6 +199,7 @@ def adjudication_sheet(candidates: Sequence[dict], revision_rows: Dict[str, Dict
             "pairwise_causes": involved[cid],
             "independent_check": None if not ind else {
                 k: ind.get(k) for k in ("status", "reason", "problems", "outputs", "reference_repeatable",
+                                        "reference_consumes_global_rng",
                                         "reference_mutated_args", "candidate_mutated_args", "mutation_checks",
                                         "float64_reference", "reference_rounding_max_abs", "tolerance_abs")},
             "auto_suggestion": auto_suggestion(ind),
@@ -280,18 +284,46 @@ def kendall_tau_b(x: Dict[str, float], y: Dict[str, float]) -> Tuple[Optional[di
             "order_flips": flips}, None
 
 
+def _unit(cand: dict) -> str:
+    """One submitting configuration: every label, so model|method pairs are never merged."""
+    return "|".join(f"{k}={v}" for k, v in sorted((cand.get("labels") or {}).items()))
+
+
+def _accept_counts(candidates: Sequence[dict], rows: Dict[str, dict], system_key):
+    """``{system: {task: accepted units}}`` and ``{system: set(units)}``."""
+    counts: Dict[str, Dict[str, int]] = {}
+    units: Dict[str, set] = {}
+    seen = set()
+    for cand in candidates:
+        system, unit = system_key(cand), _unit(cand)
+        if (unit, cand["task"]) in seen:
+            continue  # one candidate per unit and task
+        seen.add((unit, cand["task"]))
+        units.setdefault(system, set()).add(unit)
+        bucket = counts.setdefault(system, {})
+        bucket[cand["task"]] = bucket.get(cand["task"], 0) + int(bool(accepted(rows.get(cand["candidate_id"]))))
+    return counts, units
+
+
 def system_scores(candidates: Sequence[dict], rows: Dict[str, dict], tasks: Sequence[str],
                   system_key) -> Dict[str, dict]:
-    """Acceptance per system over a fixed task universe; a missing candidate counts as a failure."""
-    per: Dict[str, Dict[str, bool]] = {}
+    """Acceptance per system over a fixed task universe.
+
+    A system groups one or more units (labelled configurations, e.g. every model using one
+    method). Its rate is accepted (unit, task) pairs over units x tasks, so a missing candidate
+    counts as a failure, as in ``summarize_results.py``.
+    """
+    counts, units = _accept_counts(candidates, rows, system_key)
+    submitted: Dict[str, int] = {}
     for cand in candidates:
-        system = system_key(cand)
-        per.setdefault(system, {})[cand["task"]] = bool(accepted(rows.get(cand["candidate_id"])))
+        submitted[system_key(cand)] = submitted.get(system_key(cand), 0) + 1
     out = {}
-    for system, by_task in sorted(per.items()):
-        accepted_n = sum(1 for t in tasks if by_task.get(t))
-        out[system] = {"accepted": accepted_n, "tasks": len(tasks), "submitted": len(by_task),
-                       "rate": accepted_n / len(tasks) if tasks else 0.0}
+    for system in sorted(counts):
+        accepted_n = sum(counts[system].get(t, 0) for t in tasks)
+        slots = len(units[system]) * len(tasks)
+        out[system] = {"accepted": accepted_n, "units": len(units[system]), "tasks": len(tasks),
+                       "slots": slots, "submitted": submitted[system],
+                       "rate": accepted_n / slots if slots else 0.0}
     return out
 
 
@@ -315,11 +347,11 @@ def ranking_sensitivity(candidates: Sequence[dict], rows_a: Dict[str, dict], row
               "max_abs_rank_change": max(abs(v["rank_change"]) for v in systems.values())}
     if bootstrap > 0:
         rng = random.Random(seed)
-        lookups = [{(system_key(c), c["task"]): bool(accepted(rows.get(c["candidate_id"]))) for c in usable}
-                   for rows in (rows_a, rows_b)]
+        lookups = [_accept_counts(usable, rows, system_key)[0] for rows in (rows_a, rows_b)]
 
         def rates(lookup, sample):
-            return {system: sum(lookup.get((system, t), False) for t in sample) / len(sample) for system in sa}
+            return {system: sum(lookup[system].get(t, 0) for t in sample) / (sa[system]["units"] * len(sample))
+                    for system in sa}
 
         taus = []
         for _ in range(bootstrap):

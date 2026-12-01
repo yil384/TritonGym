@@ -259,6 +259,12 @@ ACCEPT = _row("accepted")
     (_row("rejected", "tolerance exceeded (max_abs=2)"),
      {"status": "ok", "reference_mutated_args": [0], "mutation_checks": [{"arg": 0, "matches_reference_post_state": False}],
       "outputs": []}, "missing_mutation"),
+    (_row("rejected", "tolerance exceeded (max_abs=2)"),  # mutated, but differently: not "missing"
+     {"status": "ok", "reference_mutated_args": [0], "candidate_mutated_args": [0], "outputs": []},
+     "shared_input_aliasing"),
+    (_row("rejected", "tolerance exceeded (max_abs=2)"),
+     {"status": "ok", "reference_consumes_global_rng": True, "reference_mutated_args": [2], "outputs": []},
+     "nondeterministic_reference"),
     (_row("timeout"), None, "crash_timeout"),
     (_row("evaluator_error"), None, "evaluator_error"),
 ])
@@ -268,7 +274,22 @@ def test_disagreement_causes(newer, independent, expected):
     assert analysis.disagreement_cause(ACCEPT, ACCEPT) == ("", "")
 
 
+def test_resume_identity_is_the_mode_protocol():
+    old_sha = "9ce41821f75b54f2337c4523c678fc7982e97be523ff2c22d324adbc78e8cb7d"
+    assert study.record_protocol({"worker_sha256": old_sha}, "score") == study.SCORE_PROTOCOL
+    assert study.record_protocol({"worker_sha256": old_sha}, "independent") != study.INDEPENDENT_PROTOCOL
+    rows = [{"candidate_id": "c", "source_sha256": "s", "commit": None, "worker_sha256": old_sha, "status": "old"},
+            {"candidate_id": "c", "source_sha256": "s", "commit": None, "protocol": study.INDEPENDENT_PROTOCOL,
+             "status": "new"},
+            {"candidate_id": "c", "source_sha256": "s", "commit": None, "protocol": study.INDEPENDENT_PROTOCOL,
+             "outcome": "interrupted"}]
+    assert study.latest_by_candidate(rows, None, {"c": "s"}, "independent")["c"]["status"] == "new"
+    assert study.latest_by_candidate(rows[:1], None, {"c": "s"}, "independent") == {}
+
+
 def test_auto_suggestion_is_only_a_suggestion():
+    assert analysis.auto_suggestion({"status": "ok", "problems": [], "reference_consumes_global_rng": True}) \
+        == "manual_review_reference_draws_global_rng"
     assert analysis.auto_suggestion(None) == "independent_check_not_run"
     assert analysis.auto_suggestion({"status": "ok", "problems": []}) == "consistent_with_float64_reference"
     assert analysis.auto_suggestion({"status": "ok", "problems": ["shape"], "outputs": [{"problem": "shape"}]}) \
@@ -322,6 +343,21 @@ def test_ranking_sensitivity_on_synthetic_labels():
     assert res["bootstrap"]["resamples"] == 200 and res["bootstrap"]["unit"] == "task"
     again, _ = analysis.ranking_sensitivity(cands, old, new, lambda c: c["labels"]["method"], bootstrap=200, seed=1)
     assert again == res  # deterministic
+
+
+def test_aggregated_systems_count_every_model_not_the_last_one():
+    """A method-level system pools all its models: two models x two tasks = four slots."""
+    cands, rows = [], {}
+    for model, results in (("m1", (1, 1)), ("m2", (0, 0))):
+        for i, ok in enumerate(results):
+            cid = f"x/{model}/t{i}"
+            cands.append({"candidate_id": cid, "task": f"t{i}", "labels": {"model": model, "method": "A"}})
+            rows[cid] = _row("accepted") if ok else _row("rejected", "tolerance exceeded (max_abs=1)")
+    cands.append({"candidate_id": "x/m3/t0", "task": "t0", "labels": {"model": "m3", "method": "B"}})
+    rows["x/m3/t0"] = _row("accepted")
+    scores = analysis.system_scores(cands, rows, ["t0", "t1"], lambda c: c["labels"]["method"])
+    assert scores["A"] == {"accepted": 2, "units": 2, "tasks": 2, "slots": 4, "submitted": 4, "rate": 0.5}
+    assert scores["B"]["rate"] == 0.5 and scores["B"]["submitted"] == 1
 
 
 def test_cli_parser_exposes_both_devices():
