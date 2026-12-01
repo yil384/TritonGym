@@ -525,3 +525,16 @@ def test_transfer_plan_requires_frozen_policy_and_full_task_set(tmp_path):
     policy.write_text(json.dumps({"method": "dynamic", "name": "frozen-v2"}))
     other, _ = guard.build_transfer_plan(REDUCED, policy_path=policy, model="m")
     assert other["plan_id"] != plan["plan_id"]
+
+
+def test_vendored_license_matches_pinned_upstream_license():
+    """The MIT notice must travel with the vendored KernelBench reference files."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2] / "benchmark/transfer/kernelbench"
+    manifest = json.loads((root / "manifest.json").read_text())
+    license_bytes = (root / "LICENSE-KernelBench").read_bytes()
+    assert hashlib.sha256(license_bytes).hexdigest() == manifest["source"]["license_sha256"]
+    assert license_bytes.startswith(b"MIT License")
