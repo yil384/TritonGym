@@ -392,6 +392,20 @@ def _complete_matched_case(row, identity):
         output_elements=saved.get("output_elements"), mutating=saved["mutating_inputs"],
         max_batch_elements=settings["replay_memory_factor"] * identity["max_input_elements"])
     _require(error is None, "invalid batch calibration")
+    recorded = saved.get("refinement")
+    _require(isinstance(recorded, list) and all(isinstance(step, dict) for step in recorded),
+             "invalid batch calibration refinement")
+    replay = iter(recorded)
+
+    def measure(size):
+        step = next(replay, None)
+        _require(step is not None and step.get("batch_invocations") == size,
+                 "batch calibration refinement differs from its rule")
+        return step.get("interval_ms")
+
+    calibration, error = matched_timing.refine_batch(calibration, measure,
+                                                     rounds=settings["calibration_refine_rounds"])
+    _require(error is None and next(replay, None) is None, "batch calibration refinement differs from its rule")
     for key, value in calibration.items():
         if isinstance(value, float):
             _close(saved.get(key), value, "batch calibration differs from its samples")
@@ -417,6 +431,10 @@ def _complete_matched_case(row, identity):
         _require(type(timing.get("stable")) is bool and timing["stable"] == computed["stable"],
                  "stability differs from raw samples")
         summaries[role] = computed
+    achieved = statistics.median(summaries["oracle"]["interval_samples_ms"])
+    _close(saved.get("achieved_oracle_median_interval_ms"), achieved, "achieved batch interval differs from samples")
+    _require(saved.get("target_interval_reached") is (achieved >= settings["target_interval_ms"]),
+             "achieved batch interval differs from samples")
     stable = all(summary["stable"] for summary in summaries.values())
     _require(row.get("status") == ("profiled" if stable else "timing_unstable"),
              "case qualification differs from timing stability")
@@ -436,8 +454,10 @@ def _complete_matched_case(row, identity):
                  and type(guard.get("invocation_index")) is int and guard["invocation_index"] == index,
                  "runtime guard sequence differs")
         _eligible(guard.get("evidence"), identity["source_sha256"]["eligibility"], cuda=False)
+    refinement_calls = sum(step["batch_invocations"] for step in calibration["refinement"])
     return (sum(sum(summary["interval_samples_ms"]) for summary in summaries.values()),
-            sum(saved["oracle_single_call_samples_ms"]), batch)
+            sum(saved["oracle_single_call_samples_ms"]) + sum(step["interval_ms"] for step in calibration["refinement"]),
+            batch, refinement_calls)
 
 
 def _matched_expected_fields(run_identity, candidate):
@@ -511,10 +531,11 @@ def validate_matched_report(report, run_identity, candidate):
     expected_work = {key: 0 for key in caps}
     for row in cases:
         if row.get("status") in {"profiled", "timing_unstable"}:
-            intervals, calibration, batch = _complete_matched_case(row, identity)
+            intervals, calibration, batch, refinement_calls = _complete_matched_case(row, identity)
             totals["sampled_gpu_ms"] += intervals
             totals["calibration_gpu_ms"] += calibration
-            for key, value in matched_timing.expected_case_work(identity["settings"], batch).items():
+            for key, value in matched_timing.expected_case_work(identity["settings"], batch,
+                                                                refinement_calls).items():
                 expected_work[key] += value
     if report["status"] in {"profiled", "timing_unstable"}:
         _require(set(ids) == set(run_identity["public_case_ids"]) and correctness is True

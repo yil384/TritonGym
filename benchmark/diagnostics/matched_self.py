@@ -9,7 +9,8 @@ whether that interval intersects ``[1 - tolerance, 1 + tolerance]``.
 
 Verdicts: ``passed`` (every case measured and within tolerance), ``failed`` (a
 measured case's interval excludes the band), ``incomplete`` (missing oracle,
-unqualified/unstable profile, or missing samples). Reports are labeled
+any profile status other than ``profiled`` -- including ``timing_unstable`` --
+an unstable case, or missing samples). Reports are labeled
 ``diagnostic_matched_self_vs_self`` and are never scored results. Passing this
 check on one host is necessary, not sufficient, for GPU qualification of the
 protocol; run it twice in separate processes on an idle device.
@@ -129,8 +130,10 @@ def measure(output, *, pack_path=DEFAULT_PACK, oracle_dir=None, profile_config=N
                                              seed=seed + 1000 * index + case_index)
             row["cases"].append(analysis if problem is None else {"case_id": case.get("case_id"),
                                                                   "analysis_error": problem})
-        complete = (profile["status"] in {"profiled", "timing_unstable"}
-                    and len(row["cases"]) == len(profile.get("cases", [])) and row["cases"])
+        # Only a qualified, stable profile counts as measured; timing_unstable is incomplete.
+        complete = (profile["status"] == "profiled" and profile.get("qualified") is True
+                    and len(row["cases"]) == len(profile.get("cases", [])) and row["cases"]
+                    and all(case.get("stable") is True for case in row["cases"]))
         row["status"] = "measured" if complete else "incomplete"
         common.write_json(output, report)
     report["verdict"] = verdict(report["tasks"])

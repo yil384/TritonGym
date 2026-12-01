@@ -185,12 +185,14 @@ ratio with a paired-bootstrap 95% interval (`timing_bias.bootstrap_ratio`), the
 calibrated `K`, and whether the interval intersects `[1 - tol, 1 + tol]`.
 Verdicts and exit codes:
 
-- `passed` (0): every case was measured and is within tolerance.
+- `passed` (0): every task's profile is `profiled` (qualified, every case
+  stable) and every case's interval is within tolerance.
 - `failed` (1): a measured case's interval excludes the band.
 - `blocked_no_cuda` (3): nothing ran.
-- `incomplete` (4): a missing oracle, a failed or unqualified profile, or
-  missing samples. An unstable case is still analyzed, and its `stable` flag is
-  recorded.
+- `incomplete` (4): a missing oracle, any profile status other than
+  `profiled` (including `timing_unstable`), an unstable case, or missing
+  samples. Unstable cases are still analyzed, and their `stable` flag and
+  interval are recorded, but they never yield `passed`.
 
 The report kind is `diagnostic_matched_self_vs_self`, with `scored_result:
 false`. Run the command twice, in separate invocations, on the same idle device

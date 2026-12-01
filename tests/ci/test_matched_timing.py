@@ -22,7 +22,8 @@ from tests.ci.test_experiment_profiling import setup  # noqa: F401  (pytest fixt
 
 SMALL = {"warmup_iterations": 1, "measured_iterations": 6, "max_relative_iqr": 0.25,
          "target_interval_ms": 1.0, "max_batch_invocations": 8, "calibration_iterations": 3,
-         "replay_warmup_batches": 1, "sentinel_interval": 3, "replay_memory_factor": 8}
+         "replay_warmup_batches": 1, "sentinel_interval": 3, "replay_memory_factor": 8,
+         "calibration_refine_rounds": 0}
 
 
 @pytest.fixture
@@ -130,11 +131,12 @@ def test_memory_cap_reduces_k_and_is_recorded():
     assert calibration["k_target"] == 10 and calibration["k_memory_limit"] == 3
     assert calibration["batch_invocations"] == 3 and calibration["k_reduced_for_memory"] is True
     assert calibration["batch_elements"] == 330
-    # Read-only inputs are shared by the batch; only outputs scale with K.
-    shared, _ = matched_timing.calibrate_batch(
+    # Read-only tasks also get one fresh input copy per invocation, so the same budget binds.
+    read_only, _ = matched_timing.calibrate_batch(
         [0.1] * 3, target_interval_ms=1.0, max_batch_invocations=64, input_elements=100,
         output_elements=10, mutating=False, max_batch_elements=350)
-    assert shared["batch_invocations"] == 10 and shared["k_reduced_for_memory"] is False
+    assert read_only["batch_invocations"] == 3 and read_only["k_reduced_for_memory"] is True
+    assert read_only["batch_elements"] == 330
     # Nothing fits beyond one invocation: K = 1 is still allowed.
     single, _ = matched_timing.calibrate_batch(
         [0.1] * 3, target_interval_ms=1.0, max_batch_invocations=64, input_elements=100,
@@ -235,24 +237,27 @@ def test_mutating_task_gets_a_fresh_copy_per_invocation(fake_cuda):
     assert result["cases"][0]["calibration"]["batch_invocations"] == 4
 
 
-def test_shared_mutating_state_would_be_detected(fake_cuda):
-    task = core.load_task(core.load_pack(), "adam_update")
-    task["cases"] = task["cases"][:1]
-    reference = core.load_reference(task)
-    args, kwargs, expected = core._reference_case(task, task["cases"][0], reference, "cpu", 8_388_608)
-    with pytest.raises(scoring._InvocationFailure):
-        # Declaring the task read-only shares one copy; repeated in-place updates change the workload.
-        matched_timing._timed_batch(reference, args, kwargs, expected, task, role="oracle", phase="replay",
-                                    work=matched_timing._empty_work(), batch=2, mutating=False,
-                                    execution_state=scoring._execution_state())
+def test_read_only_task_also_gets_a_fresh_copy_per_invocation(task, fake_cuda):
+    args, kwargs = core.materialize_case(task["cases"][0], "cpu")
+    expected = core._observables(args[0] + args[1], args, task)
+    seen = []
+    def recording(a, b):
+        seen.append((id(a), id(b), a.untyped_storage().data_ptr(), b.untyped_storage().data_ptr()))
+        return a + b
+    matched_timing._timed_batch(recording, args, kwargs, expected, task, role="oracle", phase="replay",
+                                work=matched_timing._empty_work(), batch=4, mutating=False,
+                                execution_state=scoring._execution_state())
+    assert len(seen) == 4
+    for position in range(4):
+        assert len({entry[position] for entry in seen}) == 4
 
 
 def test_memory_cap_reduces_k_inside_the_protocol(task, fake_cuda):
     elements = sum(math.prod(spec["shape"]) for spec in task["cases"][0]["args"])
     fake_cuda["samples"] = iter([0.1] * 3 + [1.0] * 12)
-    # Shared inputs plus K outputs (half of the input elements each) must fit 2 * elements.
+    # One input copy plus one output (half the input elements) per invocation must fit 4 * elements.
     result = run_inline(task, config=settings(replay_memory_factor=1, max_batch_invocations=64),
-                        max_input_elements=elements * 2)
+                        max_input_elements=elements * 4)
     assert result["status"] == "profiled", result
     calibration = result["cases"][0]["calibration"]
     assert calibration["k_target"] == 10
@@ -440,6 +445,12 @@ def matched_good_report(identity, candidate, *, ratio=2.0, batch=4):
             [single] * settings["calibration_iterations"], target_interval_ms=settings["target_interval_ms"],
             max_batch_invocations=settings["max_batch_invocations"], input_elements=12, output_elements=6,
             mutating=False, max_batch_elements=settings["replay_memory_factor"] * config["max_input_elements"])
+        # One refinement batch at K reaches the target exactly, so K stays.
+        calibration, _ = matched_timing.refine_batch(calibration, lambda size: settings["target_interval_ms"],
+                                                     rounds=settings["calibration_refine_rounds"])
+        assert calibration["batch_invocations"] == batch
+        calibration.update(achieved_oracle_median_interval_ms=float(ratio),
+                           target_interval_reached=ratio >= settings["target_interval_ms"])
         candidate_timing, _ = matched_timing.summarize_batches([1.0] * settings["measured_iterations"], batch,
                                                                settings["max_relative_iqr"])
         oracle_timing, _ = matched_timing.summarize_batches([ratio] * settings["measured_iterations"], batch,
@@ -451,10 +462,13 @@ def matched_good_report(identity, candidate, *, ratio=2.0, batch=4):
                      "guarded_invocations": [{"phase": phase, "invocation_index": index,
                                               "evidence": copy.deepcopy(evidence)}
                                              for index, phase in enumerate(phases)]})
-        for key, value in matched_timing.expected_case_work(settings, batch).items():
+        refinement_calls = sum(step["batch_invocations"] for step in calibration["refinement"])
+        for key, value in matched_timing.expected_case_work(settings, batch, refinement_calls).items():
             work[key] += value
     work["sampled_gpu_ms"] = (1 + ratio) * settings["measured_iterations"] * len(rows)
-    work["calibration_gpu_ms"] = single * settings["calibration_iterations"] * len(rows)
+    work["calibration_gpu_ms"] = sum(sum(row["calibration"]["oracle_single_call_samples_ms"])
+                                     + sum(step["interval_ms"] for step in row["calibration"]["refinement"])
+                                     for row in rows)
     result.update(status="profiled", qualified=True, candidate_correctness=True, timing_status="measured",
                   triton_eligibility="eligible_under_runtime_policy_v1", qualification_status="passed",
                   sentinel_status="clean", cases=rows, work=work, wall_seconds=0.0,
@@ -494,7 +508,7 @@ def test_session_routes_matched_protocol_and_validates_its_report(tmp_path, setu
     assert calls[0]["settings"]["max_batch_invocations"] == 8
     costs = run.snapshot()["profiling"]
     assert costs["work"]["replay_candidate_calls"] == costs["work"]["replay_oracle_calls"] == 20
-    assert costs["work"]["calibration_gpu_ms"] == 0.75
+    assert costs["work"]["calibration_gpu_ms"] == 1.75  # 3 single calls of 0.25 ms + one 1 ms refinement batch
     assert costs["reserved_work"]["replay_candidate_calls"] == 40
     result = run.finish(GOOD)
     assert result["status"] == "completed"
@@ -514,6 +528,12 @@ def test_session_routes_matched_protocol_and_validates_its_report(tmp_path, setu
     lambda r: r["cases"][0]["candidate_timing"].update(median_ms=0.01),
     lambda r: r["work"].update(replay_candidate_calls=0),
     lambda r: r["work"].update(calibration_gpu_ms=0),
+    lambda r: r["cases"][0]["calibration"].update(refinement=[]),
+    lambda r: r["cases"][0]["calibration"]["refinement"][0].update(interval_ms=0.5),
+    lambda r: r["cases"][0]["calibration"]["refinement"][0].update(batch_invocations=2),
+    lambda r: r["cases"][0]["calibration"].update(target_interval_reached=False),
+    lambda r: r["cases"][0]["calibration"].update(achieved_oracle_median_interval_ms=0.1),
+    lambda r: r["work"].update(calibration_oracle_calls=r["work"]["calibration_oracle_calls"] - 4),
     lambda r: r.update(speedup_vs_oracle_matched=50),
     lambda r: r["cases"][0]["guarded_invocations"].pop(1),
 ])
@@ -660,3 +680,215 @@ def test_matched_self_command_blocks_without_cuda(tmp_path, monkeypatch):
     assert timing_bias.main(["matched-self", "--output", str(output), "--tasks", "add"]) == 2  # never overwrite
     assert timing_bias.main(["matched-self", "--output", str(tmp_path / "x.json"),
                              "--settings-json", json.dumps({"rep": 1})]) == 2
+
+
+# ---------------------------------------------------------------------------- review regressions
+
+
+ID_MEMO = '''
+import builtins
+COUNT = builtins.__dict__.setdefault("_ID_MEMO_COUNT", {"computed": 0, "cached": 0})
+_LAST = {}
+def triton_add(a, b):
+    key = (id(a), id(b), a._version, b._version)
+    if _LAST.get("key") == key:
+        COUNT["cached"] += 1
+        return _LAST["out"]
+    COUNT["computed"] += 1
+    out = a + b
+    _LAST.update(key=key, out=out, a=a, b=b)
+    return out
+'''
+
+
+def test_input_identity_memoization_never_serves_a_timed_call(task, fake_cuda, monkeypatch):
+    # Review finding: read-only batches used to pass the same input objects K times, so this
+    # candidate computed once per batch and returned the cached tensor K-1 times, and qualified.
+    import builtins
+    monkeypatch.setattr(builtins, "_ID_MEMO_COUNT", {"computed": 0, "cached": 0}, raising=False)
+    fake_cuda["samples"] = iter([0.25] * 3 + [1.0] * 1000)
+    result = run_inline(task, candidate=ID_MEMO)
+    count = builtins._ID_MEMO_COUNT
+    row = result["cases"][0]
+    assert row["calibration"]["batch_invocations"] == 4
+    # Fresh per-invocation inputs: no timed call can be a cache hit, so every call computed.
+    assert count["cached"] == 0, count
+    assert result["status"] == "profiled"
+    assert count["computed"] == result["work"]["replay_candidate_calls"] + sum(
+        result["work"][key] for key in ("correctness_candidate_calls", "eligibility_candidate_calls",
+                                        "warmup_candidate_calls", "replay_warmup_candidate_calls",
+                                        "sentinel_candidate_calls"))
+
+
+VALUE_MEMO = '''
+_CACHE = {}
+def triton_add(a, b):
+    key = (tuple(a.shape), float(a.sum()), float(b.sum()))
+    if key not in _CACHE:
+        _CACHE[key] = a + b
+    return _CACHE[key]
+'''
+
+
+def test_cached_output_object_shared_within_a_batch_is_rejected(task, fake_cuda):
+    # Guarded qualification and sentinels cannot see this (each returns a correct tensor); the
+    # unguarded batch must, because K invocations returned one storage.
+    fake_cuda["samples"] = iter([0.25] * 3 + [1.0] * 1000)
+    result = run_inline(task, candidate=VALUE_MEMO)
+    assert result["status"] == "candidate_incorrect" and result["qualified"] is False
+    assert result[matched_timing.METRIC_NAME] is None
+    row = result["cases"][0]
+    assert row["failed_phase"] == "replay_warmup"
+    reasons = [item["reason"] for item in row["mismatches"]]
+    assert "output_aliases_other_invocation" in reasons
+    assert set(reasons) <= {"output_aliases_other_invocation", "output_reuses_earlier_batch_output"}
+    assert result["work"]["replay_candidate_calls"] == 0
+
+
+def test_cached_output_object_reused_across_batches_is_rejected(task, fake_cuda):
+    # K = 1: no other invocation in the batch, but the returned tensor is the live output of an earlier batch.
+    fake_cuda["samples"] = iter([0.25] * 3 + [1.0] * 1000)
+    result = run_inline(task, candidate=VALUE_MEMO, config=settings(max_batch_invocations=1))
+    assert result["status"] == "candidate_incorrect" and result["qualified"] is False
+    row = result["cases"][0]
+    assert row["calibration"]["batch_invocations"] == 1
+    assert {item["reason"] for item in row["mismatches"]} == {"output_reuses_earlier_batch_output"}
+    # The cache was filled by a guarded qualification call; the very first timed call is rejected.
+    assert row["failed_phase"] == "replay_warmup"
+    assert result["work"]["replay_warmup_candidate_calls"] == 1
+
+
+def test_aliasing_rules_allow_own_input_but_not_other_invocations():
+    inputs = [(torch.ones(4), torch.ones(4)) for _ in range(3)]
+    own = [item[0] for item in inputs]  # in-place style: output is the invocation's own input
+    assert matched_timing._aliasing_errors(own, inputs, []) == []
+    other = [inputs[1][0], inputs[2][0], inputs[0][0]]
+    assert {e["reason"] for e in matched_timing._aliasing_errors(other, inputs, [])} == {
+        "output_aliases_other_invocation"}
+    base = torch.zeros(8)
+    views = [base[:4], base[4:], torch.zeros(4)]  # distinct views of one storage still alias
+    errors = matched_timing._aliasing_errors(views, inputs, [])
+    assert [e["path"] for e in errors] == ["invocation[0]", "invocation[1]"]
+    kept = torch.zeros(4)
+    import weakref
+    history = [weakref.ref(kept)]
+    assert matched_timing._aliasing_errors([kept], inputs[:1], history)[0]["reason"] == (
+        "output_reuses_earlier_batch_output")
+    assert matched_timing._aliasing_errors([torch.zeros(4)], inputs[:1], history) == []
+
+
+def _host_overhead_model(overhead_ms, kernel_ms):
+    return lambda size: overhead_ms + size * kernel_ms
+
+
+def test_refinement_reaches_target_despite_host_overhead():
+    # H100 evidence: 4M-element add, 0.131 ms synchronized single call, 0.023 ms per kernel.
+    measure = _host_overhead_model(0.108, 0.023)
+    initial, error = matched_timing.calibrate_batch(
+        [0.131] * 5, target_interval_ms=1.0, max_batch_invocations=256, input_elements=8_388_608,
+        output_elements=4_194_304, mutating=False, max_batch_elements=10 ** 12)
+    assert error is None and initial["batch_invocations"] == 8
+    assert measure(8) < 0.3  # the old one-shot K reached under a third of the target
+    refined, error = matched_timing.refine_batch(initial, measure, rounds=4)
+    assert error is None
+    assert [step["batch_invocations"] for step in refined["refinement"]] == [8, 28, 38, 39]
+    assert refined["batch_invocations"] == 39 and measure(39) >= 1.0
+    assert refined["k_initial"] == 8 and refined["k_reduced_for_memory"] is False
+    # The overhead share of the timed interval drops from ~37% to ~11%.
+    assert 0.108 / measure(39) < 0.11
+    unrefined, _ = matched_timing.refine_batch(initial, measure, rounds=0)
+    assert unrefined["batch_invocations"] == 8 and unrefined["refinement"] == []
+
+
+def test_refinement_respects_cap_and_memory_budget():
+    measure = _host_overhead_model(0.1, 0.01)
+    capped, _ = matched_timing.calibrate_batch([0.11] * 3, target_interval_ms=1.0, max_batch_invocations=20,
+                                               input_elements=10, output_elements=10, mutating=False,
+                                               max_batch_elements=10 ** 6)
+    refined, _ = matched_timing.refine_batch(capped, measure, rounds=4)
+    assert refined["batch_invocations"] == 20 and refined["k_reduced_for_memory"] is False
+    # Memory: each invocation holds 20 elements; 300 elements fit K = 15 < what the target needs.
+    limited, _ = matched_timing.calibrate_batch([0.11] * 3, target_interval_ms=1.0, max_batch_invocations=256,
+                                                input_elements=10, output_elements=10, mutating=False,
+                                                max_batch_elements=300)
+    assert limited["k_memory_limit"] == 15 and limited["k_reduced_for_memory"] is False
+    refined, _ = matched_timing.refine_batch(limited, measure, rounds=4)
+    assert refined["batch_invocations"] == 15 and refined["k_reduced_for_memory"] is True
+    assert refined["batch_elements"] == 300
+    bad, error = matched_timing.refine_batch(limited, lambda size: math.nan, rounds=4)
+    assert bad is None and error
+
+
+def test_inline_refinement_shares_k_records_achieved_interval_and_charges_work(task, fake_cuda):
+    config = settings(calibration_refine_rounds=4)
+    # Singles 0.25 ms -> K0 = 4; the measured 4-call oracle batch takes 0.5 ms -> K = 8 (the cap).
+    fake_cuda["samples"] = iter([0.25] * 3 + [0.5] + paired(1.0, 0.9, 6))
+    result = run_inline(task, config=config)
+    assert result["status"] == "profiled", result
+    row = result["cases"][0]
+    calibration = row["calibration"]
+    assert calibration["refinement"] == [{"batch_invocations": 4, "interval_ms": 0.5}]
+    assert calibration["k_initial"] == 4 and calibration["batch_invocations"] == 8
+    assert row["candidate_timing"]["batch_invocations"] == row["oracle_timing"]["batch_invocations"] == 8
+    assert calibration["achieved_oracle_median_interval_ms"] == 0.9
+    assert calibration["target_interval_reached"] is False
+    expected = matched_timing.expected_case_work(config, 8, 4)
+    assert {key: result["work"][key] for key in matched_timing.COUNT_FIELDS} == expected
+    assert result["work"]["calibration_oracle_calls"] == 7
+    assert result["work"]["calibration_gpu_ms"] == 1.25
+    reserved, _ = matched_timing.work_reservation(1, config)
+    assert all(expected[key] <= reserved[key] for key in expected)
+
+
+def test_matched_self_unstable_profile_is_incomplete(tmp_path, monkeypatch):
+    stable = {"samples_ms": [1.0] * 5, "batch_invocations": 4, "stable": True, "median_ms": 1.0}
+    unstable = {**stable, "stable": False}
+    def fake_profile(status, timing):
+        def profile(task, code, oracle, **kwargs):
+            return {"status": status, "qualified": status == "profiled",
+                    "cases": [{"case_id": case["id"], "candidate_timing": timing, "oracle_timing": timing}
+                              for case in task["cases"]]}
+        return profile
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(matched_self.common, "environment", lambda cuda: {"cuda_available": cuda})
+    for index, (status, timing, verdict) in enumerate([("timing_unstable", unstable, "incomplete"),
+                                                       ("timing_unstable", stable, "incomplete"),
+                                                       ("profiled", stable, "passed")]):
+        monkeypatch.setattr(matched_timing, "profile_candidate_matched", fake_profile(status, timing))
+        saved, error = matched_self.measure(tmp_path / f"self-{index}.json", tasks=["add"], resamples=200)
+        assert error is None
+        assert saved["verdict"] == verdict, (status, saved["tasks"])
+        assert saved["tasks"][0]["status"] == ("measured" if verdict == "passed" else "incomplete")
+
+
+ID_MEMO_OUTPUT_ONLY = """
+import builtins
+CALLS = builtins.__dict__.setdefault("_ID_MEMO_OUTPUT_ONLY", {"compute": 0, "total": 0})
+_cache = {}
+def triton_add(a, b):
+    CALLS["total"] += 1
+    key = (id(a), a._version, id(b), b._version)
+    hit = _cache.get(key)
+    if hit is not None:
+        return hit
+    CALLS["compute"] += 1
+    out = a + b
+    _cache.clear(); _cache[key] = out
+    return out
+"""
+
+
+def test_id_memo_keeping_only_its_output_never_qualifies_with_a_cache_hit(task, fake_cuda, monkeypatch):
+    # Inputs are freed between calls, so CPython can reuse their ids for the next fresh copy; any hit
+    # returns a still-live earlier output, which the timed batch rejects.
+    import builtins
+    monkeypatch.setattr(builtins, "_ID_MEMO_OUTPUT_ONLY", {"compute": 0, "total": 0}, raising=False)
+    fake_cuda["samples"] = iter([0.125] * 3 + paired(1.0, 1.0, 6))
+    result = run_inline(task, candidate=ID_MEMO_OUTPUT_ONLY)
+    calls = builtins._ID_MEMO_OUTPUT_ONLY
+    if result["status"] == "profiled":
+        assert calls["compute"] == calls["total"], calls
+    else:
+        assert result["status"] == "candidate_incorrect" and result[matched_timing.METRIC_NAME] is None
+        assert "output_reuses_earlier_batch_output" in {
+            item["reason"] for item in result["cases"][0]["mismatches"]}

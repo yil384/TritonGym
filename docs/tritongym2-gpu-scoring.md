@@ -304,27 +304,43 @@ every phase:
    `eligibility_error`, `oracle_error`, `reference_error`) ends the attempt with
    `qualification_status: "failed"`. No case is calibrated or timed, and no
    CUDA timing event is created.
-2. **Calibration (per case, once).** The oracle is timed
-   `calibration_iterations` times as a one-invocation batch. Then
-   `K = ceil(target_interval_ms / median single-call interval)`, capped at
-   `max_batch_invocations`, then reduced until one batch fits the memory budget
-   (below). `K = 1` is always allowed. The case row records `K`, the target,
-   the raw single-call samples, `k_target`, `k_memory_limit`, and
-   `k_reduced_for_memory`. **The same `K` is used for candidate and oracle.**
-   Because the single-call interval includes the fixed host overhead, `K` is
-   conservative: the achieved interval can be below the target, and the
-   residual fixed cost dilutes ratios toward 1 for very small kernels. Raise
-   `target_interval_ms` rather than reading it as kernel time.
+2. **Calibration (per case, once, oracle only, before any candidate replay).**
+   The oracle is timed `calibration_iterations` times as a one-invocation
+   batch. The initial guess is
+   `K0 = ceil(target_interval_ms / median single-call interval)`, capped at
+   `max_batch_invocations` and by the memory budget (below). The single-call
+   interval includes the ~0.1 ms fixed host and synchronize cost, so `K0`
+   undershoots badly for memory-bound kernels (on the December 1 H100 numbers,
+   a 4M-element add gives `K0 = 8` and a 0.29 ms interval, 37% overhead).
+   Up to `calibration_refine_rounds` (default 4) **measured oracle batches**
+   then correct it: an oracle `K`-batch is timed with the same `_timed_batch`
+   path, and while its interval is below the target and `K` can still grow,
+   `K ← min(cap, memory limit, ceil(K · target / interval))`. On the same
+   numbers this gives 8 → 28 → 38 → 39, a ~1.0 ms interval with ~11%
+   overhead. `K = 1` is always allowed. The case row records the raw
+   single-call samples, `k_target`, `k_initial`, `k_memory_limit`, every
+   refinement step (`refinement: [{batch_invocations, interval_ms}]`), the
+   final `batch_invocations`, `k_reduced_for_memory` (the budget stopped `K`
+   below what the target asked for), and after timing
+   `achieved_oracle_median_interval_ms` and `target_interval_reached`. A case
+   whose achieved interval stays below the target (cap or memory bound) is
+   flagged, not failed; its residual fixed cost still pulls the ratio toward
+   1. **The same `K` is used for candidate and oracle.** The experiment
+   validator replays the recorded refinement through the same rule and
+   rejects any report whose `K` does not follow from it.
 3. **Replay warmups.** `replay_warmup_batches` untimed `K`-batches per side
    prime the allocator and caches. Outputs are checked.
 4. **Matched timed samples.** `measured_iterations` paired samples alternate
    candidate/oracle and oracle/candidate order. Each sample on either side runs
    the same `_timed_batch` code path:
-   1. Prepare inputs and synchronize before the interval. For tasks with
-      declared mutations (`observe_args`), **each of the `K` invocations gets
-      its own fresh copy**, so repeated timing never changes the workload. For
-      read-only tasks, the batch shares one fresh copy, and read-only inputs are
-      checked unmodified after the interval.
+   1. Prepare inputs and synchronize before the interval. **Each of the `K`
+      invocations gets its own fresh input copy, for every task**, read-only
+      or mutating. Mutating tasks need this so repeated timing never changes
+      the workload. Read-only tasks need it too: an earlier draft shared one
+      copy across the batch, and a candidate memoizing on input identity
+      (`id`/`data_ptr` plus `_version`) then computed once per batch and
+      returned the cached tensor `K - 1` times. Every output was correct,
+      sentinels passed, and the matched ratio was inflated up to `K`-fold.
    2. Record the start event and wait for it to complete.
    3. Run `K` back-to-back invocations. **No runtime guard, profiler, or
       comparison runs inside the interval on either side.** The only per-call
@@ -338,6 +354,17 @@ every phase:
       `K` outputs costs memory, which the budget accounts for. Checking only the
       last output would let a candidate return garbage from earlier, cheaper
       invocations.
+   7. Then check output storage (`timed_output_aliasing_check`). An output may
+      alias its own invocation's inputs (an in-place update), but a batch is
+      rejected as `candidate_incorrect` (`output_aliases_other_invocation`)
+      when any output shares storage with another invocation's output or
+      input. It is also rejected (`output_reuses_earlier_batch_output`) when an
+      output is, or shares storage with, a tensor the same role returned
+      earlier in the attempt, from a timed batch or an untimed guarded call,
+      that is still alive. The worker keeps only weak references, so outputs
+      the scorer has freed never count, and a caching allocator cannot hand out
+      storage that is still alive. This catches a candidate that returns a
+      tensor it cached, however it keys the cache.
 5. **Guarded sentinels.** Before every sample whose index is a multiple of
    `sentinel_interval` (positions fixed before timing, recorded as
    `sentinel_positions`), the candidate makes one **untimed, guarded**
@@ -349,23 +376,44 @@ every phase:
    as in the diagnostic protocol.
 
 Memory budget: one batch may hold `replay_memory_factor × max_input_elements`
-elements (`max_batch_elements` in the report). It counts `K` input copies for
-mutating tasks (one for read-only tasks) plus `K` retained outputs, using the
-reference output size.
+elements (`max_batch_elements` in the report). It counts `K` input copies (one
+per invocation, for every task) plus `K` retained outputs, using the reference
+output size. When `K` copies do not fit, `K` is reduced and
+`k_reduced_for_memory` is recorded.
 
 ### What sentinels do and do not prevent
 
 Timed replays are unguarded, so the runtime policy is enforced only on the
 probe, warmups, sentinels, and final calls. Sentinels catch a candidate that
-routinely switches to Torch fallback, a cache-only return, or a wrong output
-partway through timing, because those invocations are interleaved among the
-timed samples. Per-invocation output checks catch wrong results from any timed
-invocation. **Limitation:** a candidate that detects the guard (for example by
-inspecting `TorchDispatchMode` or the patched Triton `JITFunction.run`) can
-behave differently in unguarded replays, for example by using PyTorch
-computation only when unguarded. Neither sentinels nor output checks detect a
-correct but policy-violating replay. The protocol is not a sandbox. As with the
-diagnostic protocol, hostile candidates require separate isolation.
+*routinely* (on every call, regardless of context) switches to Torch fallback,
+returns a cached answer without launching, or returns a wrong output, because
+sentinel invocations are interleaved among the timed samples and run the same
+code. Sentinels do **not** catch behavior that depends on what differs between
+a sentinel and a timed invocation. Per-invocation output checks catch wrong
+results from any timed invocation, but a cached result is correct, so they do
+not catch caching.
+
+Caching in timed replays is addressed separately: fresh input copies per
+invocation defeat memoization keyed on input identity, and the aliasing check
+rejects any timed output that is a still-live tensor returned earlier.
+
+**Limitations.**
+
+- A candidate that detects the guard (for example by inspecting
+  `TorchDispatchMode` or the patched Triton `JITFunction.run`) can behave
+  differently in unguarded replays, for example by using PyTorch computation
+  only when unguarded. Neither sentinels nor output checks detect a correct
+  but policy-violating replay.
+- A candidate that recognizes repeated input *values* (every invocation
+  receives identical values), or allocator addresses reused across batches,
+  and writes a copy of a cached answer into fresh storage is not detected. It
+  still pays for reading or keying the inputs and writing the output, so it
+  mainly threatens compute-bound tasks. Per-invocation input perturbation with
+  per-copy reference outputs would close this, at the cost of one reference
+  call per copy. It is not implemented.
+
+The protocol is not a sandbox. As with the diagnostic protocol, hostile
+candidates require separate isolation.
 
 ### Summaries, qualification, and metric
 
@@ -397,12 +445,14 @@ must never be labeled `Perf@1`.
 | `replay_warmup_batches` | 2 | Integer 1–20 |
 | `sentinel_interval` | 5 | Integer 1–200 |
 | `replay_memory_factor` | 8 | Integer 1–64 |
+| `calibration_refine_rounds` (measured oracle batches that correct `K`) | 4 | Integer 0–10 |
 
 ### Work accounting
 
 `matched_timing.work_reservation(N, settings)` returns `(reservation, None)`.
-With `W` warmups, `M` samples, `C` calibration calls, `B` replay-warmup
-batches, cap `Kmax`, and `S = ceil(M / sentinel_interval)` sentinels:
+With `W` warmups, `M` samples, `C` calibration calls, `R` calibration refine
+rounds, `B` replay-warmup batches, cap `Kmax`, and
+`S = ceil(M / sentinel_interval)` sentinels:
 
 | Work item | Reserved maximum |
 | --- | ---: |
@@ -410,17 +460,19 @@ batches, cap `Kmax`, and `S = ceil(M / sentinel_interval)` sentinels:
 | Correctness calls per candidate or oracle | `2N` each |
 | Candidate eligibility probe | `N` |
 | Guarded warmups per candidate or oracle | `NW` each |
-| Oracle calibration calls | `NC` |
+| Oracle calibration calls (single calls plus refinement batches) | `N(C + R·Kmax)` |
 | Replay warmup calls per side | `NB·Kmax` each |
 | Replay (timed) calls per side | `NM·Kmax` each |
 | Guarded sentinel calls | `NS` |
 | Candidate output/state checks | `N(3 + W + S) + N(B + M)·Kmax` |
-| Oracle output/state checks | `N(2 + W + C) + N(B + M)·Kmax` |
+| Oracle output/state checks | `N(2 + W + C + R·Kmax) + N(B + M)·Kmax` |
 
 Every started invocation is charged, including failures. A completed case
-charges exactly `expected_case_work(settings, K)`, which the experiment
-validator recomputes from the recorded `K`. `sampled_gpu_ms` sums timed sample
-intervals; `calibration_gpu_ms` sums calibration intervals. Neither is
+charges exactly `expected_case_work(settings, K, refinement_calls)`, where
+`refinement_calls` is the sum of `K` over the recorded refinement batches. The
+experiment validator recomputes it from the recorded calibration.
+`sampled_gpu_ms` sums timed sample intervals; `calibration_gpu_ms` sums
+single-call and refinement intervals. Neither is
 device-active time. A timeout or worker death leaves actual counts `null`.
 
 ### Selecting it in an experiment

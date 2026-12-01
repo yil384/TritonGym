@@ -18,19 +18,31 @@ loaded once:
    same ``_timed_batch`` path: inputs prepared and synchronized before the
    start event, start event completed before the first invocation, ``K``
    back-to-back invocations with no runtime guard on either side, a full device
-   barrier before the end event, latency ``interval / K``. ``K`` is calibrated
-   once per case from the oracle's median single-call interval and used for
-   both sides. Pairs alternate order. Every timed output, all declared mutated
-   state, and all read-only inputs are checked after the end event.
+   barrier before the end event, latency ``interval / K``. Every invocation
+   gets its own fresh input copy (read-only tasks included), so no two timed
+   invocations ever see the same input objects or storage. ``K`` is calibrated
+   once per case, before any candidate replay, from the oracle alone: an
+   initial guess from the median single-call interval, then up to
+   ``calibration_refine_rounds`` measured oracle batches that rescale ``K``
+   until the batch interval reaches ``target_interval_ms`` (or the cap or the
+   memory budget binds). The same ``K`` is used for both sides. Pairs
+   alternate order. Every timed output, all declared mutated state, and all
+   read-only inputs are checked after the end event, and a batch whose outputs
+   share storage with another invocation's output or input, or reuse a
+   still-live tensor the same role returned earlier in the attempt, is rejected.
 3. **Sentinels.** Before predeclared samples, an untimed *guarded* candidate
    invocation must pass the runtime policy and correctness; a failure
    invalidates the whole attempt. A final guarded candidate and oracle
    correctness call follows the samples.
 
-Limitation (by design, documented): timed replays are unguarded. A candidate
+Limitations (by design, documented): timed replays are unguarded. A candidate
 that detects the guard (or timing) could behave differently in unguarded
 replays; sentinels and per-invocation output checks reduce, but do not remove,
-that possibility. This is not a sandbox.
+that possibility. Fresh per-invocation inputs and the aliasing checks defeat
+memoization keyed on input identity that returns the cached tensor, but not a
+candidate that recognizes repeated input *values* (or reused allocator
+addresses) and writes a copy of a cached answer into fresh storage. This is
+not a sandbox.
 """
 from __future__ import annotations
 
@@ -43,6 +55,7 @@ from pathlib import Path
 import statistics
 import tempfile
 import time
+import weakref
 
 import torch
 
@@ -57,11 +70,12 @@ DEFAULT_SETTINGS = {
     "warmup_iterations": 5, "measured_iterations": 20, "max_relative_iqr": 0.25,
     "target_interval_ms": 1.0, "max_batch_invocations": 256, "calibration_iterations": 5,
     "replay_warmup_batches": 2, "sentinel_interval": 5, "replay_memory_factor": 8,
+    "calibration_refine_rounds": 4,
 }
 INTEGER_RANGES = {"warmup_iterations": (1, 100), "measured_iterations": (5, 200),
                   "max_batch_invocations": (1, 1024), "calibration_iterations": (3, 50),
                   "replay_warmup_batches": (1, 20), "sentinel_interval": (1, 200),
-                  "replay_memory_factor": (1, 64)}
+                  "replay_memory_factor": (1, 64), "calibration_refine_rounds": (0, 10)}
 COUNT_FIELDS = (
     "reference_calls", "correctness_candidate_calls", "correctness_oracle_calls",
     "eligibility_candidate_calls", "warmup_candidate_calls", "warmup_oracle_calls",
@@ -77,7 +91,11 @@ PROTOCOL_FLAGS = {
     "qualification_protocol": scoring.SCORING_PROTOCOL_VERSION,
     "qualification_phase": "guarded_correctness_eligibility_warmups_all_cases_before_any_timing",
     "latency_metric": "amortized_batch_invocation_latency",
-    "batch_size_calibration": "ceil(target_interval_ms / oracle_single_call_median_ms), capped, once per case",
+    "batch_size_calibration": ("ceil(target_interval_ms / oracle_single_call_median_ms), then up to "
+                               "calibration_refine_rounds measured oracle batches rescale K by "
+                               "ceil(K * target_interval_ms / batch_interval_ms); capped by max_batch_invocations "
+                               "and the memory budget; once per case before any candidate replay"),
+    "achieved_interval_recorded": True,
     "batch_size_shared_by_candidate_and_oracle": True,
     "instrumentation_matched": True,
     "candidate_runtime_guard_in_timing": False,
@@ -88,14 +106,18 @@ PROTOCOL_FLAGS = {
     "sample_order": "alternating_candidate_oracle_pairs",
     "oracle_kind": "supplied_callable",
     "input_reset_in_timing": False,
-    "replay_input_policy": ("fresh_copy_per_invocation_for_declared_mutations; "
-                            "one_fresh_shared_copy_per_batch_for_read_only_tasks"),
+    "replay_input_policy": "fresh_copy_per_invocation_for_every_task",
+    "timed_output_aliasing_check": ("reject outputs sharing storage with another invocation's output or input "
+                                    "in the batch, or reusing a still-live tensor the same role returned earlier in the "
+                                    "attempt (timed or guarded)"),
     "initial_compilation_in_timing": False,
     "later_recompilation_policy": "included_if_triggered_by_timed_invocation",
     "timed_output_validation": "every_invocation_after_end_event",
     "sentinel_policy": "untimed_guarded_candidate_invocation_before_each_predeclared_sample",
     "sentinel_limitation": ("A candidate that detects the runtime guard can behave differently in unguarded "
-                            "timed replays; sentinels and output checks do not prevent that."),
+                            "timed replays; sentinels and output checks do not prevent that. A candidate that "
+                            "memoizes on repeated input values or allocator addresses and copies a cached "
+                            "answer into fresh storage is not detected either."),
 }
 
 
@@ -140,41 +162,49 @@ def work_reservation(case_count, settings=None):
     cap = settings["max_batch_invocations"]
     sentinels = len(sentinel_positions(measured, settings["sentinel_interval"]))
     replay_checks = n * (replay_warmup + measured) * cap
+    refine = settings["calibration_refine_rounds"] * cap
     return {"reference_calls": 4 * n,
             "correctness_candidate_calls": 2 * n, "correctness_oracle_calls": 2 * n,
             "eligibility_candidate_calls": n,
             "warmup_candidate_calls": warmup * n, "warmup_oracle_calls": warmup * n,
-            "calibration_oracle_calls": calibration * n,
+            "calibration_oracle_calls": (calibration + refine) * n,
             "replay_warmup_candidate_calls": replay_warmup * cap * n,
             "replay_warmup_oracle_calls": replay_warmup * cap * n,
             "replay_candidate_calls": measured * cap * n, "replay_oracle_calls": measured * cap * n,
             "sentinel_candidate_calls": sentinels * n,
             "candidate_output_checks": (3 + warmup + sentinels) * n + replay_checks,
-            "oracle_output_checks": (2 + warmup + calibration) * n + replay_checks}, None
+            "oracle_output_checks": (2 + warmup + calibration + refine) * n + replay_checks}, None
 
 
-def expected_case_work(settings, batch_invocations):
-    """Exact counts one fully completed case charges, given its calibrated ``K``."""
+def expected_case_work(settings, batch_invocations, refinement_calls=0):
+    """Exact counts one fully completed case charges, given its calibrated ``K``.
+
+    ``refinement_calls`` is the sum of ``K`` over the measured oracle
+    calibration batches (``calibration["refinement"]``).
+    """
     warmup, measured = settings["warmup_iterations"], settings["measured_iterations"]
     calibration, replay_warmup = settings["calibration_iterations"], settings["replay_warmup_batches"]
     sentinels = len(sentinel_positions(measured, settings["sentinel_interval"]))
     replay = (replay_warmup + measured) * batch_invocations
     return {"reference_calls": 4, "correctness_candidate_calls": 2, "correctness_oracle_calls": 2,
             "eligibility_candidate_calls": 1, "warmup_candidate_calls": warmup, "warmup_oracle_calls": warmup,
-            "calibration_oracle_calls": calibration,
+            "calibration_oracle_calls": calibration + refinement_calls,
             "replay_warmup_candidate_calls": replay_warmup * batch_invocations,
             "replay_warmup_oracle_calls": replay_warmup * batch_invocations,
             "replay_candidate_calls": measured * batch_invocations,
             "replay_oracle_calls": measured * batch_invocations,
             "sentinel_candidate_calls": sentinels,
             "candidate_output_checks": 3 + warmup + sentinels + replay,
-            "oracle_output_checks": 2 + warmup + calibration + replay}
+            "oracle_output_checks": 2 + warmup + calibration + refinement_calls + replay}
 
 
 def batch_elements(batch_invocations, input_elements, output_elements, mutating):
-    """Elements live during one timed batch: input copies plus every retained output."""
-    copies = batch_invocations if mutating else 1
-    return copies * input_elements + batch_invocations * output_elements
+    """Elements live during one timed batch: one input copy and one retained output per invocation.
+
+    ``mutating`` is kept for the record only: every task, read-only or not, gets
+    a fresh input copy per invocation, so input identity never repeats in a batch.
+    """
+    return batch_invocations * (input_elements + output_elements)
 
 
 def calibrate_batch(single_call_samples_ms, *, target_interval_ms, max_batch_invocations,
@@ -185,8 +215,9 @@ def calibrate_batch(single_call_samples_ms, *, target_interval_ms, max_batch_inv
     ``max_batch_invocations`` and then reduced until the batch's live input
     copies and retained outputs fit ``max_batch_elements``. ``K = 1`` is always
     allowed (the case itself already fit the input limit). The single-call
-    interval includes fixed host overhead, so ``K`` is conservative: the
-    achieved interval may fall below the target. Both are recorded.
+    interval includes fixed host overhead, so this initial ``K`` undershoots
+    the target; ``refine_batch`` then corrects it from measured oracle batches.
+    ``k_memory_limit`` is the largest ``K`` up to the cap that fits the budget.
     """
     samples = list(single_call_samples_ms)
     if len(samples) < 1 or any(type(v) not in {int, float} or not math.isfinite(v) or v <= 0 for v in samples):
@@ -201,17 +232,64 @@ def calibrate_batch(single_call_samples_ms, *, target_interval_ms, max_batch_inv
     single = statistics.median(samples)
     k_target = max(1, min(max_batch_invocations, math.ceil(target_interval_ms / single)))
     k_memory = 1
-    while (k_memory < k_target
+    while (k_memory < max_batch_invocations
            and batch_elements(k_memory + 1, input_elements, output_elements, mutating) <= max_batch_elements):
         k_memory += 1
     batch = min(k_target, k_memory)
     return {"oracle_single_call_samples_ms": samples, "oracle_single_call_median_ms": single,
             "target_interval_ms": float(target_interval_ms), "max_batch_invocations": max_batch_invocations,
-            "k_target": k_target, "k_memory_limit": k_memory, "batch_invocations": batch,
+            "k_target": k_target, "k_memory_limit": k_memory, "k_initial": batch, "batch_invocations": batch,
             "k_reduced_for_memory": batch < k_target, "mutating_inputs": bool(mutating),
             "input_elements": input_elements, "output_elements": output_elements,
             "batch_elements": batch_elements(batch, input_elements, output_elements, mutating),
             "max_batch_elements": max_batch_elements}, None
+
+
+def next_batch_size(batch_invocations, interval_ms, *, target_interval_ms, max_batch_invocations):
+    """Unclamped-by-memory ``K`` for the next calibration round, or ``None`` when the target is reached.
+
+    Rescales proportionally, ``min(cap, ceil(K * target / interval))``. Fixed
+    host overhead makes each step undershoot slightly, so rounds converge to
+    the target from below.
+    """
+    if interval_ms >= target_interval_ms:
+        return None
+    return min(max_batch_invocations, math.ceil(batch_invocations * target_interval_ms / interval_ms))
+
+
+def refine_batch(calibration, measure, *, rounds):
+    """Refine ``calibration`` with measured oracle batches; ``(calibration, None)`` or ``(None, error)``.
+
+    ``measure(K)`` returns one oracle batch interval in ms (the worker times
+    it; the report validator replays the recorded intervals). Apart from
+    ``measure`` this is pure, so the recorded ``refinement`` fully determines
+    the final ``K``. Rounds stop when the target is reached, ``K`` cannot grow
+    (cap or memory budget), or ``rounds`` batches were measured. Exceptions
+    raised by ``measure`` propagate.
+    """
+    if type(rounds) is not int or rounds < 0:
+        return None, "rounds must be a nonnegative integer"
+    result = dict(calibration)
+    cap, memory = result["max_batch_invocations"], result["k_memory_limit"]
+    upper = min(cap, memory)
+    batch, steps, wanted = result["k_initial"], [], result["k_target"]
+    while len(steps) < rounds and batch < upper:
+        interval = measure(batch)
+        if type(interval) not in {int, float} or not math.isfinite(interval) or interval <= 0:
+            return None, "calibration batch interval must be finite and positive"
+        steps.append({"batch_invocations": batch, "interval_ms": float(interval)})
+        proposed = next_batch_size(batch, interval, target_interval_ms=result["target_interval_ms"],
+                                   max_batch_invocations=cap)
+        if proposed is None or min(proposed, upper) <= batch:
+            if proposed is not None:
+                wanted = max(wanted, proposed)
+            break
+        wanted = max(wanted, proposed)
+        batch = min(proposed, upper)
+    result.update(refinement=steps, batch_invocations=batch, k_reduced_for_memory=wanted > memory,
+                  batch_elements=batch_elements(batch, result["input_elements"], result["output_elements"],
+                                                result["mutating_inputs"]))
+    return result, None
 
 
 def summarize_batches(interval_samples_ms, batch_invocations, max_relative_iqr):
@@ -254,20 +332,75 @@ def _elements(value):
     return sum(tensor.numel() for _, tensor in core._leaves(value))
 
 
+def _storages(value):
+    """Storage base addresses of every nonempty tensor leaf (non-tensor leaves are ignored)."""
+    pointers, stack = set(), [value]
+    while stack:
+        item = stack.pop()
+        if torch.is_tensor(item):
+            if item.untyped_storage().nbytes() > 0:
+                pointers.add(item.untyped_storage().data_ptr())
+        elif isinstance(item, (tuple, list)):
+            stack.extend(item)
+        elif isinstance(item, dict):
+            stack.extend(item.values())
+    return pointers
+
+
+def _tensor_leaves(value):
+    stack, leaves = [value], []
+    while stack:
+        item = stack.pop()
+        if torch.is_tensor(item):
+            leaves.append(item)
+        elif isinstance(item, (tuple, list)):
+            stack.extend(item)
+        elif isinstance(item, dict):
+            stack.extend(item.values())
+    return leaves
+
+
+def _aliasing_errors(outputs, inputs, history):
+    """Mismatch rows for timed outputs that reuse storage instead of being computed per invocation.
+
+    An output may alias its *own* invocation's inputs (an in-place update), but
+    never another invocation's output or input, and never a still-live output
+    returned earlier in the attempt by the same role, timed or guarded
+    (``history`` holds weak references, so legitimately freed outputs do not
+    count: an allocator cannot hand out storage that is still alive).
+    """
+    errors = []
+    input_storages = [_storages(item) for item in inputs]
+    output_storages = [_storages(item) for item in outputs]
+    live = [ref() for ref in history]
+    live = [tensor for tensor in live if tensor is not None]
+    live_ids = {id(tensor) for tensor in live}
+    live_storages = _storages(live)
+    for index, storages in enumerate(output_storages):
+        for other in range(len(outputs)):
+            if other != index and (storages & output_storages[other] or storages & input_storages[other]):
+                errors.append({"path": f"invocation[{index}]", "reason": "output_aliases_other_invocation"})
+                break
+        if any(id(leaf) in live_ids for leaf in _tensor_leaves(outputs[index])) or storages & live_storages:
+            errors.append({"path": f"invocation[{index}]", "reason": "output_reuses_earlier_batch_output"})
+    return errors
+
+
 def _timed_batch(fn, args, kwargs, expected, task, *, role, phase, work, batch, mutating,
-                 execution_state, events=None, gpu_field=None):
+                 execution_state, events=None, gpu_field=None, history=None):
     """``batch`` back-to-back invocations; identical code path for candidate and oracle.
 
-    Input copies are made and synchronized before the start event. No runtime
-    guard, profiler, or comparison runs inside the interval; the only per-call
-    instrumentation is the shared counter, for both roles alike.
+    Every invocation gets its own fresh input copy (``mutating`` or not), made
+    and synchronized before the start event, so a candidate cannot memoize on
+    input identity within a batch. No runtime guard, profiler, or comparison
+    runs inside the interval; the only per-call instrumentation is the shared
+    counter, for both roles alike. After the end event every output and input
+    is checked, then output storage aliasing (``_aliasing_errors``).
+    ``history`` (a list per role and attempt) holds weak references to every
+    earlier output of that role and collects this batch's outputs.
     """
     scoring._assert_execution_state(execution_state, role, phase)
-    if mutating:
-        inputs = [core.clone_args(args) for _ in range(batch)]
-    else:
-        shared = core.clone_args(args)
-        inputs = [shared] * batch
+    inputs = [core.clone_args(args) for _ in range(batch)]
     call_kwargs = [copy.deepcopy(kwargs) for _ in range(batch)]
     outputs = [None] * batch
     counter = f"{phase}_{role}_calls"
@@ -305,7 +438,33 @@ def _timed_batch(fn, args, kwargs, expected, task, *, role, phase, work, batch, 
         errors = scoring._mismatches(outputs[index], inputs[index], args, expected, task)
         if errors:
             raise scoring._InvocationFailure(role, phase, mismatches=errors)
+    history = [] if history is None else history
+    errors = _aliasing_errors(outputs, inputs, history)
+    if errors:
+        raise scoring._InvocationFailure(role, phase, mismatches=errors)
+    for output in outputs:
+        _remember(history, output)
     return elapsed
+
+
+def _remember(history, output):
+    """Add weak references to ``output``'s tensors, dropping references to freed tensors."""
+    history[:] = [ref for ref in history if ref() is not None]
+    history.extend(weakref.ref(leaf) for leaf in _tensor_leaves(output))
+
+
+def _recording(fn, history):
+    """``fn`` for untimed guarded/qualification calls: its outputs join ``history``.
+
+    Only bookkeeping after the call returns; the guarded checks themselves are
+    the diagnostic scorer's, unchanged. This lets a timed batch detect a
+    candidate returning a tensor it cached during a guarded call.
+    """
+    def recorded(*args, **kwargs):
+        output = fn(*args, **kwargs)
+        _remember(history, output)
+        return output
+    return recorded
 
 
 def _qualify_case(task, prepared, functions, settings, work, row, execution_state):
@@ -349,13 +508,19 @@ def _qualify_case(task, prepared, functions, settings, work, row, execution_stat
                                   execution_state=execution_state)
 
 
-def _time_case(task, prepared, functions, settings, max_input_elements, work, row, execution_state, events):
+def _time_case(task, prepared, functions, settings, max_input_elements, work, row, execution_state, events, *,
+               recorded, histories):
+    """Time one case. ``functions`` run in timed batches; ``recorded`` wraps them for untimed guarded calls."""
     args, kwargs, expected = prepared
     mutating = bool(task.get("observe_args"))
     common = {"work": work, "mutating": mutating, "execution_state": execution_state}
-    single = [_timed_batch(functions["oracle"], args, kwargs, expected, task, role="oracle", phase="calibration",
-                           batch=1, events=events, gpu_field="calibration_gpu_ms", **common)
-              for _ in range(settings["calibration_iterations"])]
+
+    def oracle_batch(size):
+        return _timed_batch(functions["oracle"], args, kwargs, expected, task, role="oracle", phase="calibration",
+                            batch=size, events=events, gpu_field="calibration_gpu_ms",
+                            history=histories["oracle"], **common)
+
+    single = [oracle_batch(1) for _ in range(settings["calibration_iterations"])]
     calibration, error = calibrate_batch(
         single, target_interval_ms=settings["target_interval_ms"],
         max_batch_invocations=settings["max_batch_invocations"],
@@ -363,12 +528,15 @@ def _time_case(task, prepared, functions, settings, max_input_elements, work, ro
         mutating=mutating, max_batch_elements=settings["replay_memory_factor"] * max_input_elements)
     if error:
         raise ValueError(error)
+    calibration, error = refine_batch(calibration, oracle_batch, rounds=settings["calibration_refine_rounds"])
+    if error:
+        raise ValueError(error)
     row["calibration"] = calibration
     batch = calibration["batch_invocations"]
     for _ in range(settings["replay_warmup_batches"]):
         for role in ("candidate", "oracle"):
             _timed_batch(functions[role], args, kwargs, expected, task, role=role, phase="replay_warmup",
-                         batch=batch, **common)
+                         batch=batch, history=histories[role], **common)
     positions = set(sentinel_positions(settings["measured_iterations"], settings["sentinel_interval"]))
     intervals = {"candidate": [], "oracle": []}
     orders = []
@@ -376,7 +544,7 @@ def _time_case(task, prepared, functions, settings, max_input_elements, work, ro
         if sample in positions:
             sentinel = {"before_sample": sample, "status": "failed"}
             row["sentinels"].append(sentinel)
-            scoring._checked_call(functions["candidate"], args, kwargs, expected, task, role="candidate",
+            scoring._checked_call(recorded["candidate"], args, kwargs, expected, task, role="candidate",
                                   phase="sentinel", work=work, guarded=True,
                                   evidence_rows=row["guarded_invocations"], execution_state=execution_state)
             sentinel["status"] = "passed"
@@ -385,8 +553,9 @@ def _time_case(task, prepared, functions, settings, max_input_elements, work, ro
         for role in order:
             intervals[role].append(_timed_batch(functions[role], args, kwargs, expected, task, role=role,
                                                 phase="replay", batch=batch, events=events,
-                                                gpu_field="sampled_gpu_ms", **common))
-    for role, fn in functions.items():
+                                                gpu_field="sampled_gpu_ms", history=histories[role],
+                                                **common))
+    for role, fn in recorded.items():
         scoring._checked_call(fn, args, kwargs, expected, task, role=role, phase="correctness", work=work,
                               guarded=role == "candidate", evidence_rows=row["guarded_invocations"],
                               execution_state=execution_state)
@@ -457,6 +626,8 @@ def _profile_inline(task, code, oracle_code, settings, max_input_elements):
         except Exception as exc:
             return result | {"status": "oracle_error", "error_type": type(exc).__name__}
         functions = {"candidate": candidate, "oracle": oracle}
+        histories = {"candidate": [], "oracle": []}
+        recorded = {role: _recording(fn, histories[role]) for role, fn in functions.items()}
 
         def counted_reference(*args, **kwargs):
             scoring._assert_execution_state(execution_state, "reference", "reference")
@@ -476,7 +647,7 @@ def _profile_inline(task, code, oracle_code, settings, max_input_elements):
             if prepared is None:
                 return result | {"status": "reference_error", "qualification_status": "failed"}
             try:
-                _qualify_case(task, prepared, functions, settings, work, row, execution_state)
+                _qualify_case(task, prepared, recorded, settings, work, row, execution_state)
                 row["qualification"] = "passed"
             except Exception as exc:
                 failed = _failure_status(exc, row, result)
@@ -494,7 +665,7 @@ def _profile_inline(task, code, oracle_code, settings, max_input_elements):
                 return result | {"status": "reference_error"}
             try:
                 intervals, batch = _time_case(task, prepared, functions, settings, max_input_elements, work, row,
-                                              execution_state, events)
+                                              execution_state, events, recorded=recorded, histories=histories)
             except Exception as exc:
                 failed = _failure_status(exc, row, result)
                 if failed is not None:
@@ -510,6 +681,9 @@ def _profile_inline(task, code, oracle_code, settings, max_input_elements):
                     row.update(status="timing_error", error_type="InvalidSamples")
                     return result | {"status": "timing_error"}
                 row[role + "_timing"] = summary
+            achieved = statistics.median(row["oracle_timing"]["interval_samples_ms"])
+            row["calibration"].update(achieved_oracle_median_interval_ms=achieved,
+                                      target_interval_reached=achieved >= settings["target_interval_ms"])
             stable = row["candidate_timing"]["stable"] and row["oracle_timing"]["stable"]
             row["status"] = "profiled" if stable else "timing_unstable"
             if stable:
