@@ -226,7 +226,9 @@ do not relax the runtime policy merely to make a score appear.
 
 Next admit each supplied oracle with the exact case pack and profile settings,
 including noncontiguous inputs, dtypes, and in-place state. Then admit a separate
-performance case pack with sufficiently large workloads. Many current CI cases
+performance case pack with sufficiently large workloads; the three-task
+[performance pack](tritongym2-performance-pack.md) and its self-profiling
+command are the starting point. Many current CI cases
 are deliberately small correctness probes; host barrier and guard overhead can
 dominate their latency. A clean tiny-case smoke test is not evidence of useful
 GPU optimization, and it must not enter a paper's headline performance table.
