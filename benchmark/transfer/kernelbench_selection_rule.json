@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "name": "kernelbench-level1-transfer-subset-rule-v1",
+  "written": "2026-12-01, before any TritonGym method was run on any KernelBench problem (no such results exist in this repository)",
+  "source": {
+    "repository": "https://github.com/ScalingIntelligence/KernelBench",
+    "level": 1,
+    "directory": "KernelBench/level1"
+  },
+  "eligibility": [
+    {"id": "E1_static_parse", "rule": "The problem file parses with Python's ast module and defines class Model, get_inputs, and get_init_inputs. Files are read as data and never executed during selection."},
+    {"id": "E2_parameter_free", "rule": "Model.__init__ creates no learnable or random state: the only nn constructors allowed are MaxPool1d/2d/3d and AvgPool1d/2d/3d; nn.Parameter, register_buffer, and any other call except super().__init__() exclude the problem. Reason: KernelBench reproduces weights by seeding torch before constructing Model and ModelNew; the TritonGym pack passes every operand as an explicit case input, so seeded hidden weights need a separate adapter path."},
+    {"id": "E3_inputs_expressible", "rule": "get_inputs consists only of single assignments and one returned list whose elements are torch.rand(*dims) (TritonGym distribution uniform[0,1)), torch.randn(*dims) (normal), or a static int/float literal. dims are static integer expressions of module constants. Any composite expression (symmetrisation, triangular masks, randint masks, softmax of inputs, scaling by a random scalar, dtype arguments) excludes the problem."},
+    {"id": "E4_static_init_inputs", "rule": "get_init_inputs returns a list of static int/float/bool/None values computable from module constants."},
+    {"id": "E5_tensor_input", "rule": "At least one tensor input; static scalar inputs appear only after all tensor inputs, are passed as keyword arguments named by Model.forward's parameter."},
+    {"id": "E6_shape_constants_private_to_inputs", "rule": "The Model class body does not reference a module constant that the reduced-size rule would change."},
+    {"id": "E7_reduced_size_feasible", "rule": "The reduced-size rule below reaches the per-case budget."}
+  ],
+  "categories": {
+    "rule": "First matching case-insensitive regular expression on the file stem, in this order; otherwise 'uncategorized'.",
+    "order": [
+      ["conv", "conv"],
+      ["attention", "attention"],
+      ["loss", "loss"],
+      ["scan", "cum(sum|prod)"],
+      ["pooling", "pooling"],
+      ["normalization", "norm"],
+      ["softmax", "softmax"],
+      ["reduction", "reduction|argmax|argmin"],
+      ["matmul", "matmul|matrix_multiplication|matrix_vector|matrix_scalar|tensor_matrix"],
+      ["activation", "relu|sigmoid|tanh|swish|gelu|selu|softplus|softsign|elu"]
+    ]
+  },
+  "selection": {
+    "per_category_cap": 3,
+    "order": "ascending KernelBench problem id among eligible problems in each category",
+    "unselected_eligible": "recorded as eligible_not_selected_by_cap, never silently dropped"
+  },
+  "reduced_size": {
+    "budget_input_elements_per_case": 262144,
+    "scalable_symbols": "integer (or tuple-of-integer) module constants assigned from literal arithmetic, that input dims depend on, and that get_init_inputs does not depend on",
+    "step": "while the case exceeds the budget, halve the currently largest scalable value (ties: first in file order); a value that was odd stays odd (v//2, +1 if that is even); 1 cannot shrink",
+    "cases": "5 public cases per task (KernelBench num_correct_trials = 5), same reduced shapes, seeds = first 8 bytes of sha256('kernelbench:<commit>:<problem_file>:<trial>') shifted right by 1"
+  },
+  "actual_size": "A second pack keeps KernelBench's own shapes (one case per trial seed). It exceeds TritonGym's default 8,388,608 input-element limit for most tasks; no limit is changed by this adapter."
+}
