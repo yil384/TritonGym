@@ -1,0 +1,1931 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "tritongym.family-split-manifest.v1",
+  "proposal_id": "tritongym2-split-proposal-v1",
+  "status": "proposed_not_frozen",
+  "approval": {
+    "required_approver": "Yichen",
+    "approved": false,
+    "approved_on": null,
+    "note": "A proposal only. Do not treat any split as frozen until the approver sets status to 'frozen', records the approval, and rebuilds the manifest."
+  },
+  "proposed_on": "2026-12-01",
+  "results_state_at_proposal": "No method results exist. No live-model policy, Leader, or optimizer run has been executed; every planned job is not_run. The only executed runs are a scripted offline fixture smoke and admission/diagnostic checks (docs/evidence/2026-12-01-gpu-admission.md), none of which compare methods. No outcome of those runs was used to form this taxonomy or rule.",
+  "taxonomy": {
+    "path": "benchmark/splits/taxonomy-v1.json",
+    "version": "tritongym2-family-taxonomy-v1",
+    "sha256": "c8e268d18cb3ad50c8fe969c159c3ab79246c554df1c6b58c3dcce93c6e63f4b"
+  },
+  "rule": {
+    "rule_version": "split-rule-v1",
+    "seed": "tritongym2-split-proposal-v1/2026-12-01",
+    "seed_policy": "Fixed before the first assignment was computed and never re-drawn.",
+    "starting_tasks": [
+      "add",
+      "log_softmax",
+      "matmul"
+    ],
+    "blocking_link_kind": "shared_core",
+    "steps": [
+      "1. A cluster containing a starting task (add, log_softmax, matmul) is development: these tasks are already used for development.",
+      "2. Any other cluster with a shared_core link to a development cluster is selection_validation: a held-out family must not share its dominant computation with the most-tuned families.",
+      "3. Remaining clusters are grouped into connected components of shared_core links among themselves; a component is assigned as one unit.",
+      "4a. Components containing at least one pack task, ordered by sha256(seed + ':' + '+'.join(sorted cluster ids)) ascending, each go to whichever of selection_validation or final_heldout currently holds fewer development-pack tasks; a tie goes to final_heldout.",
+      "4b. Legacy-only components, in the same hash order, each go to whichever of selection_validation or final_heldout currently holds fewer legacy operators; a tie goes to final_heldout."
+    ]
+  },
+  "link_kinds": {
+    "shared_core": "The dominant, non-pointwise computation of one family (row softmax/LSE, GEMM/dot tiles, row/block reductions, prefix scans, counter-based RNG) is a major stage of the other. Blocks final_heldout eligibility next to development.",
+    "shared_minor": "Pointwise maps, auxiliary index loads, single-element gathers, or prologue/epilogue fusion. Recorded for the overlap audit; not blocking."
+  },
+  "split_definitions": {
+    "development": "Prompt, policy, controller, and threshold development; public cases; repeated use expected.",
+    "selection_validation": "Choosing among candidate prompts/policies/configs and stopping outer optimization. Repeated validation is development data, not untouched evidence.",
+    "final_heldout": "Untouched transfer evaluation of frozen methods only. Must not select prompts, policies, model versions, oracle repairs, thresholds, budgets, or hyperparameters, and no result may be fed back to a policy."
+  },
+  "required_admission_before_use": {
+    "development": [
+      "specified",
+      "cpu_checked"
+    ],
+    "selection_validation": [
+      "specified",
+      "cpu_checked",
+      "gpu_reference_checked",
+      "gpu_oracle_checked",
+      "timing_qualified"
+    ],
+    "final_heldout": [
+      "specified",
+      "cpu_checked",
+      "gpu_reference_checked",
+      "gpu_oracle_checked",
+      "timing_qualified",
+      "final_evaluation_ready"
+    ]
+  },
+  "required_admission_note": "Development correctness work needs only the CPU statuses; any development timing claim additionally needs the GPU statuses. Legacy-only clusters have no canonical task yet: each needs a reviewed explicit-input contract in a versioned pack (aliases collapsed to one task) before any status applies.",
+  "scope_notes": [
+    "Held out from tuning is not absence from pretraining data: every legacy operator here comes from public Triton/PyTorch sources that a model may have seen. This manifest supports 'not used for prompt/policy/threshold selection', not 'unseen by the model'.",
+    "Hidden shapes within development families and unseen-family transfer answer different questions and must be reported separately.",
+    "Family labels come from development.json and are not edited here; clusters group families.",
+    "The current planner's --validation-families creates only public development/selection partitions and never a private final suite."
+  ],
+  "family_source_pack": "development",
+  "packs": [
+    {
+      "name": "development",
+      "path": "benchmark/taskpacks/development.json",
+      "protocol_version": "tritongym-2-development-v2",
+      "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1"
+    },
+    {
+      "name": "performance",
+      "path": "benchmark/taskpacks/performance.json",
+      "protocol_version": "tritongym-2-performance-v1",
+      "pack_sha256": "870716f0a53d13c9a89fba8de792a312defd4f6685079efb8c3632dc1318dd4d"
+    },
+    {
+      "name": "starting_oracles",
+      "path": "benchmark/taskpacks/derived/starting-oracles.json",
+      "protocol_version": "tritongym-2-development-v2",
+      "pack_sha256": "ac03b4f25f690ad30851d11fe965f2edcaf0c6a313db0efd15aab038a4137f81"
+    }
+  ],
+  "legacy_datasets": [
+    {
+      "prefix": "standard",
+      "path": "benchmark/data_v2/benchmark.json",
+      "operator_count": 139,
+      "dataset_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846"
+    },
+    {
+      "prefix": "ood",
+      "path": "benchmark/data_ood_v2/benchmark.json",
+      "operator_count": 13,
+      "dataset_sha256": "73164a01edfd8fd09dca32cd771d768e90c50cde39003ec5a994e9d7742271e0"
+    },
+    {
+      "prefix": "dsl",
+      "path": "benchmark/data_dsl_v2/benchmark.json",
+      "operator_count": 12,
+      "dataset_sha256": "e0125489be2f7fd2bb8a56792ff197b8ae60677d4c0b393c81978c4d77a9c094"
+    }
+  ],
+  "splits": {
+    "development": {
+      "clusters": [
+        "elementwise_map",
+        "softmax_normalization",
+        "matrix_multiplication"
+      ],
+      "families": [
+        "activation",
+        "cross_entropy",
+        "elementwise",
+        "matrix_multiplication",
+        "normalization"
+      ],
+      "pack_tasks": [
+        "add",
+        "blocksparse_matmul",
+        "cross_entropy_loss",
+        "dropout",
+        "fast_ce_loss",
+        "fused_bias_gelu",
+        "log_softmax",
+        "masked_softmax",
+        "matmul"
+      ],
+      "legacy_only_clusters": [],
+      "legacy_operator_count": 81
+    },
+    "selection_validation": {
+      "clusters": [
+        "attention",
+        "categorical_sampling",
+        "quantization",
+        "reduction",
+        "scan_and_linear_recurrence",
+        "convolution",
+        "random_generation"
+      ],
+      "families": [
+        "attention",
+        "categorical_sampling",
+        "quantization"
+      ],
+      "pack_tasks": [
+        "dequantize_rowwise",
+        "flash_decode2",
+        "multinomial_sampling",
+        "per_block_int8",
+        "quantize_kv_transform",
+        "token_attn_llama2"
+      ],
+      "legacy_only_clusters": [
+        "reduction",
+        "scan_and_linear_recurrence",
+        "convolution",
+        "random_generation"
+      ],
+      "legacy_operator_count": 62
+    },
+    "final_heldout": {
+      "clusters": [
+        "optimizer",
+        "indexed_row_movement",
+        "rotary_embedding"
+      ],
+      "families": [
+        "cache_update",
+        "indexed_gather",
+        "indexed_reduction",
+        "optimizer"
+      ],
+      "pack_tasks": [
+        "adam_update",
+        "cache_transform",
+        "embedding",
+        "paged_kv_cache_update",
+        "segmented_sum"
+      ],
+      "legacy_only_clusters": [
+        "rotary_embedding"
+      ],
+      "legacy_operator_count": 21
+    }
+  },
+  "family_splits": {
+    "activation": "development",
+    "attention": "selection_validation",
+    "cache_update": "final_heldout",
+    "categorical_sampling": "selection_validation",
+    "cross_entropy": "development",
+    "elementwise": "development",
+    "indexed_gather": "final_heldout",
+    "indexed_reduction": "final_heldout",
+    "matrix_multiplication": "development",
+    "normalization": "development",
+    "optimizer": "final_heldout",
+    "quantization": "selection_validation"
+  },
+  "clusters": [
+    {
+      "id": "elementwise_map",
+      "title": "Same-shape or broadcast elementwise maps, casts, and copies",
+      "split": "development",
+      "rule_step": "1_starting_task",
+      "rank_key": "8dda74c2f795a29bd37ff9fcf5822e2002ca46d1681592d28857dd9435407c7e",
+      "pack_families": [
+        "activation",
+        "elementwise"
+      ],
+      "pack_tasks": [
+        "add",
+        "dropout",
+        "fused_bias_gelu"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 29,
+      "merge_rationale": "fused_bias_gelu (activation) is a broadcast bias add followed by a pointwise map; add and dropout are pointwise maps. One load-compute-store pattern, so the two pack families move together. Legacy GLU/activation, cast, copy, transpose, and kl-div pointwise wrappers join it."
+    },
+    {
+      "id": "softmax_normalization",
+      "title": "Row softmax / log-sum-exp, cross-entropy, and row normalization",
+      "split": "development",
+      "rule_step": "1_starting_task",
+      "rank_key": "ed197f8df205317b6d80b3df906aff891140347a824060b86e9c635ef2b92692",
+      "pack_families": [
+        "cross_entropy",
+        "normalization"
+      ],
+      "pack_tasks": [
+        "cross_entropy_loss",
+        "fast_ce_loss",
+        "log_softmax",
+        "masked_softmax"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 27,
+      "merge_rationale": "Cross-entropy is log_softmax followed by a label gather (and optional smoothing / mean), so the cross_entropy family is a close variant of normalization (log_softmax, masked_softmax). The pack already names softmax 'normalization'; legacy LayerNorm/RMSNorm/L2/L4 and min-max (softindex) row normalizers share the one-row reduce-then-rescale structure and token_softmax_* are variable-length softmax wrappers."
+    },
+    {
+      "id": "matrix_multiplication",
+      "title": "GEMM / GEMV / batched and fused matrix products",
+      "split": "development",
+      "rule_step": "1_starting_task",
+      "rank_key": "4ff96ff0186205d4f5472322937c81209354a099b6378e5ecc24ad34bf3d5834",
+      "pack_families": [
+        "matrix_multiplication"
+      ],
+      "pack_tasks": [
+        "blocksparse_matmul",
+        "matmul"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 25,
+      "merge_rationale": "Linear/GEMM/GEMV/LoRA (bgmv/sgmv) and epilogue-fused products (activation, dequantized operands, RMS+rotary prologue) share the tiled multiply-accumulate core. blocksparse_matmul is output-tile-masked GEMM. matmul_max_reduce keeps the same tiled loop with a max-times semiring and is kept here conservatively."
+    },
+    {
+      "id": "attention",
+      "title": "Softmax and activation attention, decode, paged and token attention",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "77a2687f3572ce5ae9673944c11047c99d677eb0424af59ff499867fec8be096",
+      "pack_families": [
+        "attention"
+      ],
+      "pack_tasks": [
+        "flash_decode2",
+        "token_attn_llama2"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 24,
+      "merge_rationale": "The development builder already merged the fragments' 'indexed_attention' (token_attn_llama2) and 'attention_decode' (flash_decode2) labels into one attention family. All softmax/activation attention variants, decode stages, and paged/token attention wrappers stay together."
+    },
+    {
+      "id": "categorical_sampling",
+      "title": "Categorical sampling from logits with explicit draws",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "aa89100a0587048bee6714b86dcf6f9709eb94e716ecc60012fc14f82b1beeaf",
+      "pack_families": [
+        "categorical_sampling"
+      ],
+      "pack_tasks": [
+        "multinomial_sampling"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 1,
+      "merge_rationale": "Single-task family (softmax + CDF + search)."
+    },
+    {
+      "id": "quantization",
+      "title": "Integer/low-precision quantize and dequantize with scales",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "0337106cade7d4cef26c4082d19b3422557ca5be8cad1642553ce8743a9a3e9a",
+      "pack_families": [
+        "quantization"
+      ],
+      "pack_tasks": [
+        "dequantize_rowwise",
+        "per_block_int8",
+        "quantize_kv_transform"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 8,
+      "merge_rationale": "Row/block/global scale quantization and dequantization variants; quantize_copy_kv and quantize_kv_copy are close variants of quantize_kv_transform."
+    },
+    {
+      "id": "optimizer",
+      "title": "Fused optimizer state updates",
+      "split": "final_heldout",
+      "rule_step": "4a_balanced_pack_tasks",
+      "rank_key": "b481c0d60de56361f26e15cf1a3afd96c987dc9ae3cf4a697187f3de015fe52d",
+      "pack_families": [
+        "optimizer"
+      ],
+      "pack_tasks": [
+        "adam_update"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 1,
+      "merge_rationale": "Single-task family (legacy sign-update rule, two in-place mutations)."
+    },
+    {
+      "id": "indexed_row_movement",
+      "title": "Index-addressed row gather, scatter, and scatter-add",
+      "split": "final_heldout",
+      "rule_step": "4a_balanced_pack_tasks",
+      "rank_key": "7f2c15336ea875c22bfe0d59d8dee2ec480a2c95cdd6713386d940306b0526f9",
+      "pack_families": [
+        "cache_update",
+        "indexed_gather",
+        "indexed_reduction"
+      ],
+      "pack_tasks": [
+        "cache_transform",
+        "embedding",
+        "paged_kv_cache_update",
+        "segmented_sum"
+      ],
+      "legacy_only": false,
+      "legacy_operator_count": 11,
+      "merge_rationale": "Gather (embedding, cache_transform, index_select_cat), scatter (paged_kv_cache_update, destindex_copy_kv*, kcache_copy) and scatter-add (segmented_sum) are inverse addressings of the same index-driven row movement; the legacy set contains forward/backward pairs (index_select_cat / index_select_bwd). Splitting them would put a kernel and its adjoint on different sides of a split."
+    },
+    {
+      "id": "reduction",
+      "title": "Standalone max/mean/argmax reductions (legacy only)",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "816c6d4089862b58658fc1906e5e252ee9894cded99739540dbda4ac2db1932e",
+      "pack_families": [],
+      "pack_tasks": [],
+      "legacy_only": true,
+      "legacy_operator_count": 6,
+      "merge_rationale": "Axis and global reductions without a normalization epilogue."
+    },
+    {
+      "id": "scan_and_linear_recurrence",
+      "title": "Prefix scans, linear recurrences, and chunked linear attention (legacy only)",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "1c2a00c22acbba6a5f0ce22a7c73411c3535292f9f17a3f16c2856a3ea0d655a",
+      "pack_families": [],
+      "pack_tasks": [],
+      "legacy_only": true,
+      "legacy_operator_count": 21,
+      "merge_rationale": "A cumulative sum is the decay-1 case of the diag_ssm / gated recurrence, and chunked linear attention, retention, GLA, and delta-rule kernels are chunked forms of the same linear recurrence, so scans and recurrences are one cluster."
+    },
+    {
+      "id": "convolution",
+      "title": "Direct 2-D convolution (legacy only)",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "fa84b902b373f8c79b494723641b6ce3e5b1ea72875bb003797b6346ef866f2e",
+      "pack_families": [],
+      "pack_tasks": [],
+      "legacy_only": true,
+      "legacy_operator_count": 1,
+      "merge_rationale": "Single legacy operator."
+    },
+    {
+      "id": "rotary_embedding",
+      "title": "Rotary position embedding forward/backward (legacy only)",
+      "split": "final_heldout",
+      "rule_step": "4b_balanced_legacy_operators",
+      "rank_key": "105ea8a60e76cb342fac413e93dcb759af2fbb8a29dd64123b37ca75c3e6857f",
+      "pack_families": [],
+      "pack_tasks": [],
+      "legacy_only": true,
+      "legacy_operator_count": 9,
+      "merge_rationale": "All RoPE/RBE rotation variants, interleaved or not, forward or backward."
+    },
+    {
+      "id": "random_generation",
+      "title": "Counter-based random number generation (legacy only)",
+      "split": "selection_validation",
+      "rule_step": "2_shared_core_with_development",
+      "rank_key": "3e47b7c513998f3af68ccc132aa17160d2806eb66b10fdf50553211d9c11e6a8",
+      "pack_families": [],
+      "pack_tasks": [],
+      "legacy_only": true,
+      "legacy_operator_count": 1,
+      "merge_rationale": "Single legacy operator (fills a tensor with uniform draws)."
+    }
+  ],
+  "links": [
+    {
+      "clusters": [
+        "attention",
+        "softmax_normalization"
+      ],
+      "kind": "shared_core",
+      "core": "row softmax / log-sum-exp normalization",
+      "evidence": [
+        "flash_decode2",
+        "log_softmax",
+        "standard/softmax_reducev",
+        "standard/flash_attn"
+      ],
+      "rationale": "flash_decode2 is a log-sum-exp weighted merge; softmax attention normalizes score rows.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "attention",
+        "matrix_multiplication"
+      ],
+      "kind": "shared_core",
+      "core": "dot-product / GEMM tiles",
+      "evidence": [
+        "token_attn_llama2",
+        "matmul",
+        "standard/attention_llama"
+      ],
+      "rationale": "token_attn_llama2 is a batch of gathered q.k dot products; full attention is QK^T and PV GEMMs.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "attention",
+        "indexed_row_movement"
+      ],
+      "kind": "shared_minor",
+      "core": "index-addressed operand loads",
+      "evidence": [
+        "token_attn_llama2",
+        "embedding",
+        "standard/context_attn_llama"
+      ],
+      "rationale": "Key rows are loaded through explicit locations/block tables; the dominant work is the dot product or softmax.",
+      "splits": [
+        "selection_validation",
+        "final_heldout"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "categorical_sampling",
+        "softmax_normalization"
+      ],
+      "kind": "shared_core",
+      "core": "FP32 row softmax",
+      "evidence": [
+        "multinomial_sampling",
+        "log_softmax"
+      ],
+      "rationale": "multinomial_sampling computes a row softmax before its CDF; the CDF scan and search are additional structure.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "categorical_sampling",
+        "scan_and_linear_recurrence"
+      ],
+      "kind": "shared_core",
+      "core": "prefix sum (CDF)",
+      "evidence": [
+        "multinomial_sampling",
+        "standard/chunk_cumsum_kernel"
+      ],
+      "rationale": "The CDF is an inclusive prefix sum along the vocabulary.",
+      "splits": [
+        "selection_validation",
+        "selection_validation"
+      ],
+      "cross_split": false
+    },
+    {
+      "clusters": [
+        "quantization",
+        "softmax_normalization"
+      ],
+      "kind": "shared_core",
+      "core": "per-row/per-block max-abs reduction followed by rescaling",
+      "evidence": [
+        "per_block_int8",
+        "quantize_kv_transform",
+        "standard/rms_norm"
+      ],
+      "rationale": "Scale computation is a one-row (or one-block) reduction followed by an elementwise rescale, the same reduce-then-rescale structure as RMS/L2 normalization. Treated as blocking; see open decision D3.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "quantization",
+        "elementwise_map"
+      ],
+      "kind": "shared_minor",
+      "core": "pointwise rescale / cast",
+      "evidence": [
+        "dequantize_rowwise",
+        "add",
+        "standard/f8_to_f16"
+      ],
+      "rationale": "dequantize_rowwise is a broadcast-scale pointwise map; pointwise structure is ubiquitous and not blocking.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "quantization",
+        "indexed_row_movement"
+      ],
+      "kind": "shared_minor",
+      "core": "destination-row scatter",
+      "evidence": [
+        "quantize_kv_transform",
+        "paged_kv_cache_update",
+        "standard/quantize_copy_kv"
+      ],
+      "rationale": "quantize_kv_transform scatters quantized rows to a destination permutation; quantization dominates.",
+      "splits": [
+        "selection_validation",
+        "final_heldout"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "optimizer",
+        "elementwise_map"
+      ],
+      "kind": "shared_minor",
+      "core": "fused pointwise in-place update",
+      "evidence": [
+        "adam_update",
+        "add"
+      ],
+      "rationale": "adam_update is a multi-tensor pointwise update with two observed mutations.",
+      "splits": [
+        "final_heldout",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "indexed_row_movement",
+        "softmax_normalization"
+      ],
+      "kind": "shared_minor",
+      "core": "single-element label gather",
+      "evidence": [
+        "cross_entropy_loss",
+        "embedding"
+      ],
+      "rationale": "Cross-entropy gathers one logit per row; this is auxiliary to the softmax.",
+      "splits": [
+        "final_heldout",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "reduction",
+        "softmax_normalization"
+      ],
+      "kind": "shared_core",
+      "core": "row max / sum / mean reductions",
+      "evidence": [
+        "standard/max_reduction",
+        "standard/mean_reduction",
+        "log_softmax"
+      ],
+      "rationale": "Softmax and normalization kernels consist of these row reductions plus an epilogue.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "scan_and_linear_recurrence",
+        "matrix_multiplication"
+      ],
+      "kind": "shared_core",
+      "core": "chunk-local GEMMs",
+      "evidence": [
+        "standard/chunk_linear_attn",
+        "standard/chunk_retention",
+        "matmul"
+      ],
+      "rationale": "Chunked linear attention/retention/GLA compute intra-chunk products as small GEMMs.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "scan_and_linear_recurrence",
+        "attention"
+      ],
+      "kind": "shared_core",
+      "core": "attention-style q/k/v contraction",
+      "evidence": [
+        "standard/parallel_retention_attention",
+        "ood/attn_without_softmax",
+        "token_attn_llama2"
+      ],
+      "rationale": "Linear attention and retention are attention variants without (or with replaced) softmax.",
+      "splits": [
+        "selection_validation",
+        "selection_validation"
+      ],
+      "cross_split": false
+    },
+    {
+      "clusters": [
+        "convolution",
+        "matrix_multiplication"
+      ],
+      "kind": "shared_core",
+      "core": "implicit-GEMM reduction over channels x window",
+      "evidence": [
+        "standard/conv2d_fwd",
+        "matmul"
+      ],
+      "rationale": "Direct convolution is commonly implemented as an implicit GEMM.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "rotary_embedding",
+        "indexed_row_movement"
+      ],
+      "kind": "shared_minor",
+      "core": "position-indexed cos/sin loads",
+      "evidence": [
+        "standard/rotary_transform",
+        "cache_transform"
+      ],
+      "rationale": "cache_transform produces the cos/sin rows that rotary kernels consume; the rotation itself is pointwise.",
+      "splits": [
+        "final_heldout",
+        "final_heldout"
+      ],
+      "cross_split": false
+    },
+    {
+      "clusters": [
+        "rotary_embedding",
+        "elementwise_map"
+      ],
+      "kind": "shared_minor",
+      "core": "pairwise pointwise rotation",
+      "evidence": [
+        "standard/rope_transform",
+        "add"
+      ],
+      "rationale": "Pointwise structure is ubiquitous and not blocking.",
+      "splits": [
+        "final_heldout",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "rotary_embedding",
+        "matrix_multiplication"
+      ],
+      "kind": "shared_minor",
+      "core": "rotary prologue fused into a GEMM",
+      "evidence": [
+        "standard/rms_rbe_matmul",
+        "matmul"
+      ],
+      "rationale": "rms_rbe_matmul fuses RMS + rotary before a GEMM; the GEMM dominates and the rotary part is a prologue.",
+      "splits": [
+        "final_heldout",
+        "development"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "random_generation",
+        "elementwise_map"
+      ],
+      "kind": "shared_core",
+      "core": "counter-based (Philox) random number generation",
+      "evidence": [
+        "standard/uniform_sampling",
+        "standard/seeded_dropout"
+      ],
+      "rationale": "seeded_dropout reimplements Triton's Philox tl.rand, the entire computation of a uniform sampler.",
+      "splits": [
+        "selection_validation",
+        "development"
+      ],
+      "cross_split": true
+    }
+  ],
+  "pack_tasks": {
+    "development": {
+      "add": {
+        "family": "elementwise",
+        "cluster": "elementwise_map",
+        "task_definition_sha256": "97294de4a2ec06223c39bce0daa2fa31e47660dcf5d7472af2e82e4151abd2f9",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "log_softmax": {
+        "family": "normalization",
+        "cluster": "softmax_normalization",
+        "task_definition_sha256": "ae5c7485af30d1d30fe83cc4ac3caf47b20e62f5f4e206d2b052e9a3acb12ace",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "matmul": {
+        "family": "matrix_multiplication",
+        "cluster": "matrix_multiplication",
+        "task_definition_sha256": "3b1ea358524c1f095ce2ad17f5b2b324b5414ea49462ec94a5c4b39aea9f5419",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "dropout": {
+        "family": "elementwise",
+        "cluster": "elementwise_map",
+        "task_definition_sha256": "18382fa4588f3be2252901736899c9cd30cb2159b6d186e0daa929bc8a3260ac",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "dequantize_rowwise": {
+        "family": "quantization",
+        "cluster": "quantization",
+        "task_definition_sha256": "99e4b57cbc7062005a161c45ee5de017b453dbc8e53ff77cc55d63ce493dec78",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "selection_validation"
+      },
+      "adam_update": {
+        "family": "optimizer",
+        "cluster": "optimizer",
+        "task_definition_sha256": "f3d7049f57b216dfbeb0c9b3dbd7cb3f84f595f6c1c29f4bec7e1b05ec9eaedf",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "final_heldout"
+      },
+      "per_block_int8": {
+        "family": "quantization",
+        "cluster": "quantization",
+        "task_definition_sha256": "184a25d908136932030a3f145cb85f0c6b2259a4430762bff51af75bf8a4ef97",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "selection_validation"
+      },
+      "fused_bias_gelu": {
+        "family": "activation",
+        "cluster": "elementwise_map",
+        "task_definition_sha256": "32c10f26b36d64f1091e097be41b0439946cf45e20bc41aafd2c74cba9ff3a59",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "masked_softmax": {
+        "family": "normalization",
+        "cluster": "softmax_normalization",
+        "task_definition_sha256": "4cd4b9401a1d5a3961942ec3b6d32a47b6eb58689e41ad78775246afc7fc5d4e",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "segmented_sum": {
+        "family": "indexed_reduction",
+        "cluster": "indexed_row_movement",
+        "task_definition_sha256": "2883f88809aedfe5d3046f22de7f5efffd1784e80bb2e29ec0b7e9c667cfa8cb",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "final_heldout"
+      },
+      "cache_transform": {
+        "family": "indexed_gather",
+        "cluster": "indexed_row_movement",
+        "task_definition_sha256": "049f82b9dc67d24e8094a8045dbcaf06a1cb33a0bb42a68d98cf9e74d6a10a84",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+        "split": "final_heldout"
+      },
+      "embedding": {
+        "family": "indexed_gather",
+        "cluster": "indexed_row_movement",
+        "task_definition_sha256": "5ade9e62cbd13bdc3d0448b5caa8de835fae36168d280918b7ad15dadd73357e",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+        "split": "final_heldout"
+      },
+      "cross_entropy_loss": {
+        "family": "cross_entropy",
+        "cluster": "softmax_normalization",
+        "task_definition_sha256": "4781f315f44a3425f6d7afa13fdd6e73b2cf186a1f27f19ef44cf437ea65ef00",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+        "split": "development"
+      },
+      "fast_ce_loss": {
+        "family": "cross_entropy",
+        "cluster": "softmax_normalization",
+        "task_definition_sha256": "c98e2812375f9e1217a866b13641d50774dcd0166fba39e4d4e91729a5013814",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+        "split": "development"
+      },
+      "token_attn_llama2": {
+        "family": "attention",
+        "cluster": "attention",
+        "task_definition_sha256": "73b8694e0272e09645613881da6232b397814d2e3b52557bc46456e44b3b7919",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+        "split": "selection_validation"
+      },
+      "multinomial_sampling": {
+        "family": "categorical_sampling",
+        "cluster": "categorical_sampling",
+        "task_definition_sha256": "3373c334a636f999966acde8a33a5ab2eb20bf6e4d89ed4d638d224cd88131d2",
+        "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+        "split": "selection_validation"
+      },
+      "paged_kv_cache_update": {
+        "family": "cache_update",
+        "cluster": "indexed_row_movement",
+        "task_definition_sha256": "aee72799e0611eb99a4e4045da70ca0cd4fe020289584c5631ce8fce347e6040",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+        "split": "final_heldout"
+      },
+      "flash_decode2": {
+        "family": "attention",
+        "cluster": "attention",
+        "task_definition_sha256": "e611361657cb17dad53e4a7882bafb287a2a9c7a5718a529fc67286b6c0110af",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+        "split": "selection_validation"
+      },
+      "quantize_kv_transform": {
+        "family": "quantization",
+        "cluster": "quantization",
+        "task_definition_sha256": "3e9875d68b062ac3972c5df2e20859c1bbe4e776b5ff0d2c317297509c9bd4de",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+        "split": "selection_validation"
+      },
+      "blocksparse_matmul": {
+        "family": "matrix_multiplication",
+        "cluster": "matrix_multiplication",
+        "task_definition_sha256": "09c66693b9e5c4a3b3a446ee473cba2272447340e501fa6e08068b81677bf5ce",
+        "reference_sha256": "ac7f4e75ba1c82bb64af806d5da07ebe93350a32d7e1eba2c6a4531e77cfab4d",
+        "split": "development"
+      }
+    },
+    "performance": {
+      "add": {
+        "family": "elementwise",
+        "cluster": "elementwise_map",
+        "task_definition_sha256": "de30bff7f8113305a28ab63d4054c3e38f4f4cdca28c2d4ff93f2c9e16e4cb4e",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "log_softmax": {
+        "family": "normalization",
+        "cluster": "softmax_normalization",
+        "task_definition_sha256": "f7e7feb3d92fb4a8b0d004344221d273f51e35a444e4e487116120b91a80588b",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "matmul": {
+        "family": "matrix_multiplication",
+        "cluster": "matrix_multiplication",
+        "task_definition_sha256": "a1d11fdc79b7453cad59d9ce8b180277528195eaf5d97791833fb2ce2e71fb5d",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      }
+    },
+    "starting_oracles": {
+      "add": {
+        "family": "elementwise",
+        "cluster": "elementwise_map",
+        "task_definition_sha256": "97294de4a2ec06223c39bce0daa2fa31e47660dcf5d7472af2e82e4151abd2f9",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "log_softmax": {
+        "family": "normalization",
+        "cluster": "softmax_normalization",
+        "task_definition_sha256": "ae5c7485af30d1d30fe83cc4ac3caf47b20e62f5f4e206d2b052e9a3acb12ace",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      },
+      "matmul": {
+        "family": "matrix_multiplication",
+        "cluster": "matrix_multiplication",
+        "task_definition_sha256": "3b1ea358524c1f095ce2ad17f5b2b324b5414ea49462ec94a5c4b39aea9f5419",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+        "split": "development"
+      }
+    }
+  },
+  "legacy_operators": {
+    "dsl/gluon_add": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "82a10d4383276b80a127dbaabf5183d2b0dbcf107afef5a4d6d3c17e7222a115",
+      "split": "development"
+    },
+    "dsl/gluon_copy_scalar": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "ce14374abadc688eabe5c989ec6d6112821a81cbab95b9e18e1e00d2de68a602",
+      "split": "development"
+    },
+    "dsl/gluon_gemm": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "3d7d9251791c9a8b660af1339231dbbcedbf8679b9180dc4452327e02815a1ac",
+      "split": "development"
+    },
+    "dsl/gluon_memcpy_1d": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "ffa8b7503951e3e52dbf939031221bc933c86b332b43c499ef598a96794e3897",
+      "split": "development"
+    },
+    "dsl/gluon_memcpy_2d": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "206eabd6da13a6196d8af6475ed2f68f1f80c5001f0086a5819f96a7cf8b199a",
+      "split": "development"
+    },
+    "dsl/tlx_attention": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "758cc47b6611ad945031f2034d8707ee74b8148ae82b2efcffff5b3d7c6f27ce",
+      "split": "selection_validation"
+    },
+    "dsl/tlx_dual_add": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "a05291ccdf652c510f325fa6053e98c32a5b156fd19fdb0377a8f8433276e37f",
+      "split": "development"
+    },
+    "dsl/tlx_gemm": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "65496c6762941604fe98632f35e93338356961fd2d5c32f09e021d4cd4738a00",
+      "split": "development"
+    },
+    "dsl/tlx_hstu_attention": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "289c0032a15f03cbce799ea6b924696aeb3653c82369934a933cc8d5bbb93558",
+      "split": "selection_validation"
+    },
+    "dsl/tlx_simplicial_attention": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "c9400e80c0acf7b5f1709ce1e2bf93d13ea110642d3ae6cc910251ca7aff6679",
+      "split": "selection_validation"
+    },
+    "dsl/tlx_simplicial_attention_pingpong": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "12796fd50eca7d3736b5115bf8ea17ba001f56db9f786f71da1ae3f457f1b4fe",
+      "split": "selection_validation"
+    },
+    "dsl/tlx_simplicial_attention_pipelined": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "6308a9f9105662bd7a6e8a2084193d5781d26c0fe2a37548244e4fbb1f549b3b",
+      "split": "selection_validation"
+    },
+    "ood/attn_gelu": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "d14758f79c84368115cbcd643d2f699265439b241220d1d45ca5fcd4870c401c",
+      "split": "selection_validation"
+    },
+    "ood/attn_relu": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "564f31804dda036fb0ec31df5e4a16f3f14a23516e0c858db41926027a6be749",
+      "split": "selection_validation"
+    },
+    "ood/attn_without_softmax": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "51ee63c73ef7e3e3a164e8a9e93a537872d95cb9259afd3db8d204155bfb1efb",
+      "split": "selection_validation"
+    },
+    "ood/bitwise_chaos_norm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "a549710cbe4c517ee4f6a8a753c3fe6479643649979737bb6ba3f9734c7f9815",
+      "split": "development"
+    },
+    "ood/blocksparse_matmul": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": "blocksparse_matmul",
+      "definition_sha256": "2c561817e3100dd345dce8334fe6c928fa9da42303a47a55d4538e40b6425aa1",
+      "split": "development"
+    },
+    "ood/gated_activation": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "1c102a04185bbef637b7d26105d7b48a2a0bcc173918cd0e4a7ed95206b10603",
+      "split": "development"
+    },
+    "ood/generative_affine_matmul": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "0f7c0ce8d2cbfb19bfbb07e6b2c2f71cdd42bb55163dea89cdb7263fd35f43ef",
+      "split": "development"
+    },
+    "ood/l4_norm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "162a75df55fe4942980220c9421d659010b821fa4a78cf2240762862dbed3d9c",
+      "split": "development"
+    },
+    "ood/matmul_max_reduce": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "b8ff05c156f78ed1d5f4df7729230cfc46ebf6cc9bf0b0bdbb2e6f57a8e8a608",
+      "split": "development"
+    },
+    "ood/mean_choice": {
+      "cluster": "reduction",
+      "canonical_task": null,
+      "definition_sha256": "8dc9de62013fd280231652c9bb3491bd308215639d8e5fcb5f0d2ee241460ea8",
+      "split": "selection_validation"
+    },
+    "ood/quantum_fluctuation_norm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "3f6e367a1b26d4e1bd528d12c9de900fe27e9de109a3728e71436c1777ddfd31",
+      "split": "development"
+    },
+    "ood/softindex": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "085a7c95bdf81646ae0136132ca02547efab7fc7b64ccfe76b6efc4942816cba",
+      "split": "development"
+    },
+    "ood/wormhole_connect_norm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "abef80aea9bf31bfcd0139476543d5d6fd25dbb267c597fb70d01f3ba2b0679d",
+      "split": "development"
+    },
+    "standard/adam_update": {
+      "cluster": "optimizer",
+      "canonical_task": "adam_update",
+      "definition_sha256": "6deaa9c918ee6c54c1a78c19a4667824b93d08993963b02e9a17b7a294b4f789",
+      "split": "final_heldout"
+    },
+    "standard/add": {
+      "cluster": "elementwise_map",
+      "canonical_task": "add",
+      "definition_sha256": "c09db9e26216ca9032e0baa64099dcbb858bab9919c29dbcbea18fb8f3ac5ee9",
+      "split": "development"
+    },
+    "standard/add_value": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "301e808fd0496e48dedfda4e2f1e4b6e39fa560f8eed6cc8f37c33b3a50a7a3d",
+      "split": "development"
+    },
+    "standard/argmax": {
+      "cluster": "reduction",
+      "canonical_task": null,
+      "definition_sha256": "99ed5f02eb4837f1f0d0136b1927e775f40cf515c1e994cf6428075feeb41885",
+      "split": "selection_validation"
+    },
+    "standard/attention_forward": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "5a8fce3aceb2fb57fcc12a10c148bb8bd7a0b573c7dfb5629a2e5a914475cef0",
+      "split": "selection_validation"
+    },
+    "standard/attention_kernel": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "17d26f382687ba5e3887772c34876213d48e3dc61185020c8f2616073fd49953",
+      "split": "selection_validation"
+    },
+    "standard/attention_kernel_aligned": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "bdb4aa38a248218386dbd47c42c12c83deccd777c642f84d6ebb62e20c205253",
+      "split": "selection_validation"
+    },
+    "standard/attention_llama": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "2be0b6b1e6fb15d1dbafc58f914e83665b0a55c0d2bf26ae843a13b1217239d3",
+      "split": "selection_validation"
+    },
+    "standard/attention_score": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "741e2240947bfa51060aed53373726b3f568f3be17591640b2391225650df26a",
+      "split": "selection_validation"
+    },
+    "standard/attn_fwd_causal": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "c0404f30650e83f17d870b2abe454f259b6ea39e0af98b5657a1710bfce00b6c",
+      "split": "selection_validation"
+    },
+    "standard/batched_vecmat_mult": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "7c60a0d758d3274f7e4b3d9785827f144da8752bee023bf7b73c48289b565163",
+      "split": "development"
+    },
+    "standard/bgmv_expand_slice": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "a93f8d15446d164cc1250d3cf6f06ad2ec3efb7cef0b1b3db53390e7bbbe5550",
+      "split": "development"
+    },
+    "standard/bgmv_shrink_kernel": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "12eb0abce15540e101659aae26f1c4c9aede234d39a51167f2c303cd0e72fb02",
+      "split": "development"
+    },
+    "standard/block_sparse_attn": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "e7e6d1ad19244e806ab0d7655acd3a97e43ad3fe825c7060b73c9621b5de74cc",
+      "split": "selection_validation"
+    },
+    "standard/bmm_chunk_bwd": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "46a74e3ff1b6e73fae736eb4fe45665c58d38cd21b3c1b7c2dd2fc90349ace63",
+      "split": "development"
+    },
+    "standard/bmm_chunk_fwd": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "7a8a8fc52e4c377ddb28743b631fabc27583d0987bbcc7f67cdcc9938719b33a",
+      "split": "development"
+    },
+    "standard/bmm_optimized": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "4fd382c4dc99212a7923f3f861a91fbcfcad86c1f987a658c923eb5821a493e1",
+      "split": "development"
+    },
+    "standard/cache_transform": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": "cache_transform",
+      "definition_sha256": "944364212d7bccd764de57fb7290de85e2b0328f56978f8736c6f5f29596e1b6",
+      "split": "final_heldout"
+    },
+    "standard/chunk_bwd_dqkg": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "c6ef23c4d6020e3f40bd69522cb3ed12c674af5ac5ae56d2be47c0490de5bae7",
+      "split": "selection_validation"
+    },
+    "standard/chunk_cumsum_kernel": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "21ca6c98d7ecac01155ff1e8e100c1b1f747e24723ec2618905bfb12d835caaa",
+      "split": "selection_validation"
+    },
+    "standard/chunk_cumsum_vector": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "38ec3fe5744a162acddb3153ce24b039cf0b9ed3b5b99120285f059fd95caecd",
+      "split": "selection_validation"
+    },
+    "standard/chunk_delta_fwd": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "362c7907d8fb1812e159fe416d8b3db3949ae24a457829521b7892ddcb88d54c",
+      "split": "selection_validation"
+    },
+    "standard/chunk_gate_recurrence": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "4ae6c8856f7afdd6eae40c3de0879b3f3c5cfe5776d0bf1df5a239d6a54da8e3",
+      "split": "selection_validation"
+    },
+    "standard/chunk_gla_simple": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "9efce471237e36c0fc401e965d935f39648093df111f2bcf38498438b271df6a",
+      "split": "selection_validation"
+    },
+    "standard/chunk_linear_attn": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "04918eac370b9286a8f2bf723872a1eb13d7fe21e82d5f84122a303692adf8de",
+      "split": "selection_validation"
+    },
+    "standard/chunk_retention": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "7849838568c609ea75a1da928ae5e7df3a3dd3b7629e0ed8c0b04dae9095f709",
+      "split": "selection_validation"
+    },
+    "standard/chunk_retention_ops": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "a6ef83b29994463e2b16ea40beeae9e0b2505403eada623fa1066458a82af2fa",
+      "split": "selection_validation"
+    },
+    "standard/chunked_cumsum_fwd": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "6df2bc8c1ee27254552e8bbe54c7d6136ac83522b54bf7f335801dfecb484095",
+      "split": "selection_validation"
+    },
+    "standard/context_attn_bloom": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "cfcbe8a168783e5da217b3d97213f001ec717a9558d4cbbfd607722e4efaa9da",
+      "split": "selection_validation"
+    },
+    "standard/context_attn_llama": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "9514da2599dfdee1400cc508f988a4f261fbcbe6f8ef15d2e1a38229561a0265",
+      "split": "selection_validation"
+    },
+    "standard/conv2d_fwd": {
+      "cluster": "convolution",
+      "canonical_task": null,
+      "definition_sha256": "1f34de1d2d0b95dafbdc60dcf68f4b47c361c775cb9a1de991315540cb160bec",
+      "split": "selection_validation"
+    },
+    "standard/copy_kv_to_blocked_cache": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": "paged_kv_cache_update",
+      "definition_sha256": "ba4aa9947e8efa6affa2795edaad0ddb8360b5d387f9595ade793942b412fd75",
+      "split": "final_heldout"
+    },
+    "standard/cosine_compute": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "e4d93b49aa1605ace8a72b533880e76dc1844939170bccc99a5cf0d19170b4e5",
+      "split": "development"
+    },
+    "standard/cross_entropy_loss": {
+      "cluster": "softmax_normalization",
+      "canonical_task": "cross_entropy_loss",
+      "definition_sha256": "a4c6651be163f4e6f03b59533987fc09465d6dcf2e0950e4b3650d59593a7327",
+      "split": "development"
+    },
+    "standard/cross_entropy_ops": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "a1f13156553d36cdf0802a15fe67d898694ec7b17547515d2c01f0224b7f4d00",
+      "split": "development"
+    },
+    "standard/dequantize_matmul": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "c2f6af6a64d993f829c728c9d67daf1a4d13664fca658253794bb766ee7728c3",
+      "split": "development"
+    },
+    "standard/dequantize_rowwise": {
+      "cluster": "quantization",
+      "canonical_task": "dequantize_rowwise",
+      "definition_sha256": "06142eeedeac52c3814d9a595d704ac6ca242a8bdc0771493c5080621433edf4",
+      "split": "selection_validation"
+    },
+    "standard/destindex_copy_kv1": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "0717bd9ab1710307a0b2d4a805573344e18bdf46a2a0cc77d88376363514ff40",
+      "split": "final_heldout"
+    },
+    "standard/destindex_copy_kv2": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "847f8227345b85fb9b04c9bac92380a86555a9737057366346b9a52fb700094d",
+      "split": "final_heldout"
+    },
+    "standard/diag_ssm": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "82cdb6502ab60639174894fe4c63eea2387e27881809ad08bf075ba9136ec875",
+      "split": "selection_validation"
+    },
+    "standard/dropout": {
+      "cluster": "elementwise_map",
+      "canonical_task": "dropout",
+      "definition_sha256": "d25103cb2532f8013744143feefe1f217499bbf15f6105eaefbf7393eb3caf42",
+      "split": "development"
+    },
+    "standard/embedding": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": "embedding",
+      "definition_sha256": "2f655a1de509726b47f67fab14c18fa966b06d3bbf35beabb480a84c10eb464d",
+      "split": "final_heldout"
+    },
+    "standard/f8_to_f16": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "4d15d176ab80a52bea0c32407aaaefc5b39848429fb9d399e9c497d40ae391e2",
+      "split": "development"
+    },
+    "standard/fast_ce_loss": {
+      "cluster": "softmax_normalization",
+      "canonical_task": "fast_ce_loss",
+      "definition_sha256": "399c94fccf3b056e3e33e1716dd31e4851959f0e7be59be114ff7f85bcfb37ce",
+      "split": "development"
+    },
+    "standard/fast_layernorm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "2e329b18de01d917612b7e5202fa11dec3190e651579792fd588a5cd47ac12dd",
+      "split": "development"
+    },
+    "standard/fast_rms_layernorm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "bcf1933cc8d703dab29208e2e631c6b138127a48060561f914ed84973b3579b5",
+      "split": "development"
+    },
+    "standard/fast_rope_embedding": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "0d132e324867dbae5c133bb7767fdf0ea56ab0f67d0a05399e2d0261ed9949f4",
+      "split": "final_heldout"
+    },
+    "standard/fill_kv_cache": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": "paged_kv_cache_update",
+      "definition_sha256": "030cca861a79917401c9a2bbf7baae09a7f95efd9490b46b221a065050527415",
+      "split": "final_heldout"
+    },
+    "standard/flash_attn": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "aadfe7952f52bdc1616278d8e4ebc2b191b63d3b90a54f2b45cc681a7f3c0b2b",
+      "split": "selection_validation"
+    },
+    "standard/flash_decode2_llama": {
+      "cluster": "attention",
+      "canonical_task": "flash_decode2",
+      "definition_sha256": "c1e6f838d42c715375c20d59ed32120d0317a6ab6f05603518586c1ee9275b3c",
+      "split": "selection_validation"
+    },
+    "standard/flash_decode2_phi": {
+      "cluster": "attention",
+      "canonical_task": "flash_decode2",
+      "definition_sha256": "5f6482472551e60def11484f8b29176a52da18191d3c26c9098b2da66568a06e",
+      "split": "selection_validation"
+    },
+    "standard/fused_layernorm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "41528b83869137c2c5c769d15ca244e4966638f1dc5572d60ca60638074afbb9",
+      "split": "development"
+    },
+    "standard/fused_native_layer_norm_no_welford": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "3cbfd4a11e861ce325428db993895db9e82e70e3471dbb07f7d7c4bdd1ca6724",
+      "split": "development"
+    },
+    "standard/fused_recurrent_delta": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "84c0ebdcf9c1145aee09058a79451e6e92d3b86030bfef4f1a3f8296efc493c0",
+      "split": "selection_validation"
+    },
+    "standard/fused_recurrent_hgrn": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "8fe730ac3eff31078a77e7b5429dceea88c468c7ad9c11d93873713b2882b30c",
+      "split": "selection_validation"
+    },
+    "standard/fused_recurrent_retention": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "a9dc981177b0c8ba1690fed11c1dcd268e8352e074808149e38bab75a4c213da",
+      "split": "selection_validation"
+    },
+    "standard/fused_recurrent_rwkv6": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "1dbb61b2c06c52fdba058a8879d546488217f59ff95ece1f3d33a72582aef2a3",
+      "split": "selection_validation"
+    },
+    "standard/geglu_backward": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "a23b369c4cfacdb58460e3302fba633c2e6c002119d6bff47ccf8e3b6f3c333f",
+      "split": "development"
+    },
+    "standard/index_select_bwd": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "e90d9c85bf9d55195b449f10613bd2127c8528cdc2c78f88f7b0d5660294b595",
+      "split": "final_heldout"
+    },
+    "standard/index_select_cat": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "842640866d820f925b81389fc7f29421cf9803a2e80cc29e5ced10462115a5bd",
+      "split": "final_heldout"
+    },
+    "standard/isfinite_kernel": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "06c434bfcccf62b368749171c7ec111bddc0afdf5c1e07292cca62ef459a8662",
+      "split": "development"
+    },
+    "standard/iv_dependent_matmul": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": "matmul",
+      "definition_sha256": "6213ff6745f43186e71f1c382706087743e91c052445841fef5ee267d287d620",
+      "split": "development"
+    },
+    "standard/kcache_copy": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "aa10c98a2955523b2df0b28af7923ac672792c58934051b9233061d4cfcf29c3",
+      "split": "final_heldout"
+    },
+    "standard/kldiv_compute": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "13666b57cd951ba2a2c2c3a0ce6ebffe178ddb413ba8587bd413e7f762c94c15",
+      "split": "development"
+    },
+    "standard/kldiv_forward": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "1ccc4f58da2e88a83e6566d7a6a723ecf1c95e80097446f6f99d5fe415568000",
+      "split": "development"
+    },
+    "standard/l2_norm_bwd": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "c3012db1f83a799d2da9fbe61f9a07b65a200197bf0d980bb2d0ab605b03c3d0",
+      "split": "development"
+    },
+    "standard/l2_norm_fwd": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "2d6943568f36a1680d5c5ea8cf18941a8f74f3839b746f49812ad3145149c34b",
+      "split": "development"
+    },
+    "standard/layer_norm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "f53d137d031c535e28996dc78f8ad1b7d80a81ee6cd1b35da6eaeb0fac5c077f",
+      "split": "development"
+    },
+    "standard/layer_norm_fwd": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "513d499b1f711480ace6c02563510c5e4307fce71ca45eb3d2cd6050d5ea450f",
+      "split": "development"
+    },
+    "standard/layernorm_fwd": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "74ad4b85acc36433140871b5e4a05776d62b5b95c4fe4e56c376a2cadcb317cd",
+      "split": "development"
+    },
+    "standard/lightning_attention": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "1dc809d7208e2cfc1d78549a79521f12d043e3f189609eac626621c24c85ebfe",
+      "split": "selection_validation"
+    },
+    "standard/linear_activation": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "6cb3c8b232bd7df037f82f501ffda939689645095f041707b11a712748b38fa2",
+      "split": "development"
+    },
+    "standard/llama_ff": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "3dd09a1124ba1f0101784022ac4646e66af0e3e1cdd4d818538e76f06046940e",
+      "split": "development"
+    },
+    "standard/log_softmax": {
+      "cluster": "softmax_normalization",
+      "canonical_task": "log_softmax",
+      "definition_sha256": "9cc4b5386662b3e9461b2807bc35c2f9623e4fd444dec14388cffd1a122fac1b",
+      "split": "development"
+    },
+    "standard/logsumexp_fwd": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "d7edb019ca78d39e0b32acd6f51c6998c02ea73662203e9c84999dec65ce3a26",
+      "split": "development"
+    },
+    "standard/lora_expand_gemv": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "22005e67ee128af5c50487c5796cb5ccb09b35c2c254b6175cc20c62d372f111",
+      "split": "development"
+    },
+    "standard/masked_add_cuda": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "927ac31bcf3430cfa1ce7abb704037bf53657e121f190f8a45410e2b56d1fcae",
+      "split": "development"
+    },
+    "standard/masked_select": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "269f8993a0086dc66117a69d72c21ed263391249e8eff2ec9613a30fccfaa7fc",
+      "split": "final_heldout"
+    },
+    "standard/matmul": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": "matmul",
+      "definition_sha256": "710db9d137117b168a1645631f7b39985c3c3f3d1fa0b81c8aedfebc5b4b7a2f",
+      "split": "development"
+    },
+    "standard/matmul_leakyrelu": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "af3e5ef676a7a2c360e7bfd54b1f7b9cc41aabdbc31d3cba34f2e1ba1b9c3001",
+      "split": "development"
+    },
+    "standard/matmul_leakyrelu_fp8": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "b37405059ca2997cfa1c6899a999bc2e48e1ba47ddbcc847f98cb0425c6e1537",
+      "split": "development"
+    },
+    "standard/matmul_persistent": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "1a115ee840e9ca3858f0998919efa73458018487ca59711dea8d55a0244f5e5a",
+      "split": "development"
+    },
+    "standard/matmul_tma": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "01f6134bf87878affdc612d9bf4d5ac4ccef955af0566777b23047eb75746430",
+      "split": "development"
+    },
+    "standard/matrix_reduction": {
+      "cluster": "reduction",
+      "canonical_task": null,
+      "definition_sha256": "6fac5d6840952506fc24774b62947bd87328b479b0b4fb7cafb560bd844843ce",
+      "split": "selection_validation"
+    },
+    "standard/matrix_transpose": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "e20d4e724fbbf2798be0c2b8f1b2587894d75a280c9dd332a0f751fcd245251c",
+      "split": "development"
+    },
+    "standard/matrix_vector_multip": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "070c023da354ab27a4eab8a07eca461f1d54ca0710c305e1d518f226fea2eaca",
+      "split": "development"
+    },
+    "standard/max_reduction": {
+      "cluster": "reduction",
+      "canonical_task": null,
+      "definition_sha256": "c964e4f34dfe6252af2a8722ec0abead46911e6cf13af339bf1506a93c8d433a",
+      "split": "selection_validation"
+    },
+    "standard/mean_reduction": {
+      "cluster": "reduction",
+      "canonical_task": null,
+      "definition_sha256": "c8b5ae345934ff66a020cb20bf1dc06553774e8bde61916d13937ccf90ecfbab",
+      "split": "selection_validation"
+    },
+    "standard/mixed_sparse_attention": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "a52d86785ffc6cc00db4d96726a9aa4e9a4ad3a696763532abce64a5dabfe1a4",
+      "split": "selection_validation"
+    },
+    "standard/mul2": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "8ce845ca5e431a77d51d7c0433f00c2a887ff0b58a8d5cbbf693baa90ba649de",
+      "split": "development"
+    },
+    "standard/multinomial_sampling": {
+      "cluster": "categorical_sampling",
+      "canonical_task": "multinomial_sampling",
+      "definition_sha256": "1d4cd2be2059682d2aae51cc2b147707d41c9b40747b7bde84c08dcfb02202d2",
+      "split": "selection_validation"
+    },
+    "standard/parallel_attention": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "93f5ad3b5f853a04c71db3098d9623f53417774352b3b5ad82af95211ae17053",
+      "split": "selection_validation"
+    },
+    "standard/parallel_retention_attention": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "d44e924c37eb4a279fda0ad0f8a1154b911b201f6e3449932836ed2356f91a34",
+      "split": "selection_validation"
+    },
+    "standard/per_block_int8": {
+      "cluster": "quantization",
+      "canonical_task": "per_block_int8",
+      "definition_sha256": "2035e95ef4ae3e76f81a47612ad0701e8a9062a196178276ebbd9553426a9e2f",
+      "split": "selection_validation"
+    },
+    "standard/pow_scalar_tensor": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "a2e4bfaacba53046c9f61d9629b17700589cf1a9c2bd5f59a09452624736ab9b",
+      "split": "development"
+    },
+    "standard/quant_transpose_kernel": {
+      "cluster": "quantization",
+      "canonical_task": null,
+      "definition_sha256": "d6e3103cc16386f57bb511139955bdc55e0781582e8fea464cc2ddde38d24216",
+      "split": "selection_validation"
+    },
+    "standard/quantize_copy_kv": {
+      "cluster": "quantization",
+      "canonical_task": null,
+      "definition_sha256": "82153ece94014bafb014505f85453e24317895c3e8ab82b35f5465e58be53be2",
+      "split": "selection_validation"
+    },
+    "standard/quantize_global": {
+      "cluster": "quantization",
+      "canonical_task": null,
+      "definition_sha256": "018d52755d0af3861aeae8df3b9adb70332b05f51ea5129c8c13650e2ba2200b",
+      "split": "selection_validation"
+    },
+    "standard/quantize_kv_copy": {
+      "cluster": "quantization",
+      "canonical_task": null,
+      "definition_sha256": "8ba271f59cc7bb4ddcea2f4948436f8d343c8eb0b82c8df1679003a9b2548418",
+      "split": "selection_validation"
+    },
+    "standard/quantize_kv_transform": {
+      "cluster": "quantization",
+      "canonical_task": "quantize_kv_transform",
+      "definition_sha256": "eae605cdc6e7a6b9ccb26498d0972f22be4384a1d7d5a69fe56bc12472c9acdc",
+      "split": "selection_validation"
+    },
+    "standard/rbe_triton_transform": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "816685aaf569b98c83f43c9bd683888cb6e40913cddec60bd97094409251fb0d",
+      "split": "final_heldout"
+    },
+    "standard/relu": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "a83b5b250d4311d90218eb75ad1e1698d000ce8680d620152a0b0f0e21295b75",
+      "split": "development"
+    },
+    "standard/relu_strided_buffer": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "ef745f12e9af84124125e5dd588cde296a19a3893bb55663f0d5a4ebf629d8f3",
+      "split": "development"
+    },
+    "standard/reversed_cumsum": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "2b5477d432a00e09f6975c90c791b9c67bbb7328209da2be6550a4ea8b5816e4",
+      "split": "selection_validation"
+    },
+    "standard/reversed_cumsum_scalar": {
+      "cluster": "scan_and_linear_recurrence",
+      "canonical_task": null,
+      "definition_sha256": "888af0d7e15cfe44946867bed1a5bbe3956ae7d812325ae177126db50c9e9a89",
+      "split": "selection_validation"
+    },
+    "standard/rms_matmul_rbe": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "f067c9a9409b1d63fa3f9bad3d0af89c9aae1043fdc57d2f198040f8a9c5a2ef",
+      "split": "development"
+    },
+    "standard/rms_norm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "c92fc3252689b57f89e2e5fcfeaf788e961b1561d680d2a927d3569f21461fa6",
+      "split": "development"
+    },
+    "standard/rms_rbe_matmul": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "950c406f23d4d0fb8c59d0f2a9d3c89c2d0708140d96b70ff8aa0c7cd716baaa",
+      "split": "development"
+    },
+    "standard/rmsnorm": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "ac173d46ba0d190c63ab54c606ac0a4c8c7c6f35dd00c9a96f73b2afdf967e0d",
+      "split": "development"
+    },
+    "standard/rmsnorm_fused_llama": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "e6ed16105f279e533223b289b382003d867b11ec2148b536f3aff3ae551664ad",
+      "split": "development"
+    },
+    "standard/rope_backward_transform": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "4eb1b6b8eebdee5ad0bf3844d1ebb11ebcb0b72e3da96210be05752372a6a851",
+      "split": "final_heldout"
+    },
+    "standard/rope_embedding_forward": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "0432966d730dae612658c9fae350dcb08209df34eb2b334aa50ec92c5381cee4",
+      "split": "final_heldout"
+    },
+    "standard/rope_transform": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "318c11c30ae7d0df7d3a9f7fc1a2c2f8d5f252ca16ff8823b147a5c8e393b2a9",
+      "split": "final_heldout"
+    },
+    "standard/rotary_emb": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "2702284e29a3ff5258647025ca0c05d0206b5d9f3e55bcd70520bc4cc621feb8",
+      "split": "final_heldout"
+    },
+    "standard/rotary_emb_nopad": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "0a149a93e1ce998099c45cb42c690883c9cb51b6fba62340cd403809e4a5a32d",
+      "split": "final_heldout"
+    },
+    "standard/rotary_transform": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "33d2824f969127619b5086375ceffba75f90a312dacef71abd293d807130528e",
+      "split": "final_heldout"
+    },
+    "standard/rotary_transform_ops": {
+      "cluster": "rotary_embedding",
+      "canonical_task": null,
+      "definition_sha256": "93759a62c68d475c518276b55e84df26e85d919197435628c658359d8e66a816",
+      "split": "final_heldout"
+    },
+    "standard/rowwise_quantization": {
+      "cluster": "quantization",
+      "canonical_task": null,
+      "definition_sha256": "8d2ff0c3bcc5167ac4c078b54b7aecf93ed48630fd4f285357bd6cc2def730bc",
+      "split": "selection_validation"
+    },
+    "standard/seeded_dropout": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "39752991732c261aa8a26c855cf136297a36d36dc18ce5046a8f1ffcd66d9c8e",
+      "split": "development"
+    },
+    "standard/sgmv_expand_slice": {
+      "cluster": "matrix_multiplication",
+      "canonical_task": null,
+      "definition_sha256": "c92c14ae2929ce9b8739ef84badaec629e902d972a565f3e773f280520a57ddd",
+      "split": "development"
+    },
+    "standard/sin_computation": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "dbc76261e552de898dbf861b9d1a3cb6486b270cd04cbb183e02b61bbc79dd86",
+      "split": "development"
+    },
+    "standard/sin_kernel": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "e4b8f548f4a0201506a05268431bcb6ac8c4ee7675bca6da85f82c712a3ce8b7",
+      "split": "development"
+    },
+    "standard/softmax": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "9d628ffe93aefa148e76e0635aef6fb2fa6de2c783243d061bee823982726760",
+      "split": "development"
+    },
+    "standard/softmax_flaggems": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "09b903c1068871e720d5183b0dd20f1cacd059d72b9dbe1238762fe9bfc5f4f3",
+      "split": "development"
+    },
+    "standard/softmax_optimize": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "2b115bed7494bf1779e6484df62d382395cef86ecfd37d81473207e80ef3fa7e",
+      "split": "development"
+    },
+    "standard/softmax_reducev": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "4c0f536f5351e4923cf1359b1a10a38265b7fbe819aac95c0c43d5d2dff9074d",
+      "split": "selection_validation"
+    },
+    "standard/spinning_lock_reduction": {
+      "cluster": "reduction",
+      "canonical_task": null,
+      "definition_sha256": "f22147aac078cc39c2564541996484b48f1b40b478aae481a7fd17628f754f40",
+      "split": "selection_validation"
+    },
+    "standard/square_matrix": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "5e0e48011f3866d31c386e2954eeb9081abe31a0f79070bafb507ba109da3102",
+      "split": "development"
+    },
+    "standard/swiglu_backward": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "82cc5f065cdb20d2aac23b3acfb420ed5b8a7ef30784e9503bf3fe8f4fed158c",
+      "split": "development"
+    },
+    "standard/swiglu_fwd": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "6bd7a6ce41785f59608247de44ab9c3ddc070119634c67f08648484ac2e09c7c",
+      "split": "development"
+    },
+    "standard/token_attn_llama2": {
+      "cluster": "attention",
+      "canonical_task": "token_attn_llama2",
+      "definition_sha256": "27c5c56026de43c20dcff493637e16598933875f955215a027f5a0bc227ca6e7",
+      "split": "selection_validation"
+    },
+    "standard/token_attn_mistral": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "29e2a83127a41d16b2dd5dbb1d225ca9bfe05dfffb855a67da45ccf4d312a094",
+      "split": "selection_validation"
+    },
+    "standard/token_attn_reduceV": {
+      "cluster": "attention",
+      "canonical_task": null,
+      "definition_sha256": "b8bd43610df56819b721db40904da668ecd0525a1a02e08219a0cab4796be48c",
+      "split": "selection_validation"
+    },
+    "standard/token_softmax_bloom": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "1654562113132655c905deed44efb48d40855b6e4cd3e9c769d8f3412a813ce7",
+      "split": "development"
+    },
+    "standard/token_softmax_llama": {
+      "cluster": "softmax_normalization",
+      "canonical_task": null,
+      "definition_sha256": "c06bda1b1175856b931578126ed2e3f5b0dfb594aaa395eb55226f0e85a2d9bf",
+      "split": "development"
+    },
+    "standard/uniform_sampling": {
+      "cluster": "random_generation",
+      "canonical_task": null,
+      "definition_sha256": "2509090d959d4c3203266bd7febead0668d72571636a4af500f9235a6f1e2f02",
+      "split": "selection_validation"
+    },
+    "standard/var_len_copy": {
+      "cluster": "indexed_row_movement",
+      "canonical_task": null,
+      "definition_sha256": "c03897b530781c919ac6c07bd0eb0cb31f1cd0f787053a526087cb390bea055a",
+      "split": "final_heldout"
+    },
+    "standard/vector_addition": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "6e9e96837806a9cc624b5e01a4961a9dbfa0839ce0df5c8c982fe179b8b883e0",
+      "split": "development"
+    },
+    "standard/vector_addition_custom": {
+      "cluster": "elementwise_map",
+      "canonical_task": null,
+      "definition_sha256": "50cda9f376a5a351e205fe5a7b933d9b65c65b010190ac8fd1e82a839ee5347c",
+      "split": "development"
+    }
+  }
+}
