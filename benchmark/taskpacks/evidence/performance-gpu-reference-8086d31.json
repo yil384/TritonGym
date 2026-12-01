@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "protocol_version": "tritongym-2-performance-v1",
+  "identity": {
+    "pack_sha256": "870716f0a53d13c9a89fba8de792a312defd4f6685079efb8c3632dc1318dd4d",
+    "checker_sha256": "d45fe388c5e4f7fd7740476a394115629a082f454bd70cc01350ffa6bc9aa00e",
+    "gpu_runner_sha256": "825c0f584f6536150870e82867dc5bf241473c88070ce581878d532ae844aabc",
+    "references": {
+      "add": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "log_softmax": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "matmul": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+    },
+    "environment": {
+      "python": "3.13.9",
+      "torch": "2.10.0+cu128",
+      "cuda_runtime": "12.8",
+      "cuda_available": true,
+      "triton": "3.6.0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "compute_capability": [
+        9,
+        0
+      ],
+      "memory_bytes": 85017493504
+    },
+    "mode": "reference_only",
+    "timeout": 120,
+    "max_input_elements": 16777216
+  },
+  "status": "passed",
+  "all_gpu_correct": true,
+  "leaderboard_ready": false,
+  "timing_status": "not_measured",
+  "triton_eligibility": "not_checked",
+  "tasks": [
+    {
+      "task_id": "add",
+      "family": "elementwise",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "flat_4m_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "activation_1024x4096_bf16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "activation_512x8192_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "prime_tail_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "odd_rows_2047x2049_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transposed_lhs_2049x2047_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transposed_both_1531x2731_bf16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "batched_7x1025x583_fp16",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "add",
+        "protocol_version": "tritongym-2-performance-v1",
+        "candidate_sha256": "512154d78c4cfad5f588ea7b2ea20b63e0613d444675faa2417b3fab9e08dac7",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 8,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "de30bff7f8113305a28ab63d4054c3e38f4f4cdca28c2d4ff93f2c9e16e4cb4e",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "log_softmax",
+      "family": "normalization",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "attention_rows_2048x4096_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "hidden_rows_1024x8192_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "vocab_slice_512x16384_bf16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "odd_width_2731x3071_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "near_limit_width_601x13001_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "many_short_rows_131071x63_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "column_axis_4096x2047_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transposed_storage_dim0_8191x1023_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "middle_axis_32x1999x131_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "batched_16x255x2049_bf16",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "log_softmax",
+        "protocol_version": "tritongym-2-performance-v1",
+        "candidate_sha256": "5c65480185da7c79580e056254ea6111dd857a41d5ba56f6184fed178eaea92c",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 10,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "f7e7feb3d92fb4a8b0d004344221d273f51e35a444e4e487116120b91a80588b",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    },
+    {
+      "task_id": "matmul",
+      "family": "matrix_multiplication",
+      "reference_check": {
+        "status": "correct",
+        "all_correct": true,
+        "cases": [
+          {
+            "case_id": "square_1024_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "square_2048_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "square_2048_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "square_1536_bf16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "linear_512x4096_by_weight_1024x4096_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "decode_m16_k4096_n2032_fp16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "k_tail_3000x1100x4000_bf16",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "odd_strided_1531x1023x2047_fp32",
+            "status": "correct",
+            "mismatches": []
+          },
+          {
+            "case_id": "transpose_flags_2051x1027x1999_fp16",
+            "status": "correct",
+            "mismatches": []
+          }
+        ],
+        "task_id": "matmul",
+        "protocol_version": "tritongym-2-performance-v1",
+        "candidate_sha256": "fb3f1fe69e9610d98c815ede8d040856edb7174be0842d9ed7880b104d16e46f",
+        "device": "cuda",
+        "torch_version": "2.10.0+cu128",
+        "case_count": 9,
+        "latency_ms": null,
+        "timing_status": "not_measured",
+        "triton_eligibility": "not_checked",
+        "task_definition_sha256": "a1d11fdc79b7453cad59d9ce8b180277528195eaf5d97791833fb2ce2e71fb5d",
+        "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+      },
+      "oracle_sha256": null,
+      "oracle_check": null,
+      "gpu_correct": true,
+      "status": "reference_only_passed"
+    }
+  ],
+  "task_count": 3,
+  "pending_qualification": [
+    "oracle_correctness",
+    "triton_eligibility",
+    "timing",
+    "private_evaluation"
+  ]
+}

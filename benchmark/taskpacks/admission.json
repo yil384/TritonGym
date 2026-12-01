@@ -38,14 +38,14 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-40eb15f.json",
+              "note": "examples/experiments/oracles/add.py on H100"
             },
             "timing_qualified": {
               "value": false,
@@ -72,14 +72,14 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-40eb15f.json",
+              "note": "examples/experiments/oracles/log_softmax.py on H100"
             },
             "timing_qualified": {
               "value": false,
@@ -106,14 +106,14 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-40eb15f.json",
+              "note": "examples/experiments/oracles/matmul.py on H100"
             },
             "timing_qualified": {
               "value": false,
@@ -140,9 +140,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -174,9 +174,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -208,9 +208,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -242,9 +242,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -276,9 +276,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -310,9 +310,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -344,9 +344,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -378,9 +378,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -412,9 +412,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -446,9 +446,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -480,9 +480,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -514,9 +514,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -548,9 +548,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -582,9 +582,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -616,9 +616,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -650,9 +650,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -684,9 +684,9 @@
               "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/development.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
               "value": false,
@@ -721,19 +721,18 @@
               "evidence": "benchmark/taskpacks/performance.json; scripts/build_performance_pack.py --check; tests/ci/test_performance_pack.py"
             },
             "cpu_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending a GitHub CI run of the full-size CPU step 'Check and validate public performance cases' in .github/workflows/ci.yml. The pytest suite checks only a documented downscaled derivation, which does not count for full-size cases."
+              "value": true,
+              "evidence": ".github/workflows/ci.yml step 'Check and validate public performance cases'; https://github.com/yil384/TritonGym/actions/runs/46566766740"
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/performance.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-reference-8086d31.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: examples/experiments/oracles via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-oracles-8086d31.json",
+              "note": "examples/experiments/oracles/add.py on H100"
             },
             "timing_qualified": {
               "value": false,
@@ -755,19 +754,18 @@
               "evidence": "benchmark/taskpacks/performance.json; scripts/build_performance_pack.py --check; tests/ci/test_performance_pack.py"
             },
             "cpu_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending a GitHub CI run of the full-size CPU step 'Check and validate public performance cases' in .github/workflows/ci.yml. The pytest suite checks only a documented downscaled derivation, which does not count for full-size cases."
+              "value": true,
+              "evidence": ".github/workflows/ci.yml step 'Check and validate public performance cases'; https://github.com/yil384/TritonGym/actions/runs/46566766740"
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/performance.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-reference-8086d31.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: examples/experiments/oracles via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-oracles-8086d31.json",
+              "note": "examples/experiments/oracles/log_softmax.py on H100"
             },
             "timing_qualified": {
               "value": false,
@@ -789,19 +787,18 @@
               "evidence": "benchmark/taskpacks/performance.json; scripts/build_performance_pack.py --check; tests/ci/test_performance_pack.py"
             },
             "cpu_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending a GitHub CI run of the full-size CPU step 'Check and validate public performance cases' in .github/workflows/ci.yml. The pytest suite checks only a documented downscaled derivation, which does not count for full-size cases."
+              "value": true,
+              "evidence": ".github/workflows/ci.yml step 'Check and validate public performance cases'; https://github.com/yil384/TritonGym/actions/runs/46566766740"
             },
             "gpu_reference_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: python -m benchmark.taskpacks.gpu_validate --pack benchmark/taskpacks/performance.json --reference-only"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-reference-8086d31.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: examples/experiments/oracles via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-oracles-8086d31.json",
+              "note": "examples/experiments/oracles/matmul.py on H100"
             },
             "timing_qualified": {
               "value": false,
