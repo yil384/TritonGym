@@ -399,7 +399,7 @@ class ExperimentSession:
                    source_path=str(path.relative_to(self.output_dir)), oracle_path="profiles/oracle.py",
                    reservation=profile_tools.reservation(identity, len(self._task["cases"])))
         try:
-            report = profile_tools.scoring.profile_candidate(
+            report = profile_tools.profile_function(identity)(
                 copy.deepcopy(self._task), path.read_bytes().decode("utf-8"), self._profile_config["oracle_code"],
                 protocol_version=self._identity["protocol_version"], device="cuda",
                 settings=identity["settings"], timeout=identity["timeout"],

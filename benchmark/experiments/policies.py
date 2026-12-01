@@ -122,7 +122,9 @@ def _quality(candidate):
     invalidated = profile is not None and profile.get("candidate_correctness") is False
     correct = bool(check.get("all_correct")) and not invalidated
     qualified = correct and profile is not None and profile["qualified"]
-    return (correct, bool(qualified), profile["speedup_vs_oracle"] if qualified else 0,
+    # One run uses one timing protocol; matched reports name their metric separately.
+    speed = profile.get("speedup_vs_oracle", profile.get("speedup_vs_oracle_matched")) if qualified else 0
+    return (correct, bool(qualified), speed,
             0 if invalidated else sum(row.get("status") == "correct" for row in check.get("cases", [])))
 
 

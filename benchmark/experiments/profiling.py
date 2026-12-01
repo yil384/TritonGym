@@ -15,7 +15,7 @@ import re
 import statistics
 from collections import Counter
 
-from benchmark.taskpacks import core, eligibility, scoring
+from benchmark.taskpacks import core, eligibility, matched_timing, scoring
 
 
 HASH = re.compile(r"[0-9a-f]{64}")
@@ -26,6 +26,10 @@ INFRASTRUCTURE_FAILURES = {"oracle_error", "reference_error", "timing_error",
                            "blocked_no_cuda", "timeout", "worker_error", "eligibility_error", "sources_changed"}
 ORACLE_IMPORT_ROOTS = {"torch", "triton", "math", "typing", "functools", "operator",
                        "collections", "itertools", "dataclasses"}
+# The diagnostic protocol is the default; its identity carries no
+# ``timing_protocol`` key, so existing diagnostic identities are unchanged.
+DIAGNOSTIC_TIMING_PROTOCOL = "diagnostic_v1"
+TIMING_PROTOCOLS = (DIAGNOSTIC_TIMING_PROTOCOL, matched_timing.TIMING_PROTOCOL)
 
 
 def _require(condition, message):
@@ -37,9 +41,41 @@ def _hash_file(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def source_paths():
-    return {"scorer": Path(scoring.__file__), "eligibility": Path(eligibility.__file__),
-            "profile_adapter": Path(__file__)}
+def source_paths(timing_protocol=DIAGNOSTIC_TIMING_PROTOCOL):
+    paths = {"scorer": Path(scoring.__file__), "eligibility": Path(eligibility.__file__),
+             "profile_adapter": Path(__file__)}
+    if timing_protocol == matched_timing.TIMING_PROTOCOL:
+        paths["matched_scorer"] = Path(matched_timing.__file__)
+    return paths
+
+
+def timing_protocol(identity):
+    """The timing protocol a profile identity (or report) declares; absence means diagnostic."""
+    if identity is None:
+        return None
+    return identity.get("timing_protocol", DIAGNOSTIC_TIMING_PROTOCOL)
+
+
+def _matched(identity):
+    return timing_protocol(identity) == matched_timing.TIMING_PROTOCOL
+
+
+def metric_name(identity):
+    """The only speedup field a report under this identity may carry."""
+    return matched_timing.METRIC_NAME if _matched(identity) else "speedup_vs_oracle"
+
+
+def _normalize_settings(protocol, settings):
+    if protocol == matched_timing.TIMING_PROTOCOL:
+        settings, error = matched_timing.normalize_settings(settings)
+        _require(error is None, error or "")
+        return settings
+    return scoring.normalize_settings(settings)
+
+
+def profile_function(identity):
+    """The scorer entry point for this identity (looked up at call time)."""
+    return matched_timing.profile_candidate_matched if _matched(identity) else scoring.profile_candidate
 
 
 def prepare(config, *, device):
@@ -49,7 +85,10 @@ def prepare(config, *, device):
     _require(device == "cuda", "profiling requires CUDA; CPU timings are not a substitute")
     _require(isinstance(config, dict)
              and set(config).issubset({"oracle_code", "max_profile_calls", "settings",
-                                       "timeout", "max_input_elements"}), "invalid profiling configuration")
+                                       "timeout", "max_input_elements", "timing_protocol"}),
+             "invalid profiling configuration")
+    protocol = config.get("timing_protocol", DIAGNOSTIC_TIMING_PROTOCOL)
+    _require(protocol in TIMING_PROTOCOLS, "timing_protocol must be diagnostic_v1 or matched_replay_v1")
     code = config.get("oracle_code")
     _require(isinstance(code, str) and code.strip() and len(code.encode()) <= 1_048_576,
              "profiling requires a bounded, nonempty oracle source")
@@ -77,17 +116,25 @@ def prepare(config, *, device):
     elements = config.get("max_input_elements", 8_388_608)
     _require(type(elements) is int and 0 < elements <= 134_217_728,
              "profile input limit must be in [1, 134217728]")
-    settings = scoring.normalize_settings(config.get("settings"))
-    return {"schema_version": 1, "protocol_version": scoring.SCORING_PROTOCOL_VERSION,
-            "max_profile_calls": cap, "timeout": timeout, "max_input_elements": elements,
-            "settings": settings, "oracle_sha256": core.code_sha256(code),
-            "source_sha256": {name: _hash_file(path) for name, path in source_paths().items()}}
+    settings = _normalize_settings(protocol, config.get("settings"))
+    identity = {"schema_version": 1, "protocol_version": scoring.SCORING_PROTOCOL_VERSION,
+                "max_profile_calls": cap, "timeout": timeout, "max_input_elements": elements,
+                "settings": settings, "oracle_sha256": core.code_sha256(code),
+                "source_sha256": {name: _hash_file(path) for name, path in source_paths(protocol).items()}}
+    if protocol == matched_timing.TIMING_PROTOCOL:
+        identity.update(protocol_version=matched_timing.MATCHED_PROTOCOL_VERSION, timing_protocol=protocol)
+    return identity
 
 
 def validate_identity(identity):
     _require(isinstance(identity, dict) and type(identity.get("schema_version")) is int
              and identity["schema_version"] == 1, "invalid profile identity")
-    _require(identity.get("protocol_version") == scoring.SCORING_PROTOCOL_VERSION,
+    protocol = timing_protocol(identity)
+    _require(protocol in TIMING_PROTOCOLS and (protocol != DIAGNOSTIC_TIMING_PROTOCOL
+                                               or "timing_protocol" not in identity),
+             "unsupported timing protocol")
+    _require(identity.get("protocol_version") == (matched_timing.MATCHED_PROTOCOL_VERSION if _matched(identity)
+                                                   else scoring.SCORING_PROTOCOL_VERSION),
              "unsupported profile protocol")
     _require(type(identity.get("max_profile_calls")) is int
              and 1 <= identity["max_profile_calls"] <= 100, "invalid profile cap")
@@ -96,20 +143,32 @@ def validate_identity(identity):
              "invalid profile timeout")
     _require(type(identity.get("max_input_elements")) is int
              and 0 < identity["max_input_elements"] <= 134_217_728, "invalid profile input cap")
-    _require(scoring.normalize_settings(identity.get("settings")) == identity.get("settings"),
-             "invalid normalized profile settings")
+    try:
+        normalized = _normalize_settings(protocol, identity.get("settings"))
+    except ValueError:
+        normalized = None
+    _require(normalized == identity.get("settings"), "invalid normalized profile settings")
     hashes = identity.get("source_sha256")
-    _require(isinstance(hashes, dict) and set(hashes) == set(source_paths()), "invalid profile source identity")
+    _require(isinstance(hashes, dict) and set(hashes) == set(source_paths(protocol)),
+             "invalid profile source identity")
     for value in [identity.get("oracle_sha256"), *hashes.values()]:
         _require(isinstance(value, str) and HASH.fullmatch(value), "invalid profile source hash")
 
 
 def reservation(identity, case_count):
+    if _matched(identity):
+        result, error = matched_timing.work_reservation(case_count, identity["settings"])
+        _require(error is None, error or "")
+        return result
     return scoring.work_reservation(case_count, identity["settings"])
 
 
+def gpu_ms_fields(identity):
+    return list(matched_timing.GPU_MS_FIELDS) if _matched(identity) else ["sampled_gpu_ms"]
+
+
 def empty_usage(identity, case_count):
-    keys = [*reservation(identity, case_count), "sampled_gpu_ms"]
+    keys = [*reservation(identity, case_count), *gpu_ms_fields(identity)]
     return {"profile_calls": 0, "profile_failures": 0,
             "max_profile_calls": identity["max_profile_calls"],
             "reserved_work": {key: 0 for key in reservation(identity, case_count)},
@@ -224,6 +283,8 @@ def _complete_case(row, identity):
 def validate_report(report, run_identity, candidate):
     """Validate the scorer envelope before feedback, selection, or aggregation."""
     identity = run_identity["profiling"]
+    if _matched(identity):
+        return validate_matched_report(report, run_identity, candidate)
     _require(isinstance(report, dict) and report.get("status") in STATUSES,
              "invalid profile report status")
     _require(type(report.get("qualified")) is bool and report.get("scored_submission") is False,
@@ -313,6 +374,189 @@ def validate_report(report, run_identity, candidate):
     return "evaluator_error" if report["status"] in INFRASTRUCTURE_FAILURES else None
 
 
+def _complete_matched_case(row, identity):
+    """Recompute one timed matched case from raw evidence; return (interval sum, calibration sum, K)."""
+    settings = identity["settings"]
+    metric = matched_timing.METRIC_NAME
+    _require("speedup_vs_oracle" not in row, "matched case carries a diagnostic speedup field")
+    _require(row.get("candidate_correctness") is True and row.get("qualification") == "passed",
+             "timed matched case lacks guarded qualification")
+    _eligible(row.get("eligibility"), identity["source_sha256"]["eligibility"], cuda=True)
+    saved = row.get("calibration")
+    _require(isinstance(saved, dict) and isinstance(saved.get("oracle_single_call_samples_ms"), list)
+             and len(saved["oracle_single_call_samples_ms"]) == settings["calibration_iterations"]
+             and type(saved.get("mutating_inputs")) is bool, "invalid batch calibration")
+    calibration, error = matched_timing.calibrate_batch(
+        saved["oracle_single_call_samples_ms"], target_interval_ms=settings["target_interval_ms"],
+        max_batch_invocations=settings["max_batch_invocations"], input_elements=saved.get("input_elements"),
+        output_elements=saved.get("output_elements"), mutating=saved["mutating_inputs"],
+        max_batch_elements=settings["replay_memory_factor"] * identity["max_input_elements"])
+    _require(error is None, "invalid batch calibration")
+    for key, value in calibration.items():
+        if isinstance(value, float):
+            _close(saved.get(key), value, "batch calibration differs from its samples")
+        else:
+            _require(saved.get(key) == value, "batch calibration differs from its samples")
+    batch = calibration["batch_invocations"]
+    summaries = {}
+    for role in ("candidate", "oracle"):
+        timing = row.get(role + "_timing")
+        _require(isinstance(timing, dict) and timing.get("batch_invocations") == batch,
+                 "candidate and oracle batch sizes differ")
+        intervals = timing.get("interval_samples_ms")
+        _require(isinstance(intervals, list) and len(intervals) == settings["measured_iterations"],
+                 "timed matched case has incomplete samples")
+        computed, error = matched_timing.summarize_batches(intervals, batch, settings["max_relative_iqr"])
+        _require(error is None, "invalid matched timing samples")
+        _require(isinstance(timing.get("samples_ms"), list) and len(timing["samples_ms"]) == len(intervals),
+                 "per-invocation latencies differ from raw intervals")
+        for saved_value, value in zip(timing["samples_ms"], computed["samples_ms"]):
+            _close(saved_value, value, "per-invocation latencies differ from raw intervals")
+        for key in ("median_ms", "q1_ms", "q3_ms", "relative_iqr"):
+            _close(timing.get(key), computed[key], "timing summary differs from raw samples")
+        _require(type(timing.get("stable")) is bool and timing["stable"] == computed["stable"],
+                 "stability differs from raw samples")
+        summaries[role] = computed
+    stable = all(summary["stable"] for summary in summaries.values())
+    _require(row.get("status") == ("profiled" if stable else "timing_unstable"),
+             "case qualification differs from timing stability")
+    if stable:
+        _close(row.get(metric), summaries["oracle"]["median_ms"] / summaries["candidate"]["median_ms"],
+               "case matched speedup differs from raw samples")
+    else:
+        _require(row.get(metric) is None, "unstable case has a speedup")
+    positions = matched_timing.sentinel_positions(settings["measured_iterations"], settings["sentinel_interval"])
+    _require(row.get("sentinels") == [{"before_sample": index, "status": "passed"} for index in positions],
+             "sentinel sequence differs")
+    guards = row.get("guarded_invocations")
+    phases = ["warmup"] * settings["warmup_iterations"] + ["sentinel"] * len(positions) + ["correctness"]
+    _require(isinstance(guards, list) and len(guards) == len(phases), "timed case lacks per-call runtime guards")
+    for index, (guard, phase) in enumerate(zip(guards, phases)):
+        _require(isinstance(guard, dict) and guard.get("phase") == phase
+                 and type(guard.get("invocation_index")) is int and guard["invocation_index"] == index,
+                 "runtime guard sequence differs")
+        _eligible(guard.get("evidence"), identity["source_sha256"]["eligibility"], cuda=False)
+    return (sum(sum(summary["interval_samples_ms"]) for summary in summaries.values()),
+            sum(saved["oracle_single_call_samples_ms"]), batch)
+
+
+def _matched_expected_fields(run_identity, candidate):
+    identity = run_identity["profiling"]
+    settings = identity["settings"]
+    return {"schema_version": 1, "task_id": run_identity["task_id"], "candidate_sha256": candidate,
+            "oracle_sha256": identity["oracle_sha256"], "protocol_version": run_identity["protocol_version"],
+            "task_definition_sha256": run_identity["task_definition_sha256"],
+            "reference_sha256": run_identity["reference_sha256"], "device": "cuda",
+            "case_count": len(run_identity["public_case_ids"]), "settings": settings,
+            "scorer_sha256": identity["source_sha256"]["scorer"],
+            "eligibility_sha256": identity["source_sha256"]["eligibility"],
+            "matched_scorer_sha256": identity["source_sha256"]["matched_scorer"],
+            "checker_sha256": run_identity["checker_sha256"],
+            "scoring_protocol_version": identity["protocol_version"], "timeout": identity["timeout"],
+            "max_input_elements": identity["max_input_elements"],
+            "max_batch_elements": settings["replay_memory_factor"] * identity["max_input_elements"],
+            "sentinel_positions": matched_timing.sentinel_positions(settings["measured_iterations"],
+                                                                    settings["sentinel_interval"]),
+            "redact_env": run_identity["redact_env"], "private_evaluation": "not_run",
+            "leaderboard_ready": False, **matched_timing.PROTOCOL_FLAGS}
+
+
+def validate_matched_report(report, run_identity, candidate):
+    """Validate a matched_replay_v1 envelope; never accepts a diagnostic speedup field."""
+    identity = run_identity["profiling"]
+    metric = matched_timing.METRIC_NAME
+    _require(isinstance(report, dict) and report.get("status") in STATUSES, "invalid profile report status")
+    _require("speedup_vs_oracle" not in report, "matched report carries a diagnostic speedup field")
+    _require(type(report.get("qualified")) is bool and report.get("scored_submission") is False,
+             "invalid public profile qualification")
+    _require(report["qualified"] == (report["status"] == "profiled"), "inconsistent profile qualification")
+    correctness = report.get("candidate_correctness")
+    _require(correctness is None or type(correctness) is bool, "invalid profile correctness")
+    _require(not report["qualified"] or correctness is True, "qualified profile lacks correctness")
+    _require(report["status"] not in {"candidate_incorrect", "candidate_error"} or correctness is False,
+             "candidate failure lacks a failing observation")
+    expected = _matched_expected_fields(run_identity, candidate)
+    _require(all(report.get(key) == value for key, value in expected.items()), "profile report identity differs")
+    cases = report.get("cases")
+    _require(isinstance(cases, list) and all(isinstance(row, dict) for row in cases), "invalid profile cases")
+    ids = [row.get("case_id") for row in cases]
+    _require(all(isinstance(name, str) for name in ids) and len(ids) == len(set(ids))
+             and set(ids).issubset(run_identity["public_case_ids"]), "unknown or repeated profile case")
+    ratio = report.get(metric)
+    if report["qualified"]:
+        _require(set(ids) == set(run_identity["public_case_ids"]), "qualified profile is incomplete")
+        _require(type(ratio) in {int, float} and math.isfinite(ratio) and ratio > 0, "invalid matched speedup")
+    else:
+        _require(ratio is None, "unqualified profile has a speedup")
+    caps = reservation(identity, len(run_identity["public_case_ids"]))
+    _require(report.get("work_reserved") == caps, "profile work reservation differs")
+    work = report.get("work")
+    _require(isinstance(work, dict) and set(work) == {*caps, *matched_timing.GPU_MS_FIELDS},
+             "invalid profile work accounting")
+    for key, value in work.items():
+        if value is None:
+            _require(not report["qualified"], "qualified profile has unknown work")
+        elif key in matched_timing.GPU_MS_FIELDS:
+            _require(type(value) in {int, float} and math.isfinite(value) and value >= 0, "invalid sampled GPU time")
+        else:
+            _require(type(value) is int and 0 <= value <= caps[key], "profile exceeded its work reservation")
+    wall = report.get("wall_seconds")
+    _require(wall is None or type(wall) in {int, float} and math.isfinite(wall) and wall >= 0,
+             "invalid profile wall time")
+    for key in ("timing_status", "triton_eligibility", "qualification_status", "sentinel_status"):
+        _require(isinstance(report.get(key), str), "profile lacks timing, eligibility, or sentinel statuses")
+    _require(all(row.get(metric) is None for row in cases if row.get("status") != "profiled"),
+             "untimed case has a speedup")
+    totals = {"sampled_gpu_ms": 0.0, "calibration_gpu_ms": 0.0}
+    expected_work = {key: 0 for key in caps}
+    for row in cases:
+        if row.get("status") in {"profiled", "timing_unstable"}:
+            intervals, calibration, batch = _complete_matched_case(row, identity)
+            totals["sampled_gpu_ms"] += intervals
+            totals["calibration_gpu_ms"] += calibration
+            for key, value in matched_timing.expected_case_work(identity["settings"], batch).items():
+                expected_work[key] += value
+    if report["status"] in {"profiled", "timing_unstable"}:
+        _require(set(ids) == set(run_identity["public_case_ids"]) and correctness is True
+                 and all(row.get("status") in {"profiled", "timing_unstable"} for row in cases),
+                 "completed profile lacks all public cases")
+        stable = all(row["status"] == "profiled" for row in cases)
+        _require(report["qualified"] == stable and report["timing_status"] == ("measured" if stable else "unstable")
+                 and report["triton_eligibility"] == "eligible_under_runtime_policy_v1"
+                 and report["qualification_status"] == "passed" and report["sentinel_status"] == "clean",
+                 "profile qualification metadata differs")
+        _require(all(work[key] == value for key, value in expected_work.items()),
+                 "completed profile work differs from its calibrated batches")
+        for key, value in totals.items():
+            _close(work[key], value, "sampled GPU interval differs from raw samples")
+        _require(report.get("precision") == {"float32_matmul_precision": "highest",
+                 "cuda_matmul_allow_tf32": False, "cudnn_allow_tf32": False}, "profile precision policy differs")
+        _require(report.get("execution_defaults") == {"dtype": "torch.float32", "device": "cpu"},
+                 "profile tensor defaults differ")
+        runtime = report.get("runtime")
+        _require(isinstance(runtime, dict) and all(runtime.get(key) == run_identity["runtime"].get(key)
+                  for key in ("python", "torch", "triton", "cuda_runtime")), "profile runtime differs")
+        _require(report.get("gpu") == {"name": run_identity["runtime"].get("gpu"),
+                  "compute_capability": run_identity["runtime"].get("compute_capability"),
+                  "memory_bytes": run_identity["runtime"].get("gpu_memory_bytes")},
+                 "profile GPU differs from the pinned run device")
+        if stable:
+            expected_ratio = math.exp(statistics.mean(math.log(row[metric]) for row in cases))
+            _close(ratio, expected_ratio, "aggregate matched speedup differs from public case samples")
+    return "evaluator_error" if report["status"] in INFRASTRUCTURE_FAILURES else None
+
+
+def matched_failure_report(identity, candidate, error_type):
+    """Matched counterpart of ``failure_report``: unknown work stays unknown."""
+    caps = reservation(identity["profiling"], len(identity["public_case_ids"]))
+    return {**_matched_expected_fields(identity, candidate), "status": "worker_error", "qualified": False,
+            "scored_submission": False, "candidate_correctness": None, matched_timing.METRIC_NAME: None,
+            "timing_status": "not_measured", "triton_eligibility": "inconclusive",
+            "qualification_status": "not_run", "sentinel_status": "not_run",
+            "work_reserved": caps, "cases": [], "wall_seconds": None,
+            "work": {key: None for key in [*caps, *matched_timing.GPU_MS_FIELDS]}, "error_type": error_type}
+
+
 def selected_correct(check, profile):
     return check["all_correct"] and (profile is None or profile.get("candidate_correctness") is not False)
 
@@ -320,6 +564,8 @@ def selected_correct(check, profile):
 def failure_report(identity, candidate, error_type):
     """Unknown work stays unknown if the scorer itself fails to return evidence."""
     config = identity["profiling"]
+    if _matched(config):
+        return matched_failure_report(identity, candidate, error_type)
     return {"schema_version": 1, "status": "worker_error", "qualified": False, "scored_submission": False,
             "candidate_correctness": None, "task_id": identity["task_id"],
             "candidate_sha256": candidate, "oracle_sha256": config["oracle_sha256"],
@@ -456,7 +702,8 @@ def load_config(path, tasks):
     before = path.read_bytes()
     data = json.loads(before, object_pairs_hook=unique)
     _require(isinstance(data, dict) and set(data).issubset({"schema_version", "max_profile_calls", "settings",
-                                                           "timeout", "max_input_elements", "oracles"})
+                                                           "timeout", "max_input_elements", "oracles",
+                                                           "timing_protocol"})
              and type(data.get("schema_version")) is int and data["schema_version"] == 1,
              "invalid profile configuration manifest")
     oracles = data.get("oracles")

@@ -533,7 +533,7 @@ def write_summary(plan: dict, output_root):
     root = Path(output_root).resolve()
     rows, seen, modes = [], set(), set()
     common_signature, backend_signatures = None, {}
-    leader_configs = set()
+    leader_configs, timing_protocols = set(), set()
     for job in plan["jobs"]:
         _require(isinstance(job, dict), "invalid planned job")
         run_id = job.get("run_id")
@@ -564,6 +564,10 @@ def write_summary(plan: dict, output_root):
             if job["method"] == "leader":
                 leader_configs.add(identity["metadata"]["leader_adapter"]["config_sha256"])
             modes.add(mode)
+            if identity.get("profiling") is not None:
+                timing_protocols.add(profile_tools.timing_protocol(identity["profiling"]))
+                _require(len(timing_protocols) == 1,
+                         "cannot aggregate runs with different timing protocols (diagnostic_v1 vs matched_replay_v1)")
             common, backend = comparison_signatures(identity)
             if common_signature is None:
                 common_signature = common
@@ -587,7 +591,8 @@ def write_summary(plan: dict, output_root):
                 profile = selected.get("profile") if selected else None
                 row["public_profile"] = (None if profile is None else
                     {key: profile[key] for key in ("status", "qualified", "candidate_correctness",
-                                                   "timing_status", "triton_eligibility", "speedup_vs_oracle")})
+                                                   "timing_status", "triton_eligibility",
+                                                   profile_tools.metric_name(identity["profiling"]))})
         rows.append(row)
     _require(len(modes) <= 1, "cannot aggregate offline smoke and model experiments together")
     _require(len(leader_configs) <= 1, "cannot aggregate different Leader-SS configurations")
@@ -611,6 +616,11 @@ def write_summary(plan: dict, output_root):
                "triton_eligibility": "runtime_policy_evidence_only" if profiling else "not_checked",
                "private_evaluation": "not_run",
                **_aggregate(rows), "groups": groups, "runs": rows}
+    if profiling and timing_protocols != {profile_tools.DIAGNOSTIC_TIMING_PROTOCOL}:
+        # Only non-default protocols add fields; diagnostic summaries are unchanged.
+        summary.update(timing_protocol=next(iter(timing_protocols)),
+                       metric_name=profile_tools.metric_name(common_signature["profiling"]),
+                       timing_status="public_matched_replay_not_gpu_qualified")
     if leader_configs:
         summary["leader_adapter"] = {"label": LEADER_LABEL, "config_sha256": next(iter(leader_configs))}
     markdown = ["# Public experiment summary", "", f"**{description}**", "",

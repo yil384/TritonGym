@@ -164,11 +164,45 @@ Every report has `report_kind: diagnostic_bias_measurement` and
 change the scorer; a matched publication protocol still has to be chosen and
 frozen from these measurements on representative shapes.
 
+## Matched replay self-vs-self check
+
+This command verifies the fix for the bias measured above. It uses the
+separately versioned `matched_replay_v1` protocol
+([scoring guide](tritongym2-gpu-scoring.md#matched-replay-protocol-matched_replay_v1)),
+which is **not yet GPU-qualified**:
+
+```bash
+CUDA_VISIBLE_DEVICES=<idx> python scripts/measure_timing_bias.py matched-self \
+  --output EVIDENCE/matched-self-1.json \
+  --pack benchmark/taskpacks/performance.json \
+  --oracle-dir examples/experiments/oracles \
+  [--settings-json '{"target_interval_ms": 1.0, "measured_iterations": 30}'] [--tolerance 0.05]
+```
+
+For each task, it runs `matched_timing.profile_candidate_matched(task, oracle,
+oracle)`. For each case, it reports the candidate/oracle per-invocation median
+ratio with a paired-bootstrap 95% interval (`timing_bias.bootstrap_ratio`), the
+calibrated `K`, and whether the interval intersects `[1 - tol, 1 + tol]`.
+Verdicts and exit codes:
+
+- `passed` (0): every case was measured and is within tolerance.
+- `failed` (1): a measured case's interval excludes the band.
+- `blocked_no_cuda` (3): nothing ran.
+- `incomplete` (4): a missing oracle, a failed or unqualified profile, or
+  missing samples. An unstable case is still analyzed, and its `stable` flag is
+  recorded.
+
+The report kind is `diagnostic_matched_self_vs_self`, with `scored_result:
+false`. Run the command twice, in separate invocations, on the same idle device
+with unsaturated host CPUs. Record both reports before setting
+`timing_qualified`. Existing evidence is never overwritten.
+
 ## Real-CUDA tests
 
 ```bash
 python -m pytest tests/ci/test_gpu_qualification.py::test_real_cuda_qualification_probes -q
 python -m pytest tests/ci/test_timing_bias.py::test_real_cuda_timing_bias_measurement -q
+python -m pytest tests/ci/test_matched_timing.py -k real_cuda -q   # matched_replay_v1 validity gates
 ```
 
 Both skip only when CUDA is unavailable. With CUDA, missing Triton/CUPTI or any
