@@ -51,7 +51,9 @@ and the stateful `adam_update`), `--profile-config
 examples/experiments/public-profile.json` (settings 5/20/0.25, timeout, input
 limit, and the `add` oracle), `--probe-timeout 30` for the deliberate timeout.
 `--probes` selects a subset. Exit status: 0 passed, 1 failed, 2 configuration
-error, 3 blocked.
+error, 3 blocked, 4 `partial_passed`. A subset run records `selected_probes`
+and `complete: false`; when every selected probe passes its status is
+`partial_passed`, never `passed`.
 
 The probe sources are in [`examples/qualification/`](../examples/qualification).
 `qualification.json` lists every probe with `state` (`passed`, `failed`,
@@ -81,8 +83,10 @@ Nonfinite, zero, and excessively dispersed timings, unsupported profiler/JIT
 hooks, and missing kernel evidence cannot be produced honestly by a real
 kernel. They appear under `unit_test_coverage` with test ids and
 `state: covered_by_unit_tests`, `gpu_evidence: false`. `--run-unit-tests`
-reruns those CPU tests with CUDA hidden and records the outcome. These rows
-are never GPU-passed.
+reruns those CPU tests with CUDA hidden and records the outcome. A failing or
+timed-out (900 s) run sets the row to `unit_tests_failed`,
+`unit_test_coverage_status: failed`, and the overall status to `failed`, even
+when probes passed or were blocked. These rows are never GPU-passed.
 
 Run the command twice in separate invocations on the same idle device to
 check reproducibility of the probe outcomes.
@@ -117,8 +121,11 @@ For each task and case, using only reviewed oracle code:
 2. **Factorial replica, one fresh worker per task.** Plain CUDA events with
    and without the pre-end device synchronize, crossed with and without
    `eligibility.guarded_call`, plus the production `scoring._checked_call`
-   paths reused read-only. Variants run in a cyclic rotation per round;
-   every output is checked outside the interval. Ratios:
+   paths reused read-only. Each round's variant order follows a Williams
+   Latin square (every variant in every position, and after every other
+   variant, equally often over a full cycle), so position and first-order
+   carry-over effects are balanced; `round_orders` records the actual order.
+   Every output is checked outside the interval. Ratios:
    `barrier_effect_*`, `guard_effect_*`,
    `production_candidate_over_oracle_path`, and `replica_check_*` (should be
    near 1.0; otherwise the replica does not match production ordering).
@@ -131,10 +138,25 @@ For each task and case, using only reviewed oracle code:
 Each ratio is a ratio of medians with a 95% percentile bootstrap interval over
 paired rounds. Those rounds are **within-process samples, not independent
 task-level observations**. `run-twice` runs two separate process invocations
-and compares them: ratio changes beyond `--max-ratio-change`, interval
-overlap, and changes in case and variant rankings (with Kendall tau). Reports
-from different commits, packs, oracles, settings, or devices are refused as
-incomparable.
+and compares them. Verdicts:
+
+- `incomplete` (exit 4): either report is not fully measured: report, task,
+  or case status other than `measured` (for example `missing_oracle` or
+  `measurement_error`), an analysis error, or a missing expected ratio
+  (including the production self-vs-self ratio). Listed under `incomplete`.
+- `inconsistent` (exit 1): a ratio moves by more than `--max-ratio-change`, or
+  two items whose intervals separate in both reports swap order (ratios:
+  bootstrap ci95; variants: q1-q3). Overlapping items are reported as ties
+  and Kendall tau is informational. Replica-check ratios and the
+  replica-vs-production variant pairs are equal by design and excluded.
+- `consistent` (exit 0): otherwise.
+
+Reports from different commits, packs, oracles, settings, or devices are
+refused as incomparable. Device identity covers the model, compute
+capability, driver, runtime versions, `CUDA_VISIBLE_DEVICES`, and the
+physical device UUID and PCI bus id from `torch.cuda.get_device_properties`;
+a report without a UUID is never treated as the same device. `run-twice`
+resolves relative paths against the caller's working directory.
 
 Every report has `report_kind: diagnostic_bias_measurement` and
 `scored_result: false`. The tool is not imported by `benchmark/experiments`

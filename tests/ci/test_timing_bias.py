@@ -4,8 +4,10 @@ CPU tests use fake CUDA events and CPU tensors; they never produce GPU timing
 evidence. The real-CUDA test at the end skips only when CUDA is unavailable.
 """
 import copy
+import itertools
 import json
 import math
+import random
 
 import pytest
 import torch
@@ -111,7 +113,11 @@ def test_inline_measurement_pairs_every_variant_and_checks_outputs(fake_cuda):
         assert all(len(samples) == 6 and all(value > 0 for value in samples)
                    for samples in row["samples_ms"].values())
         assert row["do_bench"] == {"status": "disabled"}
-        assert row["order"] == "cyclic_rotation_per_round"
+        assert row["order"] == bias.ORDER_DESIGN
+        assert len(row["round_orders"]) == 6
+        assert all(sorted(order) == sorted(bias.VARIANTS) for order in row["round_orders"])
+        assert row["round_orders"][:6] == [[list(bias.VARIANTS)[i] for i in order]
+                                           for order in bias.williams_orders(6)]
     # The barrier adds one fake synchronize interval inside the event pair.
     first = result["cases"][0]["samples_ms"]
     assert first["unguarded_sync_before_end"][0] == first["unguarded_no_sync_before_end"][0] + 0.5
@@ -130,6 +136,23 @@ def test_inline_measurement_stops_on_incorrect_oracle_and_skips_guard_when_ineli
     assert result["status"] == "measured"
     assert set(row["samples_ms"]) == set(bias.VARIANTS) - set(bias.GUARDED_VARIANTS)
     assert set(row["skipped_variants"]) == set(bias.GUARDED_VARIANTS)
+    assert all(len(order) == len(bias.VARIANTS) - len(bias.GUARDED_VARIANTS) for order in row["round_orders"])
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 4, 5, 6])
+def test_williams_orders_balance_position_and_carry_over(count):
+    rows = bias.williams_orders(count)
+    assert len(rows) == (count if count % 2 == 0 else 2 * count)
+    assert all(sorted(row) == list(range(count)) for row in rows)
+    for position in range(count):  # every variant in every position equally often
+        column = [row[position] for row in rows]
+        assert all(column.count(value) == len(rows) // count for value in range(count))
+    if count > 1:  # every ordered predecessor/successor pair equally often
+        pairs = [(row[i], row[i + 1]) for row in rows for i in range(count - 1)]
+        expected = len(pairs) // (count * (count - 1))
+        assert all(pairs.count(pair) == expected for pair in itertools.permutations(range(count), 2))
+    with pytest.raises(ValueError):
+        bias.williams_orders(0)
 
 
 def test_do_bench_is_not_applied_to_declared_mutations():
@@ -164,7 +187,8 @@ def _synthetic_samples(scale=1.0):
 @pytest.fixture
 def fake_measurement(monkeypatch):
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
-    monkeypatch.setattr(common, "environment", lambda cuda: {"cuda_available": cuda, "gpu": "MOCK ONLY"})
+    monkeypatch.setattr(common, "environment", lambda cuda: {"cuda_available": cuda, "gpu": "MOCK ONLY",
+                                                             "gpu_uuid": "MOCK-UUID", "cuda_visible_devices": "0"})
     def profile(task, code, oracle, **kwargs):
         assert code == oracle  # self-vs-self through the production scorer
         timing = scoring.summarize_samples([1.0] * kwargs["settings"]["measured_iterations"], 1.0)
@@ -173,7 +197,7 @@ def fake_measurement(monkeypatch):
     def worker(task, code, settings, limit):
         return {"status": "measured", "precision": {"mock": True}, "cases": [
             {"case_id": case["id"], "status": "measured", "samples_ms": _synthetic_samples(),
-             "order": "cyclic_rotation_per_round", "do_bench": {"status": "disabled"}}
+             "order": bias.ORDER_DESIGN, "do_bench": {"status": "disabled"}}
             for case in task["cases"]]}
     monkeypatch.setattr(scoring, "profile_candidate", profile)
     monkeypatch.setattr(bias, "_run_worker", worker)
@@ -226,9 +250,9 @@ def test_compare_detects_consistency_ratio_changes_rankings_and_identity(tmp_pat
     case = shifted["tasks"][0]["cases"][0]
     case["ratios"]["guard_effect_with_barrier"]["ratio"] *= 1.2
     case["ratios"]["guard_effect_with_barrier"]["ci95"] = [10.0, 11.0]
-    case["variants"]["unguarded_no_sync_before_end"]["median_ms"] = 99.0
+    case["variants"]["unguarded_no_sync_before_end"].update(median_ms=99.0, q1_ms=98.0, q3_ms=100.0)
     changed, _ = bias.compare_reports(first, shifted, max_ratio_change=0.05)
-    assert changed["verdict"] == "inconsistent_or_incomplete" and changed["ratios_changed"] == 1
+    assert changed["verdict"] == "inconsistent" and changed["ratios_changed"] == 1
     row = next(r for r in changed["ratios"] if r["changed"])
     assert row["ratio"] == "guard_effect_with_barrier" and row["ci95_overlap"] is False
     assert any(value["changed"] for value in changed["variant_rankings"].values())
@@ -240,11 +264,114 @@ def test_compare_detects_consistency_ratio_changes_rankings_and_identity(tmp_pat
     other = copy.deepcopy(second)
     other["environment"]["gpu"] = "another device"
     assert "environment.gpu" in bias.compare_reports(first, other)[1]
+    for field, value in (("gpu_uuid", "GPU-other"), ("cuda_visible_devices", "3"), ("gpu_pci_bus_id", "x")):
+        other = copy.deepcopy(second)
+        other["environment"][field] = value  # same model, different physical device
+        assert f"environment.{field}" in bias.compare_reports(first, other)[1]
+    unknown = [copy.deepcopy(first), copy.deepcopy(second)]
+    for report in unknown:
+        report["environment"]["gpu_uuid"] = None  # an unknown device never matches
+    assert "gpu_uuid (unknown)" in bias.compare_reports(*unknown)[1]
     assert bias.compare_reports(first, {"report_kind": "scored"})[1]
     assert bias.compare_reports(first, {**second, "status": "blocked_no_cuda"})[1]
     missing = copy.deepcopy(second)
     missing["tasks"][0]["cases"].pop()
-    assert bias.compare_reports(first, missing)[0]["missing_in_one_report"]
+    result = bias.compare_reports(first, missing)[0]
+    assert result["missing_in_one_report"] and result["verdict"] == "incomplete"
+
+
+def _incomplete_report():
+    """Reviewer repro: measured add, missing_oracle matmul, measurement_error log_softmax."""
+    settings, _ = bias.normalize_settings(SMALL)
+    entry = {"case_id": "c1", "status": "measured", "skipped_variants": {}}
+    samples = _synthetic_samples()
+    entry.update(bias.analyze_case({"unguarded_sync_before_end": samples["unguarded_sync_before_end"],
+                                    "unguarded_no_sync_before_end": samples["unguarded_no_sync_before_end"]},
+                                   settings))
+    return {**bias.LABELS, "status": "incomplete", "settings": settings, "pack_sha256": "p",
+            "protocol_version": "v", "oracle_sha256": {}, "scorer_sources": {}, "diagnostic_sha256": "d",
+            "environment": {"gpu": "MOCK", "gpu_uuid": "MOCK-UUID"}, "git": {"commit": "c"},
+            "tasks": [{"task_id": "add", "status": "incomplete", "cases": [entry]},
+                      {"task_id": "matmul", "status": "missing_oracle", "cases": []},
+                      {"task_id": "log_softmax", "status": "incomplete",
+                       "cases": [{"case_id": "c1", "status": "measurement_error"}]}]}
+
+
+def test_identical_incomplete_reports_are_never_consistent(tmp_path, capsys):
+    comparison, error = bias.compare_reports(_incomplete_report(), _incomplete_report())
+    assert error is None
+    assert comparison["verdict"] == "incomplete" and comparison["missing_in_one_report"] == []
+    problems = comparison["incomplete"]["first"]
+    assert problems == comparison["incomplete"]["second"]
+    assert any("report status 'incomplete'" in item for item in problems)
+    assert any(item.startswith("matmul: task status 'missing_oracle'") for item in problems)
+    assert any(item.startswith("log_softmax/c1: case status 'measurement_error'") for item in problems)
+    assert any(item.startswith("add/c1: missing ratios") and bias.SELF_VS_SELF in item for item in problems)
+    for name in ("a.json", "b.json"):
+        (tmp_path / name).write_text(json.dumps(_incomplete_report()))
+    assert bias.main(["compare", str(tmp_path / "a.json"), str(tmp_path / "b.json"),
+                      "--output", str(tmp_path / "cmp.json")]) == bias.COMPARE_EXIT_STATUS["incomplete"] != 0
+    capsys.readouterr()
+
+
+def test_expected_ratios_drop_only_skipped_guard_ratios():
+    assert bias.expected_ratio_names({}) == set(bias.RATIOS) | {bias.SELF_VS_SELF}
+    skipped = bias.expected_ratio_names({"skipped_variants": {name: "x" for name in bias.GUARDED_VARIANTS}})
+    assert skipped == {"barrier_effect_unguarded", "replica_check_oracle_path", bias.SELF_VS_SELF}
+
+
+NOISE_FACTORS = {"unguarded_sync_before_end": 1.4, "unguarded_no_sync_before_end": 1.0,
+                 "guarded_sync_before_end": 3.0, "guarded_no_sync_before_end": 2.6,
+                 "production_oracle_path": 1.4, "production_candidate_path": 3.0}
+
+
+def _noisy_report(seed, factors=NOISE_FACTORS):
+    """Equal-in-distribution invocation: same true factors, 1% multiplicative noise, 50 rounds."""
+    settings, _ = bias.normalize_settings({"measured_iterations": 50, "bootstrap_resamples": 200})
+    generator = random.Random(seed)
+    cases = []
+    for case_id, base in (("c1", 0.02), ("c2", 0.03), ("c3", 0.05), ("c4", 0.08)):
+        samples = {name: [base * factor * (1 + generator.gauss(0, 0.01)) for _ in range(50)]
+                   for name, factor in factors.items()}
+        self_vs_self = ([base * 1.1 * (1 + generator.gauss(0, 0.01)) for _ in range(50)],
+                        [base * (1 + generator.gauss(0, 0.01)) for _ in range(50)])
+        entry = {"case_id": case_id, "status": "measured", "skipped_variants": {}}
+        entry.update(bias.analyze_case(samples, settings, self_vs_self=self_vs_self))
+        cases.append(entry)
+    return {**bias.LABELS, "status": "measured", "settings": settings, "pack_sha256": "p", "protocol_version": "v",
+            "oracle_sha256": {}, "scorer_sources": {}, "diagnostic_sha256": "d",
+            "environment": {"gpu": "MOCK", "gpu_uuid": "MOCK-UUID"}, "git": {"commit": "c"},
+            "tasks": [{"task_id": "add", "status": "measured", "cases": cases}]}
+
+
+def test_noisy_equal_in_distribution_invocations_are_consistent():
+    for trial in range(10):
+        comparison, error = bias.compare_reports(_noisy_report(2 * trial), _noisy_report(2 * trial + 1))
+        assert error is None
+        assert comparison["verdict"] == "consistent", (trial, comparison["ratios_changed"],
+                                                       comparison["rankings_changed"])
+        assert comparison["incomplete"] == {"first": [], "second": []}
+        assert all(name not in comparison["case_rankings"] for name in bias.RANKING_EXCLUDED_RATIOS)
+
+
+def test_real_shift_between_invocations_is_inconsistent():
+    shifted = {**NOISE_FACTORS, "guarded_sync_before_end": 3.6, "production_candidate_path": 3.6}
+    comparison, _ = bias.compare_reports(_noisy_report(0), _noisy_report(1, shifted))
+    assert comparison["verdict"] == "inconsistent" and comparison["ratios_changed"] > 0
+    # A resolved order swap alone (no ratio threshold crossed) is also inconsistent.
+    swapped = {**NOISE_FACTORS, "unguarded_no_sync_before_end": 1.6}
+    comparison, _ = bias.compare_reports(_noisy_report(0), _noisy_report(1, swapped), max_ratio_change=10)
+    assert comparison["ratios_changed"] == 0 and comparison["rankings_changed"] > 0
+    assert comparison["verdict"] == "inconsistent"
+    flips = comparison["variant_rankings"]["add/c1"]["resolved_order_flips"]
+    assert ["unguarded_no_sync_before_end", "unguarded_sync_before_end"] in flips
+
+
+def test_physical_device_identity_is_recorded():
+    class Props:
+        uuid, pci_domain_id, pci_bus_id, pci_device_id = "GPU-1234", 0, 0x1b, 0
+    assert common.physical_device_identity(Props()) == {"gpu_uuid": "GPU-1234", "gpu_pci_bus_id": "0000:1b:00"}
+    assert common.physical_device_identity(object()) == {"gpu_uuid": None, "gpu_pci_bus_id": None}
 
 
 def test_kendall_tau():
@@ -277,6 +404,24 @@ def test_run_twice_uses_two_processes_and_saves_blocked_reports(tmp_path, monkey
         saved = json.loads((tmp_path / f"twice/invocation-{index}.json").read_text())
         assert saved["status"] == "blocked_no_cuda" and saved["report_kind"] == bias.REPORT_KIND
     assert bias.run_twice(tmp_path / "twice", [])[1].endswith("choose a new path")
+
+
+def test_run_twice_resolves_relative_paths_against_the_caller_cwd(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "pack.json").write_text(bias.DEFAULT_PACK.read_text())
+    (tmp_path / "oracles").mkdir()
+    args = bias.build_parser().parse_args(["run-twice", "--output-dir", "rel/twice", "--pack", "pack.json",
+                                           "--oracle-dir", "oracles", "--tasks", "add"])
+    measure_args = bias._measure_cli_args(args)
+    assert measure_args[measure_args.index("--pack") + 1] == str(tmp_path / "pack.json")
+    assert measure_args[measure_args.index("--oracle-dir") + 1] == str(tmp_path / "oracles")
+    comparison, error = bias.run_twice(args.output_dir, measure_args)
+    assert comparison is None and error.startswith("blocked_no_cuda")
+    for index in (1, 2):
+        saved = json.loads((tmp_path / f"rel/twice/invocation-{index}.json").read_text())
+        assert saved["pack_path"] == str(tmp_path / "pack.json")
+    assert not (core.REPO_ROOT / "rel").exists()
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="timing-bias measurement requires a real CUDA GPU")

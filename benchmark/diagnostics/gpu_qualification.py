@@ -89,6 +89,10 @@ UNIT_TEST_COVERAGE = (
       "tests/ci/test_experiment_profiling.py::test_policy_keeps_repeated_failure_after_weaker_same_hash_recheck")),
 )
 SPEEDUP_FREE_STATUSES = {"profiled", "timing_unstable"}
+UNIT_TEST_TIMEOUT = 900
+# Overall status -> CLI exit code. ``partial_passed``: every selected probe
+# passed, but only a subset of PROBE_IDS ran; it is never a full qualification.
+EXIT_STATUS = {"passed": 0, "failed": 1, "blocked": 3, "partial_passed": 4}
 
 
 class NoModelBackend:
@@ -455,14 +459,29 @@ def unit_test_coverage(run=False):
                "state": "covered_by_unit_tests", "gpu_evidence": False, "unit_test_run": "not_run"}
         if run:
             env = {**os.environ, "CUDA_VISIBLE_DEVICES": ""}
-            completed = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *test_ids],
-                                       cwd=core.REPO_ROOT, env=env, capture_output=True, text=True,
-                                       timeout=900, check=False)
-            lines = [line for line in completed.stdout.splitlines() if line.strip()]
-            row.update(unit_test_run="passed" if completed.returncode == 0 else "failed",
-                       unit_test_summary=lines[-1] if lines else None)
+            try:
+                completed = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                                            *test_ids], cwd=core.REPO_ROOT, env=env, capture_output=True,
+                                           text=True, timeout=UNIT_TEST_TIMEOUT, check=False)
+                lines = [line for line in completed.stdout.splitlines() if line.strip()]
+                passed, summary = completed.returncode == 0, (lines[-1] if lines else None)
+            except subprocess.TimeoutExpired:
+                passed, summary = False, f"timeout after {UNIT_TEST_TIMEOUT} s"
+            except (OSError, subprocess.SubprocessError) as exc:
+                passed, summary = False, f"could not run pytest: {type(exc).__name__}"
+            row.update(unit_test_run="passed" if passed else "failed", unit_test_summary=summary)
+            if not passed:
+                row["state"] = "unit_tests_failed"
         rows.append(row)
     return rows
+
+
+def unit_test_coverage_status(rows):
+    """``not_run``, ``passed``, or ``failed`` over the cited unit-test rows."""
+    runs = [row["unit_test_run"] for row in rows]
+    if any(run == "failed" for run in runs):
+        return "failed"
+    return "passed" if runs and all(run == "passed" for run in runs) else "not_run"
 
 
 def qualify(output_dir, *, pack_path=DEFAULT_PACK, profile_config=DEFAULT_PROFILE_CONFIG,
@@ -504,7 +523,10 @@ def qualify(output_dir, *, pack_path=DEFAULT_PACK, profile_config=DEFAULT_PROFIL
               "probe_timeout_seconds": probe_timeout,
               "scorer_sources": scoring.source_fingerprints(),
               "source_sha256": hashes, "probes": [],
+              "selected_probes": [probe_id for probe_id in PROBE_IDS if probe_id in probes],
+              "complete": set(probes) == set(PROBE_IDS),
               "unit_test_coverage": unit_test_coverage(run=run_unit_tests)}
+    report["unit_test_coverage_status"] = unit_test_coverage_status(report["unit_test_coverage"])
     raw_dir = output_dir / "raw"
     ctx = None if not cuda else _Context(pack_path, profile, sources, raw_dir, probe_timeout)
     for probe_id, title, requirement in PROBES:
@@ -529,8 +551,15 @@ def qualify(output_dir, *, pack_path=DEFAULT_PACK, profile_config=DEFAULT_PROFIL
         report["probes"].append(row)
         common.write_json(output_dir / "qualification.json", report)
     states = [row["state"] for row in report["probes"]]
-    report["status"] = ("blocked" if "blocked" in states else
-                        "passed" if all(state == "passed" for state in states) else "failed")
+    # A failed cited unit test means a branch listed as covered is not; never report "passed".
+    if report["unit_test_coverage_status"] == "failed":
+        report["status"] = "failed"
+    elif "blocked" in states:
+        report["status"] = "blocked"
+    elif all(state == "passed" for state in states):
+        report["status"] = "passed" if report["complete"] else "partial_passed"
+    else:
+        report["status"] = "failed"
     report["summary"] = {state: states.count(state) for state in ("passed", "failed", "blocked")}
     report["wall_seconds"] = time.monotonic() - started
     if report["status"] == "blocked":
@@ -557,9 +586,10 @@ def main(argv=None):
     if error:
         print(f"Configuration error: {error}", file=sys.stderr)
         return 2
-    print(json.dumps({"status": report["status"], "summary": report["summary"],
+    print(json.dumps({"status": report["status"], "summary": report["summary"], "complete": report["complete"],
+                      "unit_test_coverage_status": report["unit_test_coverage_status"],
                       "output": str(Path(args.output_dir) / "qualification.json")}, indent=2))
-    return {"passed": 0, "failed": 1, "blocked": 3}[report["status"]]
+    return EXIT_STATUS[report["status"]]
 
 
 if __name__ == "__main__":

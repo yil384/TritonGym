@@ -43,6 +43,14 @@ def _driver_version():
     return versions[0] if completed.returncode == 0 and len(versions) == 1 else (versions or None)
 
 
+def physical_device_identity(props):
+    """UUID and PCI location of the visible device; ``None`` when the runtime does not expose them."""
+    uuid = getattr(props, "uuid", None)
+    bus = [getattr(props, name, None) for name in ("pci_domain_id", "pci_bus_id", "pci_device_id")]
+    return {"gpu_uuid": None if uuid is None else str(uuid),
+            "gpu_pci_bus_id": None if None in bus else "{:04x}:{:02x}:{:02x}".format(*bus)}
+
+
 def environment(cuda_available):
     """Runtime facts. Device facts are read only when CUDA is available."""
     result = {"python": platform.python_version(), "torch": str(torch.__version__),
@@ -57,7 +65,8 @@ def environment(cuda_available):
     if cuda_available:
         props = torch.cuda.get_device_properties(0)
         result.update(gpu=props.name, compute_capability=[props.major, props.minor],
-                      gpu_memory_bytes=props.total_memory, driver_version=_driver_version())
+                      gpu_memory_bytes=props.total_memory, driver_version=_driver_version(),
+                      **physical_device_identity(props))
     return result
 
 

@@ -249,8 +249,125 @@ def test_configuration_errors_and_existing_evidence(tmp_path, fake_gpu, capsys):
     with pytest.raises(SystemExit):
         qualification.main(["--output-dir", str(tmp_path / "e"), "--probes", "bogus"])
     assert qualification.main(["--output-dir", str(tmp_path / "used")]) == 2
-    assert qualification.main(["--output-dir", str(tmp_path / "f"), "--probes", "wrong_shape"]) == 0
+    assert qualification.main(["--output-dir", str(tmp_path / "f"), "--probes", "wrong_shape"]) == 4
     capsys.readouterr()
+
+
+def test_probe_subset_is_partial_never_a_full_pass(tmp_path, fake_gpu):
+    report, _ = qualification.qualify(tmp_path / "subset", probes=["nan_output", "wrong_shape"])
+    assert report["status"] == "partial_passed" and report["complete"] is False
+    assert report["selected_probes"] == ["wrong_shape", "nan_output"]
+    full, _ = qualification.qualify(tmp_path / "full")
+    assert full["status"] == "passed" and full["complete"] is True
+    assert full["selected_probes"] == list(qualification.PROBE_IDS)
+    assert full["unit_test_coverage_status"] == "not_run"
+
+
+def _fake_pytest(monkeypatch, outcome):
+    original = subprocess.run
+    calls = []
+    def run(argv, *args, **kwargs):
+        if "pytest" not in argv:
+            return original(argv, *args, **kwargs)
+        calls.append(kwargs["env"]["CUDA_VISIBLE_DEVICES"])
+        if outcome == "timeout":
+            raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+        code = 0 if outcome == "passed" else 1
+        return subprocess.CompletedProcess(argv, code, stdout=f"1 {outcome} in 0.1s\n", stderr="")
+    monkeypatch.setattr(qualification.subprocess, "run", run)
+    return calls
+
+
+@pytest.mark.parametrize("outcome", ["failed", "timeout"])
+def test_failing_or_timed_out_unit_tests_fail_qualification(tmp_path, fake_gpu, monkeypatch, outcome):
+    calls = _fake_pytest(monkeypatch, outcome)
+    report, error = qualification.qualify(tmp_path / "out", run_unit_tests=True)
+    assert error is None and calls and set(calls) == {""}
+    assert all(row["state"] == "passed" for row in report["probes"])
+    assert report["unit_test_coverage_status"] == "failed"
+    assert report["status"] == "failed"
+    assert all(row["state"] == "unit_tests_failed" and row["unit_test_run"] == "failed"
+               and row["gpu_evidence"] is False for row in report["unit_test_coverage"])
+    if outcome == "timeout":
+        assert report["unit_test_coverage"][0]["unit_test_summary"].startswith("timeout after")
+
+
+def test_unit_test_failure_overrides_blocked(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    _fake_pytest(monkeypatch, "failed")
+    report, _ = qualification.qualify(tmp_path / "out", run_unit_tests=True)
+    assert report["status"] == "failed"
+
+
+def test_passing_unit_tests_keep_rows_unit_test_only(tmp_path, fake_gpu, monkeypatch):
+    _fake_pytest(monkeypatch, "passed")
+    report, _ = qualification.qualify(tmp_path / "out", run_unit_tests=True)
+    assert report["status"] == "passed" and report["unit_test_coverage_status"] == "passed"
+    assert all(row["state"] == "covered_by_unit_tests" and row["gpu_evidence"] is False
+               for row in report["unit_test_coverage"])
+
+
+@pytest.fixture
+def real_session(tmp_path, monkeypatch):
+    """Unstubbed ``_session_first_call_probe`` over a real ExperimentSession (CUDA transport mocked)."""
+    from benchmark.experiments import profiling, session as session_module
+    runtime = {"device": "cuda", "python": "p", "torch": "t", "triton": "tr", "cuda_runtime": "c",
+               "gpu": "MOCK ONLY", "compute_capability": [9, 0], "gpu_memory_bytes": 1}
+    monkeypatch.setattr(session_module.torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(session_module, "_runtime", lambda device: {**runtime, "device": device})
+    def checker(task, code, *, protocol_version, device, **kwargs):
+        return {"status": "correct", "all_correct": True, "task_id": task["id"],
+                "candidate_sha256": core.code_sha256(code), "protocol_version": protocol_version,
+                "device": device, "case_count": len(task["cases"]), **core.task_fingerprints(task),
+                "cases": [{"case_id": case["id"], "status": "correct"} for case in task["cases"]]}
+    monkeypatch.setattr(core, "check_candidate", checker)
+    sessions, profiled = [], []
+    original_init = session_module.ExperimentSession.__init__
+    def init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        sessions.append(self)
+    monkeypatch.setattr(session_module.ExperimentSession, "__init__", init)
+    def profile(task, code, oracle_code, **kwargs):
+        profiled.append(core.code_sha256(code))
+        report = profiling.failure_report(sessions[-1].identity, core.code_sha256(code), "unused")
+        report.pop("error_type")
+        report.update(status="candidate_incorrect", candidate_correctness=False, timing_status="not_measured",
+                      triton_eligibility="not_checked",
+                      cases=[{"case_id": task["cases"][0]["id"], "status": "candidate_incorrect",
+                              "failed_phase": "measured"}],
+                      work={key: 0 for key in scoring.COUNT_FIELDS} | {"sampled_gpu_ms": 0.0}, wall_seconds=0.0)
+        return report
+    monkeypatch.setattr(scoring, "profile_candidate", profile)
+    profile_config, _ = qualification.load_profile_settings(qualification.DEFAULT_PROFILE_CONFIG)
+    ctx = qualification._Context(qualification.DEFAULT_PACK, profile_config, SOURCES, tmp_path / "raw", 30)
+    return ctx, profiled, session_module
+
+
+def test_unstubbed_session_probe_keeps_repeated_failure(real_session):
+    ctx, profiled, _ = real_session
+    result = qualification._session_first_call_probe(ctx, "first_call_only")
+    assert {key: value for key, value in result.items() if key != "session_dir"} == {
+        "first_check_all_correct": True, "first_profile_status": "candidate_incorrect",
+        "second_check_all_correct": True, "second_profile_refused": True,
+        "selected_public_correct": False, "model_calls": 0}
+    assert profiled == [core.code_sha256(ctx.code("add_first_call_only"))]
+    assert result["session_dir"] == "raw/first_call_only/session"
+    assert (ctx.raw_dir / "first_call_only/session").is_dir()
+
+
+def test_unstubbed_session_probe_detects_a_session_that_forgets(real_session, monkeypatch):
+    ctx, profiled, session_module = real_session
+    original_check = session_module.ExperimentSession.check
+    def forgetful_check(self, code):
+        report = original_check(self, code)
+        self._profiles.pop(core.code_sha256(code), None)  # regression: recheck erases the failure
+        return report
+    monkeypatch.setattr(session_module.ExperimentSession, "check", forgetful_check)
+    result = qualification._session_first_call_probe(ctx, "first_call_only")
+    assert result["second_profile_refused"] is False and len(profiled) == 2
+    checks = []
+    qualification._check(checks, "session_refuses_profile_after_recheck", True, result["second_profile_refused"])
+    assert checks[0]["passed"] is False
 
 
 def test_cli_exit_status_for_blocked_runs(tmp_path, monkeypatch, capsys):

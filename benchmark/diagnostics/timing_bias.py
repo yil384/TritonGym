@@ -8,8 +8,9 @@ quantifies those effects on reviewed oracle code. For each task/case it reports:
 (a) production self-vs-self: ``scoring.profile_candidate(task, oracle, oracle)``;
     the same code on the guarded candidate path and the unguarded oracle path.
     A ratio away from 1.0 estimates candidate-instrumentation bias;
-(b) one fresh worker per task timing the same oracle in paired, rotating order
-    with plain CUDA events, with/without the pre-end device synchronize and
+(b) one fresh worker per task timing the same oracle in paired rounds whose
+    variant order follows a Williams (carry-over balanced) Latin square, with
+    plain CUDA events, with/without the pre-end device synchronize and
     with/without the candidate launch guard (``eligibility.guarded_call``), plus
     the production ``scoring._checked_call`` paths reused read-only as a check
     that the replica matches the production ordering;
@@ -86,7 +87,18 @@ DEFAULT_SETTINGS = {"warmup_iterations": 5, "measured_iterations": 50, "max_rela
                     "do_bench_warmup_ms": 25, "do_bench_rep_ms": 100, "timeout": 600}
 IDENTITY_FIELDS = ("pack_sha256", "protocol_version", "settings", "oracle_sha256", "scorer_sources",
                    "diagnostic_sha256")
-ENVIRONMENT_FIELDS = ("gpu", "compute_capability", "driver_version", "torch", "triton", "cuda_runtime", "python")
+ENVIRONMENT_FIELDS = ("gpu", "gpu_uuid", "gpu_pci_bus_id", "cuda_visible_devices", "compute_capability",
+                      "driver_version", "torch", "triton", "cuda_runtime", "python")
+# The physical device must be identified; a missing UUID is never treated as a match.
+REQUIRED_DEVICE_FIELDS = ("gpu_uuid",)
+# Pairs built to have equal distributions (replica vs production path). Their
+# order is noise, so they never count as a ranking change.
+EQUIVALENT_VARIANT_PAIRS = (frozenset({"production_oracle_path", "unguarded_sync_before_end"}),
+                            frozenset({"production_candidate_path", "guarded_sync_before_end"}))
+# Ratios that are ~1.0 in every case by construction; their case order is noise.
+RANKING_EXCLUDED_RATIOS = ("replica_check_oracle_path", "replica_check_candidate_path")
+ORDER_DESIGN = "williams_balanced_latin_square"
+COMPARE_EXIT_STATUS = {"consistent": 0, "inconsistent": 1, "incomplete": 4}
 
 
 def normalize_settings(settings=None):
@@ -178,6 +190,29 @@ def analyze_case(variant_samples, settings, *, self_vs_self=None):
         else:
             result["ratios"][name] = ratio
     return result
+
+
+def williams_orders(count):
+    """Variant-index orders of a Williams design; each ordered neighbor pair is balanced.
+
+    For an even ``count`` the ``count`` rows contain every ordered adjacent pair
+    exactly once; for an odd ``count`` the ``2 * count`` rows (square plus its
+    mirror) contain every pair exactly twice. Position and first-order
+    carry-over effects are therefore balanced over full cycles.
+    """
+    if type(count) is not int or count < 1:
+        raise ValueError("count must be a positive integer")
+    base, low, high = [0], 1, count - 1
+    while len(base) < count:
+        base.append(low)
+        low += 1
+        if len(base) < count:
+            base.append(high)
+            high -= 1
+    rows = [[(value + shift) % count for value in base] for shift in range(count)]
+    if count % 2:
+        rows += [list(reversed(row)) for row in rows]
+    return rows
 
 
 def _timed_invocation(fn, args, kwargs, expected, task, *, guarded, sync_before_end, events, execution_state):
@@ -282,12 +317,16 @@ def _measure_inline(task, oracle_code, settings, max_input_elements):
                     for name in active:
                         run(name)
                 samples = {name: [] for name in active}
+                design = williams_orders(len(active))
+                round_orders = []
                 for index in range(settings["measured_iterations"]):
-                    shift = index % len(active)
-                    for name in active[shift:] + active[:shift]:
+                    order = [active[position] for position in design[index % len(design)]]
+                    round_orders.append(order)
+                    for name in order:
                         samples[name].append(run(name))
                 row["samples_ms"] = samples
-                row["order"] = "cyclic_rotation_per_round"
+                row["order"] = ORDER_DESIGN
+                row["round_orders"] = round_orders
                 row["do_bench"] = (_do_bench(fn, args, kwargs, expected, task, settings) if settings["do_bench"]
                                    else {"status": "disabled"})
                 row["status"] = "measured"
@@ -432,7 +471,8 @@ def measure(output, *, pack_path=DEFAULT_PACK, oracle_dir=None, profile_config=N
         production_rows = {case["case_id"]: case for case in production.get("cases", [])}
         for case in worker["cases"]:
             entry = {key: case.get(key) for key in ("case_id", "status", "eligibility", "skipped_variants",
-                                                    "order", "do_bench", "error_type", "error_message")}
+                                                    "order", "round_orders", "do_bench", "error_type",
+                                                    "error_message")}
             entry["samples_ms"] = case.get("samples_ms", {})
             production_case = production_rows.get(case["case_id"], {})
             self_vs_self = None
@@ -472,6 +512,76 @@ def _variant_rankings(report):
     return rankings
 
 
+def expected_ratio_names(case):
+    """Ratios a fully measured case must have: every applicable factor ratio plus self-vs-self."""
+    skipped = set(case.get("skipped_variants") or {})
+    return {name for name, (numerator, denominator, _) in RATIOS.items()
+            if numerator not in skipped and denominator not in skipped} | {SELF_VS_SELF}
+
+
+def incomplete_items(report):
+    """Every reason a report cannot support a reproducibility verdict (empty when complete)."""
+    problems = []
+    if report.get("status") != "measured":
+        problems.append(f"report status {report.get('status')!r}")
+    tasks = report.get("tasks") or []
+    if not tasks:
+        problems.append("no tasks")
+    for task in tasks:
+        task_id = task.get("task_id")
+        if task.get("status") != "measured":
+            problems.append(f"{task_id}: task status {task.get('status')!r}")
+        if not task.get("cases"):
+            problems.append(f"{task_id}: no cases")
+        for case in task.get("cases") or []:
+            case_id = f"{task_id}/{case.get('case_id')}"
+            if case.get("status") != "measured":
+                problems.append(f"{case_id}: case status {case.get('status')!r}")
+                continue
+            if case.get("analysis_errors"):
+                problems.append(f"{case_id}: analysis errors in {sorted(case['analysis_errors'])}")
+            absent = sorted(expected_ratio_names(case) - set(case.get("ratios") or {}))
+            if absent:
+                problems.append(f"{case_id}: missing ratios {absent}")
+    return problems
+
+
+def _interval(entry, kind):
+    return tuple(entry["ci95"]) if kind == "ratio" else (entry["q1_ms"], entry["q3_ms"])
+
+
+def _separated(a, b):
+    return a[1] < b[0] or b[1] < a[0]
+
+
+def _ordering(entries, kind, excluded_pairs=()):
+    """Ranking plus the pairs whose order is resolved (intervals separate); others are ties."""
+    value = (lambda item: entries[item]["ratio"]) if kind == "ratio" else (lambda item: entries[item]["median_ms"])
+    ranking = sorted(entries, key=lambda item: (value(item), item))
+    resolved, ties = {}, []
+    for i, first in enumerate(ranking):
+        for second in ranking[i + 1:]:
+            pair = frozenset({first, second})
+            if pair in excluded_pairs:
+                continue
+            if _separated(_interval(entries[first], kind), _interval(entries[second], kind)):
+                resolved[pair] = first  # the lower item
+            else:
+                ties.append(sorted(pair))
+    return ranking, resolved, ties
+
+
+def _ranking_comparison(entries_a, entries_b, kind, excluded_pairs=()):
+    """Order changes count only for pairs resolved (non-overlapping intervals) in BOTH reports."""
+    common_keys = sorted(set(entries_a) & set(entries_b))
+    ranking_a, resolved_a, ties_a = _ordering({k: entries_a[k] for k in common_keys}, kind, excluded_pairs)
+    ranking_b, resolved_b, ties_b = _ordering({k: entries_b[k] for k in common_keys}, kind, excluded_pairs)
+    flips = sorted(sorted(pair) for pair in set(resolved_a) & set(resolved_b) if resolved_a[pair] != resolved_b[pair])
+    return {"first": ranking_a, "second": ranking_b, "order_changed": ranking_a != ranking_b,
+            "kendall_tau": _kendall_tau(ranking_a, ranking_b), "resolved_order_flips": flips,
+            "changed": bool(flips), "unresolved_pairs_first": ties_a, "unresolved_pairs_second": ties_b}
+
+
 def _kendall_tau(first, second):
     position = {name: index for index, name in enumerate(second)}
     items = [name for name in first if name in position]
@@ -487,7 +597,14 @@ def _kendall_tau(first, second):
 
 
 def compare_reports(first, second, *, max_ratio_change=0.05):
-    """Compare two independent invocations; ``(comparison, None)`` or ``(None, error)``."""
+    """Compare two independent invocations; ``(comparison, None)`` or ``(None, error)``.
+
+    The verdict is ``consistent`` only when both reports are complete (every
+    task and case measured, with every expected ratio), no ratio moves by more
+    than ``max_ratio_change``, and no pair whose intervals separate in both
+    reports swaps order. Orders of overlapping (tied) items are informational.
+    Incomplete reports give ``incomplete``; they are never a positive result.
+    """
     if type(max_ratio_change) not in {int, float} or not math.isfinite(max_ratio_change) or max_ratio_change < 0:
         return None, "max_ratio_change must be finite and nonnegative"
     for report in (first, second):
@@ -498,53 +615,67 @@ def compare_reports(first, second, *, max_ratio_change=0.05):
     differences = [name for name in IDENTITY_FIELDS if first.get(name) != second.get(name)]
     differences += [f"environment.{name}" for name in ENVIRONMENT_FIELDS
                     if first.get("environment", {}).get(name) != second.get("environment", {}).get(name)]
+    differences += [f"environment.{name} (unknown)" for name in REQUIRED_DEVICE_FIELDS
+                    if first.get("environment", {}).get(name) is None
+                    or second.get("environment", {}).get(name) is None]
     if first.get("git", {}).get("commit") != second.get("git", {}).get("commit"):
         differences.append("git.commit")
     if differences:
         return None, f"reports are not comparable; identity differs in {differences}"
+    incomplete = {"first": incomplete_items(first), "second": incomplete_items(second)}
     table_a, table_b = _ratio_table(first), _ratio_table(second)
     rows = []
     for key in sorted(set(table_a) & set(table_b)):
         a, b = table_a[key], table_b[key]
         change = b["ratio"] / a["ratio"] - 1
-        overlap = not (a["ci95"][1] < b["ci95"][0] or b["ci95"][1] < a["ci95"][0])
+        overlap = not _separated(a["ci95"], b["ci95"])
         rows.append({"task_id": key[0], "case_id": key[1], "ratio": key[2],
                      "first": a["ratio"], "second": b["ratio"], "first_ci95": a["ci95"], "second_ci95": b["ci95"],
                      "relative_change": change, "ci95_overlap": overlap,
                      "changed": abs(change) > max_ratio_change})
     missing = sorted("/".join(key) for key in set(table_a) ^ set(table_b))
     case_rankings = {}
-    for name in sorted({key[2] for key in set(table_a) & set(table_b)}):
-        keys = sorted(f"{t}/{c}" for t, c, n in set(table_a) & set(table_b) if n == name)
-        def order(table):
-            return sorted(keys, key=lambda k: (table[tuple(k.split("/", 1)) + (name,)]["ratio"], k))
-        ranking_a, ranking_b = order(table_a), order(table_b)
-        case_rankings[name] = {"first": ranking_a, "second": ranking_b, "changed": ranking_a != ranking_b,
-                               "kendall_tau": _kendall_tau(ranking_a, ranking_b)}
-    variants_a, variants_b = _variant_rankings(first), _variant_rankings(second)
-    variant_rankings = {key: {"first": variants_a[key], "second": variants_b[key],
-                              "changed": variants_a[key] != variants_b[key],
-                              "kendall_tau": _kendall_tau(variants_a[key], variants_b[key])}
-                        for key in sorted(set(variants_a) & set(variants_b))}
+    for name in sorted({key[2] for key in set(table_a) & set(table_b)} - set(RANKING_EXCLUDED_RATIOS)):
+        def entries(table):
+            return {f"{t}/{c}": value for (t, c, n), value in table.items() if n == name}
+        case_rankings[name] = _ranking_comparison(entries(table_a), entries(table_b), "ratio")
+    variant_rankings = {}
+    for task_a in first.get("tasks", []):
+        task_b = next((t for t in second.get("tasks", []) if t.get("task_id") == task_a.get("task_id")), None)
+        cases_b = {case.get("case_id"): case for case in (task_b or {}).get("cases", [])}
+        for case_a in task_a.get("cases", []):
+            case_b = cases_b.get(case_a.get("case_id"))
+            if case_a.get("variants") and case_b and case_b.get("variants"):
+                variant_rankings[f"{task_a['task_id']}/{case_a['case_id']}"] = _ranking_comparison(
+                    case_a["variants"], case_b["variants"], "variant", EQUIVALENT_VARIANT_PAIRS)
     changed = sum(row["changed"] for row in rows)
     rankings_changed = (sum(v["changed"] for v in case_rankings.values())
                         + sum(v["changed"] for v in variant_rankings.values()))
-    consistent = bool(rows) and not changed and not rankings_changed and not missing
+    if incomplete["first"] or incomplete["second"] or missing or not rows:
+        verdict = "incomplete"
+    elif changed or rankings_changed:
+        verdict = "inconsistent"
+    else:
+        verdict = "consistent"
     return {**LABELS, "comparison_kind": "independent_invocation_comparison",
             "max_ratio_change": max_ratio_change, "ratios_compared": len(rows), "ratios_changed": changed,
             "rankings_changed": rankings_changed, "missing_in_one_report": missing,
-            "verdict": "consistent" if consistent else "inconsistent_or_incomplete",
+            "incomplete": incomplete, "verdict": verdict,
+            "ranking_rule": ("A ranking change counts only for a pair whose intervals separate in both reports "
+                             "(ratio: bootstrap ci95; variant: q1-q3). Replica-check ratios and replica-vs-"
+                             "production variant pairs are equal by design and excluded."),
             "ratios": rows, "case_rankings": case_rankings, "variant_rankings": variant_rankings,
             "note": "Two invocations are two process-level repeats on one device, not a population of devices."}, None
 
 
 def _measure_cli_args(args):
-    result = ["--pack", str(args.pack), "--max-input-elements", str(args.max_input_elements),
+    # The child runs with cwd=REPO_ROOT, so every path is resolved against the caller's cwd here.
+    result = ["--pack", str(Path(args.pack).resolve()), "--max-input-elements", str(args.max_input_elements),
               "--settings-json", json.dumps(args.settings)]
     if args.oracle_dir is not None:
-        result += ["--oracle-dir", str(args.oracle_dir)]
+        result += ["--oracle-dir", str(Path(args.oracle_dir).resolve())]
     if args.profile_config is not None:
-        result += ["--profile-config", str(args.profile_config)]
+        result += ["--profile-config", str(Path(args.profile_config).resolve())]
     if args.tasks:
         result += ["--tasks", *args.tasks]
     return result
@@ -552,7 +683,7 @@ def _measure_cli_args(args):
 
 def run_twice(output_dir, measure_args, *, max_ratio_change=0.05):
     """Two separate process invocations, then a comparison; ``(comparison, None)`` or ``(None, error)``."""
-    output_dir, error = common.fresh_output_dir(output_dir)
+    output_dir, error = common.fresh_output_dir(Path(output_dir).resolve())
     if error:
         return None, error
     reports = []
@@ -619,8 +750,8 @@ def main(argv=None):
             return 2
         common.write_json(args.output, comparison)
         print(json.dumps({key: comparison[key] for key in ("verdict", "ratios_compared", "ratios_changed",
-                                                           "rankings_changed")}, indent=2))
-        return 0 if comparison["verdict"] == "consistent" else 1
+                                                           "rankings_changed", "incomplete")}, indent=2))
+        return COMPARE_EXIT_STATUS[comparison["verdict"]]
     if not isinstance(args.settings, dict):
         parser.error("--settings-json must be a JSON object")
     if args.command == "run-twice":
@@ -633,8 +764,8 @@ def main(argv=None):
             print(f"Diagnostic error: {error}", file=sys.stderr)
             return 3 if error.startswith("blocked_no_cuda") else 2
         print(json.dumps({key: comparison[key] for key in ("verdict", "ratios_compared", "ratios_changed",
-                                                           "rankings_changed")}, indent=2))
-        return 0 if comparison["verdict"] == "consistent" else 1
+                                                           "rankings_changed", "incomplete")}, indent=2))
+        return COMPARE_EXIT_STATUS[comparison["verdict"]]
     report, error = measure(args.output, pack_path=args.pack, oracle_dir=args.oracle_dir,
                             profile_config=args.profile_config, tasks=args.tasks, settings=args.settings,
                             max_input_elements=args.max_input_elements)
