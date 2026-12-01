@@ -71,10 +71,33 @@ jobs:
             --plan reports/smoke-plan.json --output reports/experiment-smoke \
             --provider scripted --fixture examples/experiments/offline-candidates.json \
             --device cpu --execute
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('reports/experiment-smoke')
+          summary = json.loads((root / 'summary.json').read_text())
+          assert summary['execution_mode'] == 'offline_smoke'
+          assert summary['counts']['planned'] == summary['counts']['completed'] == summary['counts']['public_correct'] == 9
+          assert summary['usage']['model_calls'] == summary['usage']['evaluation_batches'] == 18
+          assert summary['usage']['individual_case_checks'] == summary['usage']['case_results_returned'] == 72
+          assert summary['usage']['evaluation_failures'] == 9
+          hashes = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          Path('reports/smoke-before-resume.json').write_text(json.dumps(hashes))
+          print('Known wrong/correct fixtures and resource accounting passed.')
+          PY
           python -m benchmark.experiments.runner \
             --plan reports/smoke-plan.json --output reports/experiment-smoke \
             --provider scripted --fixture examples/experiments/offline-candidates.json \
             --device cpu --execute --resume
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('reports/experiment-smoke')
+          before = json.loads(Path('reports/smoke-before-resume.json').read_text())
+          after = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          assert before == after, 'Resume changed saved evidence'
+          print('Resume preserved every evidence file byte-for-byte.')
+          PY
 
       - name: Save CPU test results
         if: always()
