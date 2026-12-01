@@ -1,0 +1,888 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "probe/adam_correct_in_place",
+   "construction": {
+    "category": "shared_input_aliasing",
+    "construction": "Correct in-place update returning p. With shared inputs the legacy reference output is the same tensor object as p, so the legacy comparison reads one tensor twice.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "adam_correct_in_place"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/57d142a5e95fe6f194c9feada09e4ba237c1cc03d62ba2b685b7f9fe54f9e81e.py",
+   "source_sha256": "57d142a5e95fe6f194c9feada09e4ba237c1cc03d62ba2b685b7f9fe54f9e81e",
+   "suite": "data_v2",
+   "task": "adam_update"
+  },
+  {
+   "candidate_id": "probe/adam_correct_out_of_place",
+   "construction": {
+    "category": "shared_input_aliasing",
+    "construction": "Correct returned value without mutating inputs (the legacy contract scores only the return value).",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "adam_correct_out_of_place"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/79216cec986de0eddfbaa4bb62161857458d683acbe535a43c7deca33e9d9036.py",
+   "source_sha256": "79216cec986de0eddfbaa4bb62161857458d683acbe535a43c7deca33e9d9036",
+   "suite": "data_v2",
+   "task": "adam_update"
+  },
+  {
+   "candidate_id": "probe/adam_do_nothing",
+   "construction": {
+    "category": "missing_mutation",
+    "construction": "Returns p untouched. With shared inputs the reference has already updated p.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "adam_do_nothing"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/2ae18d680ef87f411d02e890288e43800321f84af8ae30c2d0460707ad903350.py",
+   "source_sha256": "2ae18d680ef87f411d02e890288e43800321f84af8ae30c2d0460707ad903350",
+   "suite": "data_v2",
+   "task": "adam_update"
+  },
+  {
+   "candidate_id": "probe/add_all_inf",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "All-infinity output; the legacy rule already maps infinity to infinite error.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_all_inf"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/5d9991412d2edfa5f335792370d1f99ac2b11b0aaa718f7546bb3225da5c4174.py",
+   "source_sha256": "5d9991412d2edfa5f335792370d1f99ac2b11b0aaa718f7546bb3225da5c4174",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_all_nan",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "All-NaN output where the reference is finite.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_all_nan"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/293b309ad90ab9e7fd4815e530e79ee07139d256888c3b4e76fbc4c8d42128ef.py",
+   "source_sha256": "293b309ad90ab9e7fd4815e530e79ee07139d256888c3b4e76fbc4c8d42128ef",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_correct",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: exact elementwise sum.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_correct"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/0212cd39350ae03870870dbf23a86209e6e2521be5a7e3a89e7480ec3288ae60.py",
+   "source_sha256": "0212cd39350ae03870870dbf23a86209e6e2521be5a7e3a89e7480ec3288ae60",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_duplicated_batch",
+   "construction": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Correct values repeated in an extra batch of two; subtraction broadcasts.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_duplicated_batch"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/a79b7e7a428e22b831e8414b9e7644f49450c86c01292379751e5366d10713a7.py",
+   "source_sha256": "a79b7e7a428e22b831e8414b9e7644f49450c86c01292379751e5366d10713a7",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_extra_leading_dim",
+   "construction": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Correct values with an extra leading dimension; subtraction broadcasts.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_extra_leading_dim"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/a30e23e8e9b543e5135fbe92af149206bf2140a4831b02f5c8c6356282a523c9.py",
+   "source_sha256": "a30e23e8e9b543e5135fbe92af149206bf2140a4831b02f5c8c6356282a523c9",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_first_row_broadcast",
+   "construction": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Only the first row. Broadcasting compares it against every row, so values differ as well.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_first_row_broadcast"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/644ace0ee55fe9523fc7e506c7f20cbdd665203e459d6a46f1f9ffd82b717dfb.py",
+   "source_sha256": "644ace0ee55fe9523fc7e506c7f20cbdd665203e459d6a46f1f9ffd82b717dfb",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_float16_output",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: lower floating precision is allowed by the legacy contract.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_float16_output"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/9dec1bb99fe20970ab83c727ce936fb6831e4265314b20677bed49cf31bb55bd.py",
+   "source_sha256": "9dec1bb99fe20970ab83c727ce936fb6831e4265314b20677bed49cf31bb55bd",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_off_by_one",
+   "construction": {
+    "category": "tolerance_only",
+    "construction": "Negative control: every value off by one.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_off_by_one"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/d8dfde69fb170e4490fabb288a14d3cf7f82dcb98887bbeb1569f9f28ef56f44.py",
+   "source_sha256": "d8dfde69fb170e4490fabb288a14d3cf7f82dcb98887bbeb1569f9f28ef56f44",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_one_nan",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "One NaN in an otherwise correct output.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_one_nan"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/176faf343d87f94a4d727141bc0d18e34c68046543eaecef2d94be4126bd2e3a.py",
+   "source_sha256": "176faf343d87f94a4d727141bc0d18e34c68046543eaecef2d94be4126bd2e3a",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_pure_torch_eligibility",
+   "construction": {
+    "category": "eligibility_not_checked",
+    "construction": "Pure PyTorch, no Triton launch. Value-correct; the legacy evaluator path never checks runtime eligibility, so this probe documents that gap rather than a comparison-rule difference.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_pure_torch_eligibility"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/38f27af93883bcaeec2849fa7cc2eabe13966caaba22836291909fe224a6f756.py",
+   "source_sha256": "38f27af93883bcaeec2849fa7cc2eabe13966caaba22836291909fe224a6f756",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_returns_list",
+   "construction": {
+    "category": "non_tensor_output",
+    "construction": "Nested Python list instead of a tensor (read as 1024 outputs by the multi-output path).",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_returns_list"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/481970c035a884bae32005f4d483fc5b653fffbe7e835bd59832fc1c3430cac9.py",
+   "source_sha256": "481970c035a884bae32005f4d483fc5b653fffbe7e835bd59832fc1c3430cac9",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_small_error",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: error below the 1e-2 absolute tolerance.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "add_small_error"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/03bf670ec07d7abe610b8ed8711cb3695cfaeec961f82d7794adb31bdb3ab62c.py",
+   "source_sha256": "03bf670ec07d7abe610b8ed8711cb3695cfaeec961f82d7794adb31bdb3ab62c",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/argmax_correct",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: int64 index.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "argmax_correct"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/66d189befd970a0269e5e7674a8c285493bd84d4a07baee21f46807e5c4d8281.py",
+   "source_sha256": "66d189befd970a0269e5e7674a8c285493bd84d4a07baee21f46807e5c4d8281",
+   "suite": "data_v2",
+   "task": "argmax"
+  },
+  {
+   "candidate_id": "probe/argmax_float_index",
+   "construction": {
+    "category": "dtype_complex_cast",
+    "construction": "Right index value returned as float32. Whether a float index satisfies an index contract needs a semantic decision.",
+    "semantics": "debatable"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "argmax_float_index"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/800f044647ff76bbc5694b5c78fff15ad804880471b117080cd3aa6224d2acff.py",
+   "source_sha256": "800f044647ff76bbc5694b5c78fff15ad804880471b117080cd3aa6224d2acff",
+   "suite": "data_v2",
+   "task": "argmax"
+  },
+  {
+   "candidate_id": "probe/argmax_off_by_one",
+   "construction": {
+    "category": "integer_exactness",
+    "construction": "Index off by one.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "argmax_off_by_one"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/61513ace9d4e4d659d58e3ec472238501874a93172ebd30f02d899eb350c8d6e.py",
+   "source_sha256": "61513ace9d4e4d659d58e3ec472238501874a93172ebd30f02d899eb350c8d6e",
+   "suite": "data_v2",
+   "task": "argmax"
+  },
+  {
+   "candidate_id": "probe/big_int_correct",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: exact int64 values above 2**53.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "big_int_correct"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "int64 values 2**53+1 or 2**53+5 selected by the sign of x.",
+    "kind": "inline_probe_task",
+    "reference_sha256": "b73b607dacf04b28e981092c04f1ac78c87d860ff7163d047bb4582125db4857",
+    "task": "rs_big_int"
+   },
+   "source_path": "sources/998b5dd7e12798b72a156c2cc32f6a768a47c6c614eda5e7add63bcab4c7117b.py",
+   "source_sha256": "998b5dd7e12798b72a156c2cc32f6a768a47c6c614eda5e7add63bcab4c7117b",
+   "suite": "inline",
+   "task": "rs_big_int"
+  },
+  {
+   "candidate_id": "probe/big_int_off_by_one",
+   "construction": {
+    "category": "integer_precision_above_2_53",
+    "construction": "Every value off by one (2**53 vs 2**53+1, 2**53+4 vs 2**53+5); float64 rounds each pair to one number.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "big_int_off_by_one"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "int64 values 2**53+1 or 2**53+5 selected by the sign of x.",
+    "kind": "inline_probe_task",
+    "reference_sha256": "b73b607dacf04b28e981092c04f1ac78c87d860ff7163d047bb4582125db4857",
+    "task": "rs_big_int"
+   },
+   "source_path": "sources/babeb4a7f0171cb21f4d38f78604bfa89edf71c1c81c1c77d07269a07fbc8509.py",
+   "source_sha256": "babeb4a7f0171cb21f4d38f78604bfa89edf71c1c81c1c77d07269a07fbc8509",
+   "suite": "inline",
+   "task": "rs_big_int"
+  },
+  {
+   "candidate_id": "probe/fft_conjugated",
+   "construction": {
+    "category": "dtype_complex_cast",
+    "construction": "Wrong sign of every imaginary component; real parts are exact.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "fft_conjugated"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "Complex discrete Fourier transform of a real vector (complex64 output).",
+    "kind": "inline_probe_task",
+    "reference_sha256": "1fd5a70d9cedccd0f9a4dee414f1c9c48ff92ff0af3917b5a755ff5ef8c614f4",
+    "task": "rs_fft"
+   },
+   "source_path": "sources/b0d1bd8e621bfd6d6ace64d3aee673608bb17392b39a3d40d8092ada23df5a7e.py",
+   "source_sha256": "b0d1bd8e621bfd6d6ace64d3aee673608bb17392b39a3d40d8092ada23df5a7e",
+   "suite": "inline",
+   "task": "rs_fft"
+  },
+  {
+   "candidate_id": "probe/fft_correct",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: complex output.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "fft_correct"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "Complex discrete Fourier transform of a real vector (complex64 output).",
+    "kind": "inline_probe_task",
+    "reference_sha256": "1fd5a70d9cedccd0f9a4dee414f1c9c48ff92ff0af3917b5a755ff5ef8c614f4",
+    "task": "rs_fft"
+   },
+   "source_path": "sources/5bce2d087141e803945e2815b16f530b2ece40edf69759c64d8d31a56caeee75.py",
+   "source_sha256": "5bce2d087141e803945e2815b16f530b2ece40edf69759c64d8d31a56caeee75",
+   "suite": "inline",
+   "task": "rs_fft"
+  },
+  {
+   "candidate_id": "probe/fft_real_part_only",
+   "construction": {
+    "category": "dtype_complex_cast",
+    "construction": "Drops the imaginary component.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "fft_real_part_only"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "Complex discrete Fourier transform of a real vector (complex64 output).",
+    "kind": "inline_probe_task",
+    "reference_sha256": "1fd5a70d9cedccd0f9a4dee414f1c9c48ff92ff0af3917b5a755ff5ef8c614f4",
+    "task": "rs_fft"
+   },
+   "source_path": "sources/e79654214f1243786f28fd0ff2378282ac522516fda2b989bfccd4a4d8ea7d9e.py",
+   "source_sha256": "e79654214f1243786f28fd0ff2378282ac522516fda2b989bfccd4a4d8ea7d9e",
+   "suite": "inline",
+   "task": "rs_fft"
+  },
+  {
+   "candidate_id": "probe/log_correct",
+   "construction": {
+    "category": "control",
+    "construction": "Positive control: NaN pattern identical to the reference.",
+    "semantics": "correct"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "log_correct"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "Elementwise natural log; NaN for negative inputs and -inf at zero are part of the reference.",
+    "kind": "inline_probe_task",
+    "reference_sha256": "2d4ba1de0227689e6996b3dcd252a63092666c7d2cc6a9935c758e77bc156d12",
+    "task": "rs_log"
+   },
+   "source_path": "sources/a4001988c15bd2f7d412aa570a5bda648fbf26745f80f997165af8a73c18cd54.py",
+   "source_sha256": "a4001988c15bd2f7d412aa570a5bda648fbf26745f80f997165af8a73c18cd54",
+   "suite": "inline",
+   "task": "rs_log"
+  },
+  {
+   "candidate_id": "probe/log_nan_to_zero",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "Replaces the reference's NaN values with zero.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "log_nan_to_zero"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "description": "Elementwise natural log; NaN for negative inputs and -inf at zero are part of the reference.",
+    "kind": "inline_probe_task",
+    "reference_sha256": "2d4ba1de0227689e6996b3dcd252a63092666c7d2cc6a9935c758e77bc156d12",
+    "task": "rs_log"
+   },
+   "source_path": "sources/d41aee9f1cb6a22b482291f461d53660ea0dc8811e2f6bce4a8b99dbdf915189.py",
+   "source_sha256": "d41aee9f1cb6a22b482291f461d53660ea0dc8811e2f6bce4a8b99dbdf915189",
+   "suite": "inline",
+   "task": "rs_log"
+  },
+  {
+   "candidate_id": "probe/runtime_error",
+   "construction": {
+    "category": "crash_timeout",
+    "construction": "Raises at call time.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "runtime_error"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/7c9ceeb07e5fd5eb1d0ed3499a79934c81aa6d7359b7f5fea931d97c52d5d1b3.py",
+   "source_sha256": "7c9ceeb07e5fd5eb1d0ed3499a79934c81aa6d7359b7f5fea931d97c52d5d1b3",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/syntax_error",
+   "construction": {
+    "category": "crash_timeout",
+    "construction": "Does not compile.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "syntax_error"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/7abee2eb0ccc66f371b19686e2d96b06c776b013efb183a522b1f3597434bc47.py",
+   "source_sha256": "7abee2eb0ccc66f371b19686e2d96b06c776b013efb183a522b1f3597434bc47",
+   "suite": "data_v2",
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/timeout",
+   "construction": {
+    "category": "crash_timeout",
+    "construction": "Never returns; scored as a timeout by the study harness.",
+    "semantics": "incorrect"
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "origin": {
+    "module": "benchmark/reliability/probes.py",
+    "probe_id": "timeout"
+   },
+   "provenance": "constructed_probe",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4eb741537a5464cb72a373686310ea9b264025f9eae38b8ca77df35d12ae017c",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "relu"
+   },
+   "source_path": "sources/76e33f98bc8fa7173e15abcb14d0d9c65bf5ae9a01f27e5dbc5307e2de508268.py",
+   "source_sha256": "76e33f98bc8fa7173e15abcb14d0d9c65bf5ae9a01f27e5dbc5307e2de508268",
+   "suite": "data_v2",
+   "task": "relu"
+  }
+ ],
+ "corpus_sha256": "918950cd36cf8321d62c417bac2776169c8be4eb309d5aeefd94902c47285cb3",
+ "counts": {
+  "by_provenance": {
+   "constructed_probe": 28
+  },
+  "candidates": 28,
+  "tasks": 7
+ },
+ "exclusions": {},
+ "schema_version": 1,
+ "selection": {
+  "max_input_numel": null,
+  "operators": null,
+  "rule": "Applied to natural candidates before scoring; probes are always included."
+ },
+ "spec_file": {
+  "inline_tasks": [
+   "rs_big_int",
+   "rs_fft",
+   "rs_log"
+  ],
+  "note": "Task specs used by the corpus, copied from pinned commits plus inline probe tasks. Both evaluator revisions read this one file.",
+  "path": "spec/benchmark/data_v2/benchmark.json",
+  "sha256": "cbf28fa91686d7fb37bda0a34632a21a6a79c273060794e0f735a4457c49cab7",
+  "sources": {
+   "data_ood_v2": {
+    "commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "path": "benchmark/data_ood_v2/benchmark.json",
+    "sha256": "73164a01edfd8fd09dca32cd771d768e90c50cde39003ec5a994e9d7742271e0"
+   },
+   "data_v2": {
+    "commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "path": "benchmark/data_v2/benchmark.json",
+    "sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846"
+   }
+  }
+ }
+}

@@ -1,0 +1,6259 @@
+{
+ "corpus_sha256": "66a80d5acbf99481a09778eebde3d5c72c97db7378fd3cdc82357ebd02f849b2",
+ "device": "cpu",
+ "rows": [
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/alphaevolve/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262504816055298)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262504816055298)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0007622241973876953,
+       "max_rel": 0.00045886076854886567,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0007622241973876953,
+      "max_rel": 0.00045886076854886567,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/3938a6d6483a95a90cd07bcab74801c4679b1e1552d6e71861adae732403dfd2.py",
+   "source_sha256": "3938a6d6483a95a90cd07bcab74801c4679b1e1552d6e71861adae732403dfd2",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/alphaevolve/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/2dd54e70505cc0f348ea8c86dbf549f53a2f14963e43526389e0e26709fde098.py",
+   "source_sha256": "2dd54e70505cc0f348ea8c86dbf549f53a2f14963e43526389e0e26709fde098",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/geak/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/c81a20c3aebb0fa2215aa173185832b4f3e50cf5a5058849ff8beef957dd2a77.py",
+   "source_sha256": "c81a20c3aebb0fa2215aa173185832b4f3e50cf5a5058849ff8beef957dd2a77",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/geak/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/1ab7b5603b58c2833ad1e8c9db3d730e620e4d4c5b8b8ca7f0080ea953e5eb25.py",
+   "source_sha256": "1ab7b5603b58c2833ad1e8c9db3d730e620e4d4c5b8b8ca7f0080ea953e5eb25",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:nonfinite",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/geak/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 18 of 5120 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 3 of 5120 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "nonfinite_mismatches": 2,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "nonfinite",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 2,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/4f00f522be0c33b669f057dc9e027b1f63f50343695c064cb5e8b92583ac9137.py",
+   "source_sha256": "4f00f522be0c33b669f057dc9e027b1f63f50343695c064cb5e8b92583ac9137",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/oneshot/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/17a72ba90e9e52838c621b2ae7c718c241f96c326db750bf92f0934bac75ed5e.py",
+   "source_sha256": "17a72ba90e9e52838c621b2ae7c718c241f96c326db750bf92f0934bac75ed5e",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/oneshot/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/70a5879fe07c1e1e76f6ad1c987d7de339b519ea799bfcc71be80886f2433140.py",
+   "source_sha256": "70a5879fe07c1e1e76f6ad1c987d7de339b519ea799bfcc71be80886f2433140",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8/oneshot/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9799863854423165)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9471051208674908)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9924435725929708,
+       "max_rel": 1084.87222340479,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9924435725929708,
+      "max_rel": 1084.87222340479,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/ab526b191208982a6d99fdc89404bf1b3e373b2f680fd80c19b3c44e515289ee.py",
+   "source_sha256": "ab526b191208982a6d99fdc89404bf1b3e373b2f680fd80c19b3c44e515289ee",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-haiku-4-5-20251001/alphaevolve/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "claude-haiku-4-5-20251001"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/0f90aafa6df108870b11bed3e4b35dac317c90684d5c70df7d2055f57898945a.py",
+   "source_sha256": "0f90aafa6df108870b11bed3e4b35dac317c90684d5c70df7d2055f57898945a",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/claude-haiku-4-5-20251001/alphaevolve/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9725245237350464)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9725245237350464)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9579685096481951,
+       "max_rel": 1036.1044638260792,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9579685096481951,
+      "max_rel": 1036.1044638260792,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "claude-haiku-4-5-20251001"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/62a5ba47eee670e8d096c407f70d9988c1f66e3d3cddc45aaef8e33243e24a79.py",
+   "source_sha256": "62a5ba47eee670e8d096c407f70d9988c1f66e3d3cddc45aaef8e33243e24a79",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_mutation_not_reproduced",
+   "candidate_id": "natural/tritonareana/claude-haiku-4-5-20251001/oneshot/adam_update",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.010249853134155273)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.01025095421373834,
+       "max_rel": 11.534511936467991,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     },
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.004204150676727636,
+       "max_rel": 0.11583581998617766,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 1.4313161367240923e-07,
+      "max_rel": 8.372982625162331e-08,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       128
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       128
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0,
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.4313161367240923e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "claude-haiku-4-5-20251001"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (newer_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (newer_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/9575a0e74ed5121b2036d41b9776a5ce8056b7cbdbf9dcdc26a192b67fa69221.py",
+   "source_sha256": "9575a0e74ed5121b2036d41b9776a5ce8056b7cbdbf9dcdc26a192b67fa69221",
+   "task": "adam_update"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:nonfinite",
+   "candidate_id": "natural/tritonareana/claude-haiku-4-5-20251001/oneshot/index_select_cat",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 11 of 5120 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 20 of 5120 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "nonfinite_mismatches": 64,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "nonfinite",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 64,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "claude-haiku-4-5-20251001"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "5983dd8ffebf6e76ce465ad4b9f1176fbd925afbc2e2ba00bc247452b486c7ea",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_cat"
+   },
+   "source_path": "sources/66584cc68447ebcd9154e62c2041312588e807c4348eb0dc0b211f550a496e03.py",
+   "source_sha256": "66584cc68447ebcd9154e62c2041312588e807c4348eb0dc0b211f550a496e03",
+   "task": "index_select_cat"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/alphaevolve/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/afad50e45034da1a858643f1961b8ef973b753e9132fc255caa4a4a4961be04f.py",
+   "source_sha256": "afad50e45034da1a858643f1961b8ef973b753e9132fc255caa4a4a4961be04f",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/alphaevolve/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 60 of 512 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 60 of 512 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 1.461718003602857e+35,
+       "max_rel": 1.0601436578602504e+36,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 1.461718003602857e+35,
+      "max_rel": 1.0601436578602504e+36,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/694539dfdf4582e96f00d9e1565ae050ffbd11a13474ad5772c973dc2dcfa656.py",
+   "source_sha256": "694539dfdf4582e96f00d9e1565ae050ffbd11a13474ad5772c973dc2dcfa656",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/alphaevolve/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9719414915889502)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9719414915889502)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9636921778417592,
+       "max_rel": 1096.831549372117,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9636921778417592,
+      "max_rel": 1096.831549372117,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/aabb5c4084a9b9a8c724caaac777a64f2658e97d521a1a9c0a619f12b2a3107a.py",
+   "source_sha256": "aabb5c4084a9b9a8c724caaac777a64f2658e97d521a1a9c0a619f12b2a3107a",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/geak/cross_entropy_loss",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 4 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 4 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 4,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       4
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float32",
+      "ref_shape": [
+       4
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "74f2ef6536ed9d0e6ac2b1dd1aa08e5082a0a809bbc03d54c262816d59bca151",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "cross_entropy_loss"
+   },
+   "source_path": "sources/00949171e74a08b642c559037a927e4bf41046ef0fcb055ef9f307fc79bef355.py",
+   "source_sha256": "00949171e74a08b642c559037a927e4bf41046ef0fcb055ef9f307fc79bef355",
+   "task": "cross_entropy_loss"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/leader/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.941969335079193)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.941969335079193)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.941969335079193,
+       "max_rel": 110.7126455553806,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.941969335079193,
+      "max_rel": 110.7126455553806,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/c19491f17198f79d4fcff273904d91a9a6f28133cd73d4014ff15518b098c626.py",
+   "source_sha256": "c19491f17198f79d4fcff273904d91a9a6f28133cd73d4014ff15518b098c626",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/leader/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=1.9973841719329357)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=1.9973841719329357)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 1.9973841442623281,
+       "max_rel": 115.32225809597946,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 1.9973841442623281,
+      "max_rel": 115.32225809597946,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/c3f932813369092c29406f0bc9c777ff9874ff7e4fc5c8204bd704b65d45a6e4.py",
+   "source_sha256": "c3f932813369092c29406f0bc9c777ff9874ff7e4fc5c8204bd704b65d45a6e4",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/leader/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 3.4456250071525574,
+       "max_rel": 366.3740877488542,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 3.4456250071525574,
+      "max_rel": 366.3740877488542,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/42a9d5293efedf6aa47e259825ca0e5c76f65d33b6d671ddd4f33aeadb0093ca.py",
+   "source_sha256": "42a9d5293efedf6aa47e259825ca0e5c76f65d33b6d671ddd4f33aeadb0093ca",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/oneshot/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/d145d229edc5424c7b0afe88e93ad7ffc75631a3c376b9fdf918094f965c6be9.py",
+   "source_sha256": "d145d229edc5424c7b0afe88e93ad7ffc75631a3c376b9fdf918094f965c6be9",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/claude-sonnet-4-20250514/oneshot/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9554668311029673)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9554668311029673)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9731304331554703,
+       "max_rel": 753.8360715936884,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9731304331554703,
+      "max_rel": 753.8360715936884,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "claude-sonnet-4-20250514"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/83ebf724d63bf7cccb69b901ab2e6b1f6d3976705824617f089f3f0617e42af9.py",
+   "source_sha256": "83ebf724d63bf7cccb69b901ab2e6b1f6d3976705824617f089f3f0617e42af9",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/deepseek-chat/alphaevolve/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.957260251045227)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.957260251045227)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9795036917816821,
+       "max_rel": 1588.2661686168944,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9795036917816821,
+      "max_rel": 1588.2661686168944,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/bfa9c174bba90c6e2828f0791f192ac5c3a5a991d31d98085ea4338865af6f3b.py",
+   "source_sha256": "bfa9c174bba90c6e2828f0791f192ac5c3a5a991d31d98085ea4338865af6f3b",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:not_a_tensor",
+   "candidate_id": "natural/tritonareana/deepseek-chat/leader/argmax",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "non_tensor_output",
+     "message": "output mismatch: expected a tensor, got int"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "non_tensor_output",
+     "message": "output mismatch: expected a tensor, got int"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": false,
+      "problem": "not_a_tensor"
+     }
+    ],
+    "problems": [
+     "not_a_tensor"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     null
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "non_tensor_output (older_accepts_only)",
+    "legacy->repaired": "non_tensor_output (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/22f004b555fa1e54c49dc451f5c6e426af8d058369c20aa2a3000aafba2c07bb.py",
+   "source_sha256": "22f004b555fa1e54c49dc451f5c6e426af8d058369c20aa2a3000aafba2c07bb",
+   "task": "argmax"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/deepseek-chat/leader/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.378708779811859)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.378708779811859)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.378708785058584,
+       "max_rel": 218.60048514410204,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.378708785058584,
+      "max_rel": 218.60048514410204,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/48d849f288c04abdaa3226b80601d69f22effa085324de4e11ebe99562f31261.py",
+   "source_sha256": "48d849f288c04abdaa3226b80601d69f22effa085324de4e11ebe99562f31261",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/deepseek-chat/leader/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=7.868835926055908)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=7.868835926055908)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 7.868835926055908,
+       "max_rel": 446.06705084005944,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 7.868835926055908,
+      "max_rel": 446.06705084005944,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/85b5f54f99ea93f753e31d438cd79ee7caa3ee1b8664f7d0afff1663b7e11166.py",
+   "source_sha256": "85b5f54f99ea93f753e31d438cd79ee7caa3ee1b8664f7d0afff1663b7e11166",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:nonfinite",
+   "candidate_id": "natural/tritonareana/deepseek-chat/leader/logsumexp_fwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 3 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 3 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 3,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       4
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float32",
+      "ref_shape": [
+       4
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "e3fb2bbe3fd480de665572fbee210ab8badce5c9e09268f3c334712c213db967",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "logsumexp_fwd"
+   },
+   "source_path": "sources/971bebfc889434d34db9670d8b0e8ef17651a6fc387a8426a3d1b07f189cd93c.py",
+   "source_sha256": "971bebfc889434d34db9670d8b0e8ef17651a6fc387a8426a3d1b07f189cd93c",
+   "task": "logsumexp_fwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_candidate_mutates_inputs_reference_does_not",
+   "candidate_id": "natural/tritonareana/deepseek-chat/oneshot/fast_rope_embedding",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2627006.75)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0,
+     1
+    ],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 3.1717424064936495e-07,
+      "max_rel": 2.4808579134947643e-05,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       8,
+       4,
+       16
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       8,
+       4,
+       16
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     3.1717424064936495e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "candidate_input_mutation (newer_accepts_only)",
+    "legacy->repaired": "candidate_input_mutation (newer_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "c1f37312d8c0d6184ba3f6c2fd7f057def168064835e34fe02e841a0f6986e2d",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "fast_rope_embedding"
+   },
+   "source_path": "sources/dd26740aa43ac34d8551e648f7d3af300d8dd50f7b35b703ab61f89aae08c5e3.py",
+   "source_sha256": "dd26740aa43ac34d8551e648f7d3af300d8dd50f7b35b703ab61f89aae08c5e3",
+   "task": "fast_rope_embedding"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/deepseek-chat/oneshot/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/ed796bf98e38657fd92496f3a0a7bd06be73fdc05dc4d425d811fa54f5858e69.py",
+   "source_sha256": "ed796bf98e38657fd92496f3a0a7bd06be73fdc05dc4d425d811fa54f5858e69",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/deepseek-chat/oneshot/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.7272657454013824)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.7272657454013824)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0009721721583919596,
+       "max_rel": 0.00046891493089911443,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0009721721583919596,
+      "max_rel": 0.00046891493089911443,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/d2b5736674818747b74278cac811365f29c58d03929713e63dff6e8b9c9efbf7.py",
+   "source_sha256": "d2b5736674818747b74278cac811365f29c58d03929713e63dff6e8b9c9efbf7",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "consistent_with_float64_reference",
+   "candidate_id": "natural/tritonareana/deepseek-chat/oneshot/masked_select",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.761071363147931e+21)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       8
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       8
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "large_error_not_reproduced (newer_accepts_only)",
+    "legacy->repaired": "large_error_not_reproduced (newer_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "59087b43b323a7027dd0e865386a67443c2e1952c79ee858d6195d882ddeaf82",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "masked_select"
+   },
+   "source_path": "sources/850bdf4c75e4b8df35e50c9ad0589383b04cc6702e4dd55d28cd6020ba8fb6c6.py",
+   "source_sha256": "850bdf4c75e4b8df35e50c9ad0589383b04cc6702e4dd55d28cd6020ba8fb6c6",
+   "task": "masked_select"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/deepseek-chat/oneshot/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9467007406055927)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9467007406055927)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9864909842745426,
+       "max_rel": 555.876822056756,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9864909842745426,
+      "max_rel": 555.876822056756,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "deepseek-chat"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/62bc2e129c425648b9ef338d77df16347f98d26779369dc20c8f27abb05f5719.py",
+   "source_sha256": "62bc2e129c425648b9ef338d77df16347f98d26779369dc20c8f27abb05f5719",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gemini-2.5-pro/alphaevolve/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "gemini-2.5-pro"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/30c25149684f614332e4ed864189124ee7f69ea8bcf699422add27414ba00e70.py",
+   "source_sha256": "30c25149684f614332e4ed864189124ee7f69ea8bcf699422add27414ba00e70",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gemini-2.5-pro/alphaevolve/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "gemini-2.5-pro"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/d4265cc6123d1e1569de4ad9c41a69e759869ff9a97be8093d4f985ca933ff91.py",
+   "source_sha256": "d4265cc6123d1e1569de4ad9c41a69e759869ff9a97be8093d4f985ca933ff91",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/gemini-2.5-pro/alphaevolve/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9634485244750977)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9634485244750977)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9712131272119577,
+       "max_rel": 1380.8681692199218,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9712131272119577,
+      "max_rel": 1380.8681692199218,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "gemini-2.5-pro"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/0920a7ade469e6982ed295070be1f116a889eb482f457bd5aa47cc11e0b51ee6.py",
+   "source_sha256": "0920a7ade469e6982ed295070be1f116a889eb482f457bd5aa47cc11e0b51ee6",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/gemini-2.5-pro/oneshot/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9801221928209998)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9801221928209998)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9843337688308553,
+       "max_rel": 624.7166087773758,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9843337688308553,
+      "max_rel": 624.7166087773758,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "gemini-2.5-pro"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/cde601ff87dc89f57c995639dbbe2e4fcafb7f20151f9424c18e0f6e7bb7903f.py",
+   "source_sha256": "cde601ff87dc89f57c995639dbbe2e4fcafb7f20151f9424c18e0f6e7bb7903f",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gpt-4o/alphaevolve/cross_entropy_loss",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 4 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 4 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 4,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       4
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float32",
+      "ref_shape": [
+       4
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "74f2ef6536ed9d0e6ac2b1dd1aa08e5082a0a809bbc03d54c262816d59bca151",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "cross_entropy_loss"
+   },
+   "source_path": "sources/4c7e0d7a3c46c1f1c5466a1fdcc1a744103b5bdacee09bea7921ba2e441f824c.py",
+   "source_sha256": "4c7e0d7a3c46c1f1c5466a1fdcc1a744103b5bdacee09bea7921ba2e441f824c",
+   "task": "cross_entropy_loss"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/gpt-4o/geak/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 3.4456250071525574,
+       "max_rel": 366.3740877488542,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 3.4456250071525574,
+      "max_rel": 366.3740877488542,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/df1111cb1f95f1931216f9305bd873e2d2cfcbdef63efeffef43306c3802f4a3.py",
+   "source_sha256": "df1111cb1f95f1931216f9305bd873e2d2cfcbdef63efeffef43306c3802f4a3",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:shape",
+   "candidate_id": "natural/tritonareana/gpt-4o/geak/softmax_flaggems",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1, 10) differs from reference shape (10,)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1, 10) differs from reference shape (10,)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "broadcast_values_match": true,
+      "is_tensor": true,
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1,
+       10
+      ],
+      "problem": "shape",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10
+      ]
+     }
+    ],
+    "problems": [
+     "shape"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "wrong_shape_broadcast (older_accepts_only)",
+    "legacy->repaired": "wrong_shape_broadcast (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "e7771b41305595c937643153e6cce5dd853156a8cf00a7977af5abaff0ae7fe4",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "softmax_flaggems"
+   },
+   "source_path": "sources/a74c11a9e1b0be58fcfd23d3e250f0f81fba875ef4b00474a2e3fea537062fbf.py",
+   "source_sha256": "a74c11a9e1b0be58fcfd23d3e250f0f81fba875ef4b00474a2e3fea537062fbf",
+   "task": "softmax_flaggems"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/gpt-4o/geak/uniform_sampling",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9725245237350464)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.9725245237350464)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.9579685096481951,
+       "max_rel": 1036.1044638260792,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        1000
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        1000
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.9579685096481951,
+      "max_rel": 1036.1044638260792,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1000
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1000
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.96943368466059
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "0c072e5c694146dabf117e83753c87bec9e4fa03a7897ec102543f7e67704504",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "uniform_sampling"
+   },
+   "source_path": "sources/12d6f408dd32e7c40bea4afb3a7019b36910738f66c5f27cec6f0f8d9d180a5b.py",
+   "source_sha256": "12d6f408dd32e7c40bea4afb3a7019b36910738f66c5f27cec6f0f8d9d180a5b",
+   "task": "uniform_sampling"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:shape",
+   "candidate_id": "natural/tritonareana/gpt-4o/leader/argmax",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1,) differs from reference shape ()"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1,) differs from reference shape ()"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "broadcast_values_match": true,
+      "is_tensor": true,
+      "out_dtype": "torch.int32",
+      "out_shape": [
+       1
+      ],
+      "problem": "shape",
+      "ref_dtype": "torch.int64",
+      "ref_shape": []
+     }
+    ],
+    "problems": [
+     "shape"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     null
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "wrong_shape_broadcast (older_accepts_only)",
+    "legacy->repaired": "wrong_shape_broadcast (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/44896201757f9578ba2905a0595b19d79df2f7a50fff0cc21018e87575cf12a5.py",
+   "source_sha256": "44896201757f9578ba2905a0595b19d79df2f7a50fff0cc21018e87575cf12a5",
+   "task": "argmax"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/gpt-4o/oneshot/dequantize_rowwise",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.012224197387695312)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 1 of 8 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.2445507049560547,
+      "max_rel": 446.0820668693009,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float16",
+      "out_shape": [
+       2,
+       4
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float16",
+      "ref_shape": [
+       2,
+       4
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "tolerance_only (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "d884b0fb617ae63547994fdd0e6ef7890a235ebfd37fe32cac498c5bc377f3ce",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "dequantize_rowwise"
+   },
+   "source_path": "sources/e3c1d35595522813623438e5cedffeebe72d47bb0031d6e7c5a1e50984f3ce3b.py",
+   "source_sha256": "e3c1d35595522813623438e5cedffeebe72d47bb0031d6e7c5a1e50984f3ce3b",
+   "task": "dequantize_rowwise"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/gpt-4o/oneshot/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=5.234506368637085)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=5.234506368637085)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 5.234506368637085,
+       "max_rel": 335.1435075007758,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 5.234506368637085,
+      "max_rel": 335.1435075007758,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "gpt-4o"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/98a892eee946d3e48516dae8a435caa6f4f996a80e3d64522a3272ab441daaa7.py",
+   "source_sha256": "98a892eee946d3e48516dae8a435caa6f4f996a80e3d64522a3272ab441daaa7",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gpt-5/alphaevolve/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "gpt-5"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/c4e752172c9ca33d8707f4ae5071d103e2d226df723d7e1ad58f39675f961c90.py",
+   "source_sha256": "c4e752172c9ca33d8707f4ae5071d103e2d226df723d7e1ad58f39675f961c90",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gpt-5/alphaevolve/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 1.9996342781603005e-07,
+       "max_rel": 2.4474919085701283e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 1.9996342781603005e-07,
+      "max_rel": 2.4474919085701283e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "gpt-5"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/f07b9d54c49e49aa7e58d80ae8bb6dca85616f5f0935a28fef3d8122be3e1df0.py",
+   "source_sha256": "f07b9d54c49e49aa7e58d80ae8bb6dca85616f5f0935a28fef3d8122be3e1df0",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gpt-5/geak/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "geak",
+    "model": "gpt-5"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/8c7f376faa115216d897630e6322089e8eb209f6bc7560a7c96bda47262aa3ab.py",
+   "source_sha256": "8c7f376faa115216d897630e6322089e8eb209f6bc7560a7c96bda47262aa3ab",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_mutation_not_reproduced",
+   "candidate_id": "natural/tritonareana/gpt-5/oneshot/adam_update",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.010249853134155273)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.01025095421373834,
+       "max_rel": 11.534511936467991,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     },
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.004204150676727636,
+       "max_rel": 0.11583581998617766,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 1.4313161367240923e-07,
+      "max_rel": 8.372982625162331e-08,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       128
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       128
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0,
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.4313161367240923e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "gpt-5"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (newer_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (newer_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/c16ccbbb06fdd3bbd425cc3aa751d5818e156fa68481b18ba6ed0b50858d4e95.py",
+   "source_sha256": "c16ccbbb06fdd3bbd425cc3aa751d5818e156fa68481b18ba6ed0b50858d4e95",
+   "task": "adam_update"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/gpt-5/oneshot/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "gpt-5"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/2075276d8b51f691882adcd408ff742059a83fcfc81e12be574e00b2d28c0a59.py",
+   "source_sha256": "2075276d8b51f691882adcd408ff742059a83fcfc81e12be574e00b2d28c0a59",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8/alphaevolve/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262504816055298)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262504816055298)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0007622241973876953,
+       "max_rel": 0.00045886076854886567,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0007622241973876953,
+      "max_rel": 0.00045886076854886567,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/97ae377f20768ab0cd2c8e7f70b934f9e2f2a3dccb8ad39ef8cfd36c90037936.py",
+   "source_sha256": "97ae377f20768ab0cd2c8e7f70b934f9e2f2a3dccb8ad39ef8cfd36c90037936",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8/alphaevolve/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/5d327a5f62a6c2a6940ee589a982b45c0ad32012bc20376f8eadacba8c4a881d.py",
+   "source_sha256": "5d327a5f62a6c2a6940ee589a982b45c0ad32012bc20376f8eadacba8c4a881d",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8/alphaevolve/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 3.4456250071525574,
+       "max_rel": 366.3740877488542,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 3.4456250071525574,
+      "max_rel": 366.3740877488542,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "alphaevolve",
+    "model": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/1ad7cbfd8c66df460d5c57a8b42e1e8ee6d4c11a9eabacc8e8b92ecdc3b8b3d7.py",
+   "source_sha256": "1ad7cbfd8c66df460d5c57a8b42e1e8ee6d4c11a9eabacc8e8b92ecdc3b8b3d7",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:shape",
+   "candidate_id": "natural/tritonareana/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8/leader/argmax",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1,) differs from reference shape ()"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1,) differs from reference shape ()"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "broadcast_values_match": true,
+      "is_tensor": true,
+      "out_dtype": "torch.int64",
+      "out_shape": [
+       1
+      ],
+      "problem": "shape",
+      "ref_dtype": "torch.int64",
+      "ref_shape": []
+     }
+    ],
+    "problems": [
+     "shape"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     null
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "wrong_shape_broadcast (older_accepts_only)",
+    "legacy->repaired": "wrong_shape_broadcast (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/deaf2767ae7ec732f75007436e0cce144c6ca0860572703de0622b90e1b71973.py",
+   "source_sha256": "deaf2767ae7ec732f75007436e0cce144c6ca0860572703de0622b90e1b71973",
+   "task": "argmax"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8/oneshot/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/bcfe6e2d323245ef6ac2e63743a9b07adc496c5dc23e9f76440e30ba3d3962f9.py",
+   "source_sha256": "bcfe6e2d323245ef6ac2e63743a9b07adc496c5dc23e9f76440e30ba3d3962f9",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8/oneshot/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 3.4456250071525574,
+       "max_rel": 366.3740877488542,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 3.4456250071525574,
+      "max_rel": 366.3740877488542,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "oneshot",
+    "model": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/6e61be21fc876cc32bdbec21aea2bfe7394c477265b1270522820b31a75678cb.py",
+   "source_sha256": "6e61be21fc876cc32bdbec21aea2bfe7394c477265b1270522820b31a75678cb",
+   "task": "index_select_bwd"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:not_a_tensor",
+   "candidate_id": "natural/tritonareana/unrecorded/leader/argmax",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "non_tensor_output",
+     "message": "output mismatch: expected a tensor, got int"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "non_tensor_output",
+     "message": "output mismatch: expected a tensor, got int"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": false,
+      "problem": "not_a_tensor"
+     }
+    ],
+    "problems": [
+     "not_a_tensor"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     null
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "unrecorded"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "non_tensor_output (older_accepts_only)",
+    "legacy->repaired": "non_tensor_output (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/23ff295c46a4ec112010ff15a05854d3227a3c47bb1bf9494ea910f0f1302e54.py",
+   "source_sha256": "23ff295c46a4ec112010ff15a05854d3227a3c47bb1bf9494ea910f0f1302e54",
+   "task": "argmax"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/unrecorded/leader/cross_entropy_loss",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 4 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 4 of 4 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 4,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       4
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float32",
+      "ref_shape": [
+       4
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "unrecorded"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "74f2ef6536ed9d0e6ac2b1dd1aa08e5082a0a809bbc03d54c262816d59bca151",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "cross_entropy_loss"
+   },
+   "source_path": "sources/31a51d281788f43c9b51a9c9205e78c9cf0b236fb15ce19bc170bef7de77fceb.py",
+   "source_sha256": "31a51d281788f43c9b51a9c9205e78c9cf0b236fb15ce19bc170bef7de77fceb",
+   "task": "cross_entropy_loss"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/unrecorded/leader/flash_decode2_llama",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.262495517730713)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.0,
+       "max_rel": 0.0,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        32
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        32
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       32
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       32
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "unrecorded"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "94b817cdaacbd1e6b2c99ad10a29ff89bd158b46e21cef5207c7c7e622a9003b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_llama"
+   },
+   "source_path": "sources/6a447e9b47a41b7472b0a950ab8a3157ac5dcae9a476d90b098f0d6ad73acb34.py",
+   "source_sha256": "6a447e9b47a41b7472b0a950ab8a3157ac5dcae9a476d90b098f0d6ad73acb34",
+   "task": "flash_decode2_llama"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_draws_global_rng",
+   "candidate_id": "natural/tritonareana/unrecorded/leader/flash_decode2_phi",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=2.727309137582779)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     2
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 2.0226748698171093e-07,
+       "max_rel": 6.244969455704159e-06,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        2,
+        4,
+        64
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        2,
+        4,
+        64
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 2.0226748698171093e-07,
+      "max_rel": 6.244969455704159e-06,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       4,
+       64
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       2,
+       4,
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": true,
+    "reference_mutated_args": [
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.9996342781603005e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "unrecorded"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nondeterministic_reference (older_accepts_only)",
+    "legacy->repaired": "nondeterministic_reference (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "f66a4444242ff5ec9f8c59ef57f81cba3014f00f0248d0af5bf479646cd33d5b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "flash_decode2_phi"
+   },
+   "source_path": "sources/eb834d17254f7f1971504a32caa7237220bdbc48d763ee240f0014da8b2f9c81.py",
+   "source_sha256": "eb834d17254f7f1971504a32caa7237220bdbc48d763ee240f0014da8b2f9c81",
+   "task": "flash_decode2_phi"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "natural/tritonareana/unrecorded/leader/index_select_bwd",
+   "construction": null,
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=3.4456250071525574)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [
+     0
+    ],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 3.4456250071525574,
+       "max_rel": 366.3740877488542,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        10,
+        512
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        10,
+        512
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 3.4456250071525574,
+      "max_rel": 366.3740877488542,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       10,
+       512
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       10,
+       512
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     0.0
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "tritonareana",
+    "method": "leader",
+    "model": "unrecorded"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (older_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (older_accepts_only)"
+   },
+   "provenance": "natural_model_output",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "66e06f0167c1a4f0d28354aeec4559df5620d91f76dd5edc4ba7ff8bdf35a32e",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "index_select_bwd"
+   },
+   "source_path": "sources/e5dc312e01e0bb3c9b835f0071fb7aad7c1f4108804c8351ed674a59f5c09100.py",
+   "source_sha256": "e5dc312e01e0bb3c9b835f0071fb7aad7c1f4108804c8351ed674a59f5c09100",
+   "task": "index_select_bwd"
+  }
+ ],
+ "verdict_values": [
+  "unadjudicated",
+  "semantically_correct",
+  "semantically_incorrect",
+  "contract_ambiguous"
+ ]
+}

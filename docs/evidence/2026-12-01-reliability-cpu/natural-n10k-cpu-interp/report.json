@@ -1,0 +1,3077 @@
+{
+ "adjudication": {
+  "auto_suggestions": {
+   "consistent_with_float64_reference": 1,
+   "inconsistent_with_float64_reference:nonfinite": 3,
+   "inconsistent_with_float64_reference:not_a_tensor": 2,
+   "inconsistent_with_float64_reference:shape": 3,
+   "inconsistent_with_float64_reference:tolerance": 17,
+   "manual_review_candidate_mutates_inputs_reference_does_not": 1,
+   "manual_review_reference_draws_global_rng": 29,
+   "manual_review_reference_mutation_not_reproduced": 2
+  },
+  "rows": 58,
+  "unadjudicated": 58
+ },
+ "corpus_sha256": "66a80d5acbf99481a09778eebde3d5c72c97db7378fd3cdc82357ebd02f849b2",
+ "device": "cpu",
+ "environment": {
+  "legacy": {
+   "distinct_environments": [
+    {
+     "cuda_available": false,
+     "device": "cpu",
+     "python": "3.13.9",
+     "threads": 1,
+     "torch": "2.10.0+cu128",
+     "triton": "3.6.0",
+     "triton_interpret": "1"
+    }
+   ]
+  },
+  "pr6": {
+   "distinct_environments": [
+    {
+     "cuda_available": false,
+     "device": "cpu",
+     "python": "3.13.9",
+     "threads": 1,
+     "torch": "2.10.0+cu128",
+     "triton": "3.6.0",
+     "triton_interpret": "1"
+    }
+   ]
+  },
+  "repaired": {
+   "distinct_environments": [
+    {
+     "cuda_available": false,
+     "device": "cpu",
+     "python": "3.13.9",
+     "threads": 1,
+     "torch": "2.10.0+cu128",
+     "triton": "3.6.0",
+     "triton_interpret": "1"
+    }
+   ]
+  }
+ },
+ "execution": {
+  "timeout_seconds_values": [
+   120.0
+  ],
+  "triton_interpret_filter": true,
+  "triton_interpret_values": [
+   true
+  ]
+ },
+ "independent_checks": 58,
+ "interpretation_limits": [
+  "Constructed probes measure evaluator behaviour on known failure shapes; they are not a prevalence estimate.",
+  "Natural-candidate results depend on the device protocol recorded under 'environment'. CPU runs use float32 inputs (CUDA runs use float16) and Triton's interpreter when enabled; they are not GPU results.",
+  "Cause categories explain why revisions differ. Semantic correctness is the adjudication sheet's separate verdict field; the repaired evaluator is not treated as ground truth."
+ ],
+ "manifest_counts": {
+  "by_provenance": {
+   "natural_model_output": 1950
+  },
+  "candidates": 1950,
+  "tasks": 81
+ },
+ "manifest_exclusions": {
+  "/home/yichen/workspace/TritonAreana/generated_code:unlabelled_file_outside_model_method_layout": 3307,
+  "natural:first_case_input_numel_above_limit": 1469,
+  "natural:task_not_in_selected_suites": 76
+ },
+ "outcome_categories": {
+  "legacy": {
+   "natural_model_output": {
+    "accepted": 708,
+    "comparison_error": 16,
+    "compile_error": 249,
+    "evaluator_error": 29,
+    "output_count": 42,
+    "process_crash": 14,
+    "runtime_error": 681,
+    "timeout": 3,
+    "tolerance": 208
+   }
+  },
+  "pr6": {
+   "natural_model_output": {
+    "accepted": 658,
+    "compile_error": 249,
+    "evaluator_error": 29,
+    "non_tensor_output": 9,
+    "nonfinite": 19,
+    "output_count": 42,
+    "process_crash": 13,
+    "runtime_error": 682,
+    "timeout": 3,
+    "tolerance": 227,
+    "wrong_shape": 19
+   }
+  },
+  "repaired": {
+   "natural_model_output": {
+    "accepted": 658,
+    "compile_error": 249,
+    "evaluator_error": 29,
+    "integer_exactness": 3,
+    "non_tensor_output": 9,
+    "nonfinite": 21,
+    "output_count": 42,
+    "process_crash": 14,
+    "runtime_error": 681,
+    "timeout": 3,
+    "tolerance": 222,
+    "wrong_shape": 19
+   }
+  }
+ },
+ "pairwise": {
+  "legacy->pr6": {
+   "natural_model_output": {
+    "by_cause": {
+     "candidate_input_mutation": {
+      "newer_accepts_only": 1
+     },
+     "large_error_not_reproduced": {
+      "newer_accepts_only": 1
+     },
+     "non_tensor_output": {
+      "older_accepts_only": 2
+     },
+     "nondeterministic_reference": {
+      "older_accepts_only": 25
+     },
+     "nonfinite": {
+      "older_accepts_only": 7
+     },
+     "shared_input_aliasing": {
+      "newer_accepts_only": 2,
+      "older_accepts_only": 16
+     },
+     "tolerance_only": {
+      "older_accepts_only": 1
+     },
+     "wrong_shape_broadcast": {
+      "older_accepts_only": 3
+     }
+    },
+    "table": {
+     "both_accept": 654,
+     "both_reject": 1238,
+     "newer_accepts_only": 4,
+     "older_accepts_only": 54,
+     "unscored": 0
+    }
+   }
+  },
+  "legacy->repaired": {
+   "natural_model_output": {
+    "by_cause": {
+     "candidate_input_mutation": {
+      "newer_accepts_only": 1
+     },
+     "large_error_not_reproduced": {
+      "newer_accepts_only": 1
+     },
+     "non_tensor_output": {
+      "older_accepts_only": 2
+     },
+     "nondeterministic_reference": {
+      "older_accepts_only": 25
+     },
+     "nonfinite": {
+      "older_accepts_only": 8
+     },
+     "shared_input_aliasing": {
+      "newer_accepts_only": 2,
+      "older_accepts_only": 16
+     },
+     "wrong_shape_broadcast": {
+      "older_accepts_only": 3
+     }
+    },
+    "table": {
+     "both_accept": 654,
+     "both_reject": 1238,
+     "newer_accepts_only": 4,
+     "older_accepts_only": 54,
+     "unscored": 0
+    }
+   }
+  },
+  "pr6->repaired": {
+   "natural_model_output": {
+    "by_cause": {},
+    "table": {
+     "both_accept": 658,
+     "both_reject": 1292,
+     "newer_accepts_only": 0,
+     "older_accepts_only": 0,
+     "unscored": 0
+    }
+   }
+  }
+ },
+ "probe_outcomes": [],
+ "ranking_sensitivity": {
+  "tritonareana": {
+   "legacy->pr6": {
+    "method": {
+     "excluded_unrecorded_model_candidates": 0,
+     "kendall": {
+      "concordant": 6,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 6,
+      "systems": 4,
+      "tau_b": 1.0,
+      "tied_in_both": 0,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 0
+     },
+     "max_abs_rank_change": 0.0,
+     "systems": {
+      "alphaevolve": {
+       "newer": {
+        "accepted": 218,
+        "rate": 0.299039780521262,
+        "slots": 729,
+        "submitted": 597,
+        "tasks": 81,
+        "units": 9
+       },
+       "older": {
+        "accepted": 235,
+        "rate": 0.3223593964334705,
+        "slots": 729,
+        "submitted": 597,
+        "tasks": 81,
+        "units": 9
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "geak": {
+       "newer": {
+        "accepted": 121,
+        "rate": 0.21340388007054673,
+        "slots": 567,
+        "submitted": 408,
+        "tasks": 81,
+        "units": 7
+       },
+       "older": {
+        "accepted": 129,
+        "rate": 0.2275132275132275,
+        "slots": 567,
+        "submitted": 408,
+        "tasks": 81,
+        "units": 7
+       },
+       "rank_change": 0.0,
+       "rank_newer": 4.0,
+       "rank_older": 4.0
+      },
+      "leader": {
+       "newer": {
+        "accepted": 101,
+        "rate": 0.24938271604938272,
+        "slots": 405,
+        "submitted": 342,
+        "tasks": 81,
+        "units": 5
+       },
+       "older": {
+        "accepted": 115,
+        "rate": 0.2839506172839506,
+        "slots": 405,
+        "submitted": 342,
+        "tasks": 81,
+        "units": 5
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.0,
+       "rank_older": 3.0
+      },
+      "oneshot": {
+       "newer": {
+        "accepted": 218,
+        "rate": 0.33641975308641975,
+        "slots": 648,
+        "submitted": 603,
+        "tasks": 81,
+        "units": 8
+       },
+       "older": {
+        "accepted": 229,
+        "rate": 0.3533950617283951,
+        "slots": 648,
+        "submitted": 603,
+        "tasks": 81,
+        "units": 8
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      }
+     },
+     "task_universe": 81
+    },
+    "model": {
+     "excluded_unrecorded_model_candidates": 75,
+     "kendall": {
+      "concordant": 35,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 36,
+      "systems": 9,
+      "tau_b": 0.9860132971832692,
+      "tied_in_both": 0,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 1
+     },
+     "max_abs_rank_change": 0.5,
+     "systems": {
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+       "newer": {
+        "accepted": 75,
+        "rate": 0.30864197530864196,
+        "slots": 243,
+        "submitted": 207,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 83,
+        "rate": 0.34156378600823045,
+        "slots": 243,
+        "submitted": 207,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 4.0,
+       "rank_older": 4.0
+      },
+      "claude-haiku-4-5-20251001": {
+       "newer": {
+        "accepted": 90,
+        "rate": 0.37037037037037035,
+        "slots": 243,
+        "submitted": 229,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 92,
+        "rate": 0.3786008230452675,
+        "slots": 243,
+        "submitted": 229,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.0,
+       "rank_older": 3.0
+      },
+      "claude-sonnet-4-20250514": {
+       "newer": {
+        "accepted": 127,
+        "rate": 0.39197530864197533,
+        "slots": 324,
+        "submitted": 238,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 136,
+        "rate": 0.41975308641975306,
+        "slots": 324,
+        "submitted": 238,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "deepseek-chat": {
+       "newer": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 148,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 48,
+        "rate": 0.14814814814814814,
+        "slots": 324,
+        "submitted": 148,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.5,
+       "rank_newer": 7.5,
+       "rank_older": 8.0
+      },
+      "gemini-1.5-pro": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.0,
+       "rank_older": 9.0
+      },
+      "gemini-2.5-pro": {
+       "newer": {
+        "accepted": 33,
+        "rate": 0.2037037037037037,
+        "slots": 162,
+        "submitted": 115,
+        "tasks": 81,
+        "units": 2
+       },
+       "older": {
+        "accepted": 37,
+        "rate": 0.22839506172839505,
+        "slots": 162,
+        "submitted": 115,
+        "tasks": 81,
+        "units": 2
+       },
+       "rank_change": 0.0,
+       "rank_newer": 6.0,
+       "rank_older": 6.0
+      },
+      "gpt-4o": {
+       "newer": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 310,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 49,
+        "rate": 0.15123456790123457,
+        "slots": 324,
+        "submitted": 310,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": -0.5,
+       "rank_newer": 7.5,
+       "rank_older": 7.0
+      },
+      "gpt-5": {
+       "newer": {
+        "accepted": 129,
+        "rate": 0.5308641975308642,
+        "slots": 243,
+        "submitted": 237,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 132,
+        "rate": 0.5432098765432098,
+        "slots": 243,
+        "submitted": 237,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": {
+       "newer": {
+        "accepted": 83,
+        "rate": 0.25617283950617287,
+        "slots": 324,
+        "submitted": 312,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 89,
+        "rate": 0.27469135802469136,
+        "slots": 324,
+        "submitted": 312,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 5.0,
+       "rank_older": 5.0
+      }
+     },
+     "task_universe": 81
+    },
+    "model_method": {
+     "excluded_unrecorded_model_candidates": 75,
+     "kendall": {
+      "concordant": 357,
+      "discordant": 4,
+      "order_flips": [
+       [
+        "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|geak",
+        "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|leader"
+       ],
+       [
+        "claude-sonnet-4-20250514|geak",
+        "gpt-4o|geak"
+       ],
+       [
+        "gemini-1.5-pro|alphaevolve",
+        "gemini-2.5-pro|alphaevolve"
+       ],
+       [
+        "gemini-2.5-pro|oneshot",
+        "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|alphaevolve"
+       ]
+      ],
+      "pairs": 378,
+      "systems": 28,
+      "tau_b": 0.9566395663956639,
+      "tied_in_both": 1,
+      "tied_only_in_first": 8,
+      "tied_only_in_second": 8
+     },
+     "max_abs_rank_change": 3.0,
+     "systems": {
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|alphaevolve": {
+       "newer": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 51,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 51,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -0.5,
+       "rank_newer": 14.0,
+       "rank_older": 13.5
+      },
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|geak": {
+       "newer": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.5,
+       "rank_newer": 16.5,
+       "rank_older": 15.0
+      },
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|oneshot": {
+       "newer": {
+        "accepted": 33,
+        "rate": 0.4074074074074074,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -0.5,
+       "rank_newer": 8.0,
+       "rank_older": 7.5
+      },
+      "claude-haiku-4-5-20251001|alphaevolve": {
+       "newer": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 6.5,
+       "rank_older": 7.5
+      },
+      "claude-haiku-4-5-20251001|geak": {
+       "newer": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.5,
+       "rank_older": 9.5
+      },
+      "claude-haiku-4-5-20251001|oneshot": {
+       "newer": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.5,
+       "rank_older": 9.5
+      },
+      "claude-sonnet-4-20250514|alphaevolve": {
+       "newer": {
+        "accepted": 45,
+        "rate": 0.5555555555555556,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 48,
+        "rate": 0.5925925925925926,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "claude-sonnet-4-20250514|geak": {
+       "newer": {
+        "accepted": 8,
+        "rate": 0.09876543209876543,
+        "slots": 81,
+        "submitted": 14,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 14,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 25.0,
+       "rank_older": 26.0
+      },
+      "claude-sonnet-4-20250514|leader": {
+       "newer": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 70,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 37,
+        "rate": 0.4567901234567901,
+        "slots": 81,
+        "submitted": 70,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.0,
+       "rank_newer": 6.5,
+       "rank_older": 5.5
+      },
+      "claude-sonnet-4-20250514|oneshot": {
+       "newer": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 42,
+        "rate": 0.5185185185185185,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -0.5,
+       "rank_newer": 3.5,
+       "rank_older": 3.0
+      },
+      "deepseek-chat|alphaevolve": {
+       "newer": {
+        "accepted": 6,
+        "rate": 0.07407407407407407,
+        "slots": 81,
+        "submitted": 26,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 7,
+        "rate": 0.08641975308641975,
+        "slots": 81,
+        "submitted": 26,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 27.0,
+       "rank_older": 27.0
+      },
+      "deepseek-chat|geak": {
+       "newer": {
+        "accepted": 3,
+        "rate": 0.037037037037037035,
+        "slots": 81,
+        "submitted": 4,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 3,
+        "rate": 0.037037037037037035,
+        "slots": 81,
+        "submitted": 4,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 28.0,
+       "rank_older": 28.0
+      },
+      "deepseek-chat|leader": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 43,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 14,
+        "rate": 0.1728395061728395,
+        "slots": 81,
+        "submitted": 43,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.0,
+       "rank_newer": 21.0,
+       "rank_older": 20.0
+      },
+      "deepseek-chat|oneshot": {
+       "newer": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 12.5,
+       "rank_older": 13.5
+      },
+      "gemini-1.5-pro|alphaevolve": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 3.0,
+       "rank_newer": 21.0,
+       "rank_older": 24.0
+      },
+      "gemini-2.5-pro|alphaevolve": {
+       "newer": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 53,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 12,
+        "rate": 0.14814814814814814,
+        "slots": 81,
+        "submitted": 53,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -2.0,
+       "rank_newer": 23.5,
+       "rank_older": 21.5
+      },
+      "gemini-2.5-pro|oneshot": {
+       "newer": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 62,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 25,
+        "rate": 0.30864197530864196,
+        "slots": 81,
+        "submitted": 62,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 11.0,
+       "rank_older": 12.0
+      },
+      "gpt-4o|alphaevolve": {
+       "newer": {
+        "accepted": 16,
+        "rate": 0.19753086419753085,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 17,
+        "rate": 0.20987654320987653,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 19.0,
+       "rank_older": 19.0
+      },
+      "gpt-4o|geak": {
+       "newer": {
+        "accepted": 7,
+        "rate": 0.08641975308641975,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -2.0,
+       "rank_newer": 26.0,
+       "rank_older": 24.0
+      },
+      "gpt-4o|leader": {
+       "newer": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 23.5,
+       "rank_older": 24.0
+      },
+      "gpt-4o|oneshot": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 12,
+        "rate": 0.14814814814814814,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 21.0,
+       "rank_older": 21.5
+      },
+      "gpt-5|alphaevolve": {
+       "newer": {
+        "accepted": 53,
+        "rate": 0.654320987654321,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 55,
+        "rate": 0.6790123456790124,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      },
+      "gpt-5|geak": {
+       "newer": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 37,
+        "rate": 0.4567901234567901,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 5.0,
+       "rank_older": 5.5
+      },
+      "gpt-5|oneshot": {
+       "newer": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 3.5,
+       "rank_older": 4.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|alphaevolve": {
+       "newer": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 26,
+        "rate": 0.32098765432098764,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.5,
+       "rank_newer": 12.5,
+       "rank_older": 11.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|geak": {
+       "newer": {
+        "accepted": 19,
+        "rate": 0.2345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 19,
+        "rate": 0.2345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 18.0,
+       "rank_older": 18.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|leader": {
+       "newer": {
+        "accepted": 21,
+        "rate": 0.25925925925925924,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.5,
+       "rank_newer": 15.0,
+       "rank_older": 16.5
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|oneshot": {
+       "newer": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 16.5,
+       "rank_older": 16.5
+      }
+     },
+     "task_universe": 81
+    }
+   },
+   "legacy->repaired": {
+    "method": {
+     "bootstrap": {
+      "resamples": 1000,
+      "seed": 0,
+      "tau_b_p2_5": 0.6666666666666666,
+      "tau_b_p97_5": 1.0,
+      "unit": "task",
+      "valid": 1000
+     },
+     "excluded_unrecorded_model_candidates": 0,
+     "kendall": {
+      "concordant": 6,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 6,
+      "systems": 4,
+      "tau_b": 1.0,
+      "tied_in_both": 0,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 0
+     },
+     "max_abs_rank_change": 0.0,
+     "systems": {
+      "alphaevolve": {
+       "newer": {
+        "accepted": 218,
+        "rate": 0.299039780521262,
+        "slots": 729,
+        "submitted": 597,
+        "tasks": 81,
+        "units": 9
+       },
+       "older": {
+        "accepted": 235,
+        "rate": 0.3223593964334705,
+        "slots": 729,
+        "submitted": 597,
+        "tasks": 81,
+        "units": 9
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "geak": {
+       "newer": {
+        "accepted": 121,
+        "rate": 0.21340388007054673,
+        "slots": 567,
+        "submitted": 408,
+        "tasks": 81,
+        "units": 7
+       },
+       "older": {
+        "accepted": 129,
+        "rate": 0.2275132275132275,
+        "slots": 567,
+        "submitted": 408,
+        "tasks": 81,
+        "units": 7
+       },
+       "rank_change": 0.0,
+       "rank_newer": 4.0,
+       "rank_older": 4.0
+      },
+      "leader": {
+       "newer": {
+        "accepted": 101,
+        "rate": 0.24938271604938272,
+        "slots": 405,
+        "submitted": 342,
+        "tasks": 81,
+        "units": 5
+       },
+       "older": {
+        "accepted": 115,
+        "rate": 0.2839506172839506,
+        "slots": 405,
+        "submitted": 342,
+        "tasks": 81,
+        "units": 5
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.0,
+       "rank_older": 3.0
+      },
+      "oneshot": {
+       "newer": {
+        "accepted": 218,
+        "rate": 0.33641975308641975,
+        "slots": 648,
+        "submitted": 603,
+        "tasks": 81,
+        "units": 8
+       },
+       "older": {
+        "accepted": 229,
+        "rate": 0.3533950617283951,
+        "slots": 648,
+        "submitted": 603,
+        "tasks": 81,
+        "units": 8
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      }
+     },
+     "task_universe": 81
+    },
+    "model": {
+     "bootstrap": {
+      "resamples": 1000,
+      "seed": 0,
+      "tau_b_p2_5": 0.8333333333333334,
+      "tau_b_p97_5": 1.0,
+      "unit": "task",
+      "valid": 1000
+     },
+     "excluded_unrecorded_model_candidates": 75,
+     "kendall": {
+      "concordant": 35,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 36,
+      "systems": 9,
+      "tau_b": 0.9860132971832692,
+      "tied_in_both": 0,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 1
+     },
+     "max_abs_rank_change": 0.5,
+     "systems": {
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+       "newer": {
+        "accepted": 75,
+        "rate": 0.30864197530864196,
+        "slots": 243,
+        "submitted": 207,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 83,
+        "rate": 0.34156378600823045,
+        "slots": 243,
+        "submitted": 207,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 4.0,
+       "rank_older": 4.0
+      },
+      "claude-haiku-4-5-20251001": {
+       "newer": {
+        "accepted": 90,
+        "rate": 0.37037037037037035,
+        "slots": 243,
+        "submitted": 229,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 92,
+        "rate": 0.3786008230452675,
+        "slots": 243,
+        "submitted": 229,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.0,
+       "rank_older": 3.0
+      },
+      "claude-sonnet-4-20250514": {
+       "newer": {
+        "accepted": 127,
+        "rate": 0.39197530864197533,
+        "slots": 324,
+        "submitted": 238,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 136,
+        "rate": 0.41975308641975306,
+        "slots": 324,
+        "submitted": 238,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "deepseek-chat": {
+       "newer": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 148,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 48,
+        "rate": 0.14814814814814814,
+        "slots": 324,
+        "submitted": 148,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.5,
+       "rank_newer": 7.5,
+       "rank_older": 8.0
+      },
+      "gemini-1.5-pro": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.0,
+       "rank_older": 9.0
+      },
+      "gemini-2.5-pro": {
+       "newer": {
+        "accepted": 33,
+        "rate": 0.2037037037037037,
+        "slots": 162,
+        "submitted": 115,
+        "tasks": 81,
+        "units": 2
+       },
+       "older": {
+        "accepted": 37,
+        "rate": 0.22839506172839505,
+        "slots": 162,
+        "submitted": 115,
+        "tasks": 81,
+        "units": 2
+       },
+       "rank_change": 0.0,
+       "rank_newer": 6.0,
+       "rank_older": 6.0
+      },
+      "gpt-4o": {
+       "newer": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 310,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 49,
+        "rate": 0.15123456790123457,
+        "slots": 324,
+        "submitted": 310,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": -0.5,
+       "rank_newer": 7.5,
+       "rank_older": 7.0
+      },
+      "gpt-5": {
+       "newer": {
+        "accepted": 129,
+        "rate": 0.5308641975308642,
+        "slots": 243,
+        "submitted": 237,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 132,
+        "rate": 0.5432098765432098,
+        "slots": 243,
+        "submitted": 237,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": {
+       "newer": {
+        "accepted": 83,
+        "rate": 0.25617283950617287,
+        "slots": 324,
+        "submitted": 312,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 89,
+        "rate": 0.27469135802469136,
+        "slots": 324,
+        "submitted": 312,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 5.0,
+       "rank_older": 5.0
+      }
+     },
+     "task_universe": 81
+    },
+    "model_method": {
+     "bootstrap": {
+      "resamples": 1000,
+      "seed": 0,
+      "tau_b_p2_5": 0.8837416033341694,
+      "tau_b_p97_5": 0.982525612235873,
+      "unit": "task",
+      "valid": 1000
+     },
+     "excluded_unrecorded_model_candidates": 75,
+     "kendall": {
+      "concordant": 357,
+      "discordant": 4,
+      "order_flips": [
+       [
+        "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|geak",
+        "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|leader"
+       ],
+       [
+        "claude-sonnet-4-20250514|geak",
+        "gpt-4o|geak"
+       ],
+       [
+        "gemini-1.5-pro|alphaevolve",
+        "gemini-2.5-pro|alphaevolve"
+       ],
+       [
+        "gemini-2.5-pro|oneshot",
+        "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|alphaevolve"
+       ]
+      ],
+      "pairs": 378,
+      "systems": 28,
+      "tau_b": 0.9566395663956639,
+      "tied_in_both": 1,
+      "tied_only_in_first": 8,
+      "tied_only_in_second": 8
+     },
+     "max_abs_rank_change": 3.0,
+     "systems": {
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|alphaevolve": {
+       "newer": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 51,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 51,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -0.5,
+       "rank_newer": 14.0,
+       "rank_older": 13.5
+      },
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|geak": {
+       "newer": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.5,
+       "rank_newer": 16.5,
+       "rank_older": 15.0
+      },
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|oneshot": {
+       "newer": {
+        "accepted": 33,
+        "rate": 0.4074074074074074,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -0.5,
+       "rank_newer": 8.0,
+       "rank_older": 7.5
+      },
+      "claude-haiku-4-5-20251001|alphaevolve": {
+       "newer": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 6.5,
+       "rank_older": 7.5
+      },
+      "claude-haiku-4-5-20251001|geak": {
+       "newer": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.5,
+       "rank_older": 9.5
+      },
+      "claude-haiku-4-5-20251001|oneshot": {
+       "newer": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.5,
+       "rank_older": 9.5
+      },
+      "claude-sonnet-4-20250514|alphaevolve": {
+       "newer": {
+        "accepted": 45,
+        "rate": 0.5555555555555556,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 48,
+        "rate": 0.5925925925925926,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "claude-sonnet-4-20250514|geak": {
+       "newer": {
+        "accepted": 8,
+        "rate": 0.09876543209876543,
+        "slots": 81,
+        "submitted": 14,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 14,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 25.0,
+       "rank_older": 26.0
+      },
+      "claude-sonnet-4-20250514|leader": {
+       "newer": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 70,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 37,
+        "rate": 0.4567901234567901,
+        "slots": 81,
+        "submitted": 70,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.0,
+       "rank_newer": 6.5,
+       "rank_older": 5.5
+      },
+      "claude-sonnet-4-20250514|oneshot": {
+       "newer": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 42,
+        "rate": 0.5185185185185185,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -0.5,
+       "rank_newer": 3.5,
+       "rank_older": 3.0
+      },
+      "deepseek-chat|alphaevolve": {
+       "newer": {
+        "accepted": 6,
+        "rate": 0.07407407407407407,
+        "slots": 81,
+        "submitted": 26,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 7,
+        "rate": 0.08641975308641975,
+        "slots": 81,
+        "submitted": 26,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 27.0,
+       "rank_older": 27.0
+      },
+      "deepseek-chat|geak": {
+       "newer": {
+        "accepted": 3,
+        "rate": 0.037037037037037035,
+        "slots": 81,
+        "submitted": 4,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 3,
+        "rate": 0.037037037037037035,
+        "slots": 81,
+        "submitted": 4,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 28.0,
+       "rank_older": 28.0
+      },
+      "deepseek-chat|leader": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 43,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 14,
+        "rate": 0.1728395061728395,
+        "slots": 81,
+        "submitted": 43,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.0,
+       "rank_newer": 21.0,
+       "rank_older": 20.0
+      },
+      "deepseek-chat|oneshot": {
+       "newer": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 12.5,
+       "rank_older": 13.5
+      },
+      "gemini-1.5-pro|alphaevolve": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 3.0,
+       "rank_newer": 21.0,
+       "rank_older": 24.0
+      },
+      "gemini-2.5-pro|alphaevolve": {
+       "newer": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 53,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 12,
+        "rate": 0.14814814814814814,
+        "slots": 81,
+        "submitted": 53,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -2.0,
+       "rank_newer": 23.5,
+       "rank_older": 21.5
+      },
+      "gemini-2.5-pro|oneshot": {
+       "newer": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 62,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 25,
+        "rate": 0.30864197530864196,
+        "slots": 81,
+        "submitted": 62,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.0,
+       "rank_newer": 11.0,
+       "rank_older": 12.0
+      },
+      "gpt-4o|alphaevolve": {
+       "newer": {
+        "accepted": 16,
+        "rate": 0.19753086419753085,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 17,
+        "rate": 0.20987654320987653,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 19.0,
+       "rank_older": 19.0
+      },
+      "gpt-4o|geak": {
+       "newer": {
+        "accepted": 7,
+        "rate": 0.08641975308641975,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -2.0,
+       "rank_newer": 26.0,
+       "rank_older": 24.0
+      },
+      "gpt-4o|leader": {
+       "newer": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 23.5,
+       "rank_older": 24.0
+      },
+      "gpt-4o|oneshot": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 12,
+        "rate": 0.14814814814814814,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 21.0,
+       "rank_older": 21.5
+      },
+      "gpt-5|alphaevolve": {
+       "newer": {
+        "accepted": 53,
+        "rate": 0.654320987654321,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 55,
+        "rate": 0.6790123456790124,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      },
+      "gpt-5|geak": {
+       "newer": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 37,
+        "rate": 0.4567901234567901,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 5.0,
+       "rank_older": 5.5
+      },
+      "gpt-5|oneshot": {
+       "newer": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.5,
+       "rank_newer": 3.5,
+       "rank_older": 4.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|alphaevolve": {
+       "newer": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 26,
+        "rate": 0.32098765432098764,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": -1.5,
+       "rank_newer": 12.5,
+       "rank_older": 11.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|geak": {
+       "newer": {
+        "accepted": 19,
+        "rate": 0.2345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 19,
+        "rate": 0.2345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 18.0,
+       "rank_older": 18.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|leader": {
+       "newer": {
+        "accepted": 21,
+        "rate": 0.25925925925925924,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 1.5,
+       "rank_newer": 15.0,
+       "rank_older": 16.5
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|oneshot": {
+       "newer": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 16.5,
+       "rank_older": 16.5
+      }
+     },
+     "task_universe": 81
+    }
+   },
+   "pr6->repaired": {
+    "method": {
+     "excluded_unrecorded_model_candidates": 0,
+     "kendall": {
+      "concordant": 6,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 6,
+      "systems": 4,
+      "tau_b": 1.0,
+      "tied_in_both": 0,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 0
+     },
+     "max_abs_rank_change": 0.0,
+     "systems": {
+      "alphaevolve": {
+       "newer": {
+        "accepted": 218,
+        "rate": 0.299039780521262,
+        "slots": 729,
+        "submitted": 597,
+        "tasks": 81,
+        "units": 9
+       },
+       "older": {
+        "accepted": 218,
+        "rate": 0.299039780521262,
+        "slots": 729,
+        "submitted": 597,
+        "tasks": 81,
+        "units": 9
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "geak": {
+       "newer": {
+        "accepted": 121,
+        "rate": 0.21340388007054673,
+        "slots": 567,
+        "submitted": 408,
+        "tasks": 81,
+        "units": 7
+       },
+       "older": {
+        "accepted": 121,
+        "rate": 0.21340388007054673,
+        "slots": 567,
+        "submitted": 408,
+        "tasks": 81,
+        "units": 7
+       },
+       "rank_change": 0.0,
+       "rank_newer": 4.0,
+       "rank_older": 4.0
+      },
+      "leader": {
+       "newer": {
+        "accepted": 101,
+        "rate": 0.24938271604938272,
+        "slots": 405,
+        "submitted": 342,
+        "tasks": 81,
+        "units": 5
+       },
+       "older": {
+        "accepted": 101,
+        "rate": 0.24938271604938272,
+        "slots": 405,
+        "submitted": 342,
+        "tasks": 81,
+        "units": 5
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.0,
+       "rank_older": 3.0
+      },
+      "oneshot": {
+       "newer": {
+        "accepted": 218,
+        "rate": 0.33641975308641975,
+        "slots": 648,
+        "submitted": 603,
+        "tasks": 81,
+        "units": 8
+       },
+       "older": {
+        "accepted": 218,
+        "rate": 0.33641975308641975,
+        "slots": 648,
+        "submitted": 603,
+        "tasks": 81,
+        "units": 8
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      }
+     },
+     "task_universe": 81
+    },
+    "model": {
+     "excluded_unrecorded_model_candidates": 75,
+     "kendall": {
+      "concordant": 35,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 36,
+      "systems": 9,
+      "tau_b": 1.0,
+      "tied_in_both": 1,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 0
+     },
+     "max_abs_rank_change": 0.0,
+     "systems": {
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": {
+       "newer": {
+        "accepted": 75,
+        "rate": 0.30864197530864196,
+        "slots": 243,
+        "submitted": 207,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 75,
+        "rate": 0.30864197530864196,
+        "slots": 243,
+        "submitted": 207,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 4.0,
+       "rank_older": 4.0
+      },
+      "claude-haiku-4-5-20251001": {
+       "newer": {
+        "accepted": 90,
+        "rate": 0.37037037037037035,
+        "slots": 243,
+        "submitted": 229,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 90,
+        "rate": 0.37037037037037035,
+        "slots": 243,
+        "submitted": 229,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.0,
+       "rank_older": 3.0
+      },
+      "claude-sonnet-4-20250514": {
+       "newer": {
+        "accepted": 127,
+        "rate": 0.39197530864197533,
+        "slots": 324,
+        "submitted": 238,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 127,
+        "rate": 0.39197530864197533,
+        "slots": 324,
+        "submitted": 238,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "deepseek-chat": {
+       "newer": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 148,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 148,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 7.5,
+       "rank_older": 7.5
+      },
+      "gemini-1.5-pro": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.0,
+       "rank_older": 9.0
+      },
+      "gemini-2.5-pro": {
+       "newer": {
+        "accepted": 33,
+        "rate": 0.2037037037037037,
+        "slots": 162,
+        "submitted": 115,
+        "tasks": 81,
+        "units": 2
+       },
+       "older": {
+        "accepted": 33,
+        "rate": 0.2037037037037037,
+        "slots": 162,
+        "submitted": 115,
+        "tasks": 81,
+        "units": 2
+       },
+       "rank_change": 0.0,
+       "rank_newer": 6.0,
+       "rank_older": 6.0
+      },
+      "gpt-4o": {
+       "newer": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 310,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 42,
+        "rate": 0.12962962962962962,
+        "slots": 324,
+        "submitted": 310,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 7.5,
+       "rank_older": 7.5
+      },
+      "gpt-5": {
+       "newer": {
+        "accepted": 129,
+        "rate": 0.5308641975308642,
+        "slots": 243,
+        "submitted": 237,
+        "tasks": 81,
+        "units": 3
+       },
+       "older": {
+        "accepted": 129,
+        "rate": 0.5308641975308642,
+        "slots": 243,
+        "submitted": 237,
+        "tasks": 81,
+        "units": 3
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": {
+       "newer": {
+        "accepted": 83,
+        "rate": 0.25617283950617287,
+        "slots": 324,
+        "submitted": 312,
+        "tasks": 81,
+        "units": 4
+       },
+       "older": {
+        "accepted": 83,
+        "rate": 0.25617283950617287,
+        "slots": 324,
+        "submitted": 312,
+        "tasks": 81,
+        "units": 4
+       },
+       "rank_change": 0.0,
+       "rank_newer": 5.0,
+       "rank_older": 5.0
+      }
+     },
+     "task_universe": 81
+    },
+    "model_method": {
+     "excluded_unrecorded_model_candidates": 75,
+     "kendall": {
+      "concordant": 369,
+      "discordant": 0,
+      "order_flips": [],
+      "pairs": 378,
+      "systems": 28,
+      "tau_b": 1.0,
+      "tied_in_both": 9,
+      "tied_only_in_first": 0,
+      "tied_only_in_second": 0
+     },
+     "max_abs_rank_change": 0.0,
+     "systems": {
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|alphaevolve": {
+       "newer": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 51,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 22,
+        "rate": 0.2716049382716049,
+        "slots": 81,
+        "submitted": 51,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 14.0,
+       "rank_older": 14.0
+      },
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|geak": {
+       "newer": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 16.5,
+       "rank_older": 16.5
+      },
+      "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8|oneshot": {
+       "newer": {
+        "accepted": 33,
+        "rate": 0.4074074074074074,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 33,
+        "rate": 0.4074074074074074,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 8.0,
+       "rank_older": 8.0
+      },
+      "claude-haiku-4-5-20251001|alphaevolve": {
+       "newer": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 6.5,
+       "rank_older": 6.5
+      },
+      "claude-haiku-4-5-20251001|geak": {
+       "newer": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.5,
+       "rank_older": 9.5
+      },
+      "claude-haiku-4-5-20251001|oneshot": {
+       "newer": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 28,
+        "rate": 0.345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 9.5,
+       "rank_older": 9.5
+      },
+      "claude-sonnet-4-20250514|alphaevolve": {
+       "newer": {
+        "accepted": 45,
+        "rate": 0.5555555555555556,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 45,
+        "rate": 0.5555555555555556,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 2.0,
+       "rank_older": 2.0
+      },
+      "claude-sonnet-4-20250514|geak": {
+       "newer": {
+        "accepted": 8,
+        "rate": 0.09876543209876543,
+        "slots": 81,
+        "submitted": 14,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 8,
+        "rate": 0.09876543209876543,
+        "slots": 81,
+        "submitted": 14,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 25.0,
+       "rank_older": 25.0
+      },
+      "claude-sonnet-4-20250514|leader": {
+       "newer": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 70,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 34,
+        "rate": 0.41975308641975306,
+        "slots": 81,
+        "submitted": 70,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 6.5,
+       "rank_older": 6.5
+      },
+      "claude-sonnet-4-20250514|oneshot": {
+       "newer": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 76,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.5,
+       "rank_older": 3.5
+      },
+      "deepseek-chat|alphaevolve": {
+       "newer": {
+        "accepted": 6,
+        "rate": 0.07407407407407407,
+        "slots": 81,
+        "submitted": 26,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 6,
+        "rate": 0.07407407407407407,
+        "slots": 81,
+        "submitted": 26,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 27.0,
+       "rank_older": 27.0
+      },
+      "deepseek-chat|geak": {
+       "newer": {
+        "accepted": 3,
+        "rate": 0.037037037037037035,
+        "slots": 81,
+        "submitted": 4,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 3,
+        "rate": 0.037037037037037035,
+        "slots": 81,
+        "submitted": 4,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 28.0,
+       "rank_older": 28.0
+      },
+      "deepseek-chat|leader": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 43,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 43,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 21.0,
+       "rank_older": 21.0
+      },
+      "deepseek-chat|oneshot": {
+       "newer": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 75,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 12.5,
+       "rank_older": 12.5
+      },
+      "gemini-1.5-pro|alphaevolve": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 21.0,
+       "rank_older": 21.0
+      },
+      "gemini-2.5-pro|alphaevolve": {
+       "newer": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 53,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 53,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 23.5,
+       "rank_older": 23.5
+      },
+      "gemini-2.5-pro|oneshot": {
+       "newer": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 62,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 24,
+        "rate": 0.2962962962962963,
+        "slots": 81,
+        "submitted": 62,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 11.0,
+       "rank_older": 11.0
+      },
+      "gpt-4o|alphaevolve": {
+       "newer": {
+        "accepted": 16,
+        "rate": 0.19753086419753085,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 16,
+        "rate": 0.19753086419753085,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 19.0,
+       "rank_older": 19.0
+      },
+      "gpt-4o|geak": {
+       "newer": {
+        "accepted": 7,
+        "rate": 0.08641975308641975,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 7,
+        "rate": 0.08641975308641975,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 26.0,
+       "rank_older": 26.0
+      },
+      "gpt-4o|leader": {
+       "newer": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 9,
+        "rate": 0.1111111111111111,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 23.5,
+       "rank_older": 23.5
+      },
+      "gpt-4o|oneshot": {
+       "newer": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 10,
+        "rate": 0.12345679012345678,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 21.0,
+       "rank_older": 21.0
+      },
+      "gpt-5|alphaevolve": {
+       "newer": {
+        "accepted": 53,
+        "rate": 0.654320987654321,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 53,
+        "rate": 0.654320987654321,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 1.0,
+       "rank_older": 1.0
+      },
+      "gpt-5|geak": {
+       "newer": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 36,
+        "rate": 0.4444444444444444,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 5.0,
+       "rank_older": 5.0
+      },
+      "gpt-5|oneshot": {
+       "newer": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 40,
+        "rate": 0.49382716049382713,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 3.5,
+       "rank_older": 3.5
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|alphaevolve": {
+       "newer": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 23,
+        "rate": 0.2839506172839506,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 12.5,
+       "rank_older": 12.5
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|geak": {
+       "newer": {
+        "accepted": 19,
+        "rate": 0.2345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 19,
+        "rate": 0.2345679012345679,
+        "slots": 81,
+        "submitted": 78,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 18.0,
+       "rank_older": 18.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|leader": {
+       "newer": {
+        "accepted": 21,
+        "rate": 0.25925925925925924,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 21,
+        "rate": 0.25925925925925924,
+        "slots": 81,
+        "submitted": 77,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 15.0,
+       "rank_older": 15.0
+      },
+      "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8|oneshot": {
+       "newer": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "older": {
+        "accepted": 20,
+        "rate": 0.24691358024691357,
+        "slots": 81,
+        "submitted": 79,
+        "tasks": 81,
+        "units": 1
+       },
+       "rank_change": 0.0,
+       "rank_newer": 16.5,
+       "rank_older": 16.5
+      }
+     },
+     "task_universe": 81
+    }
+   }
+  }
+ },
+ "revisions": {
+  "legacy": {
+   "commit": "3befd9aebbd14d7c1656ca10f6c4473ec1affcdd",
+   "evaluator_files_sha256": {
+    "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/eval/runner.py": "fe769024850898a29ab2f99fd8845cccf54e99b76070f0382d8c4f21b67d492f",
+    "benchmark/eval/tools.py": "be603b09e182b52ee8520d84bdcf29a9c4a76ab7286ea58d4a682ec0cd653b54"
+   }
+  },
+  "pr6": {
+   "commit": "3ead5b8e48924bdfd0aa4b38a217311a69f17d59",
+   "evaluator_files_sha256": {
+    "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/eval/correctness.py": "e08b48136e0f79b1355a2d7d36a7f8645b73f9e4ac771a988f269acd1f7bf464",
+    "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+    "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+   }
+  },
+  "repaired": {
+   "commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+   "evaluator_files_sha256": {
+    "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/eval/correctness.py": "56c0c89f89af6c792211c562cd6b49cd8c5247a2ae143aa8275e69dbed71df65",
+    "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+    "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+   }
+  }
+ },
+ "schema_version": 1,
+ "scored": {
+  "legacy": {
+   "of": 1950,
+   "scored": 1950
+  },
+  "pr6": {
+   "of": 1950,
+   "scored": 1950
+  },
+  "repaired": {
+   "of": 1950,
+   "scored": 1950
+  }
+ },
+ "spec_file_sha256": "784ad317f67d623d40502f93019448e54dd058d1256ab48c2980444875043521"
+}
