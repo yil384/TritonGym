@@ -15,6 +15,8 @@ from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionErr
 
 
 METHODS = ("dynamic", "fixed", "resampling")
+# Leader-SS is opt-in and dispatched to its shared-session adapter (leader_adapter.py).
+ALL_METHODS = METHODS + ("leader",)
 SYSTEM = (
     "You write Triton GPU kernels for an explicitly specified task. Follow the "
     "public input/output and mutation contract exactly. Tensor allocation and "
@@ -126,6 +128,9 @@ def _quality(candidate):
 
 def run_policy(method, session):
     """Run a bounded starting policy; return a checked selection for finish()."""
+    if method == "leader":
+        from .leader_adapter import run_leader
+        return run_leader(session)
     if method not in METHODS:
         raise ValueError(f"unsupported policy: {method}")
     contract = session.task()
