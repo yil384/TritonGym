@@ -1,8 +1,8 @@
 """Small, explicit baseline policies using the same budgeted session.
 
 These are executable starting policies, not optimized or benchmark-leading
-controllers. Public correctness is available; timing and private feedback are
-not part of this action space.
+controllers. Optional public profiling shares a separately capped tool across
+all methods. Private feedback is never part of this action space.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import json
 import re
 
-from .session import BudgetExceeded, EvaluationError, ModelCallError
+from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionError
 
 
 METHODS = ("dynamic", "fixed", "resampling")
@@ -32,6 +32,19 @@ DYNAMIC_SYSTEM = SYSTEM + (
     'feedback but preserves the best candidate and all consumed resources. '
     'Select ends the run with that checked candidate; stop uses the best checked '
     'candidate. Every response consumes one model call, including invalid actions.'
+)
+PROFILE_SYSTEM = (
+    '\nThis run also enables a bounded public profiling tool for previously '
+    'correct candidates. It checks runtime Triton eligibility and repeated '
+    'correctness, then measures synchronized invocation latency against a pinned '
+    'oracle. This is diagnostic feedback, not an official score. Unstable or '
+    'unqualified timings give no speedup. Profile attempts and all repeated work '
+    'have a separate recorded budget.'
+)
+PROFILE_ACTION = (
+    '\nYou may also return {"action":"profile","candidate_sha256":"an already '
+    'correct checked hash","reason":"why measuring helps"}. This uses one '
+    'profile attempt without restoring any model or correctness-check budget.'
 )
 
 
@@ -74,7 +87,7 @@ def _reject_constant(value):
     raise ValueError("nonfinite_json")
 
 
-def decode_decision(text):
+def decode_decision(text, *, allow_profile=False):
     if not isinstance(text, str) or len(text.encode()) > 1_100_000:
         raise ValueError("invalid_decision_size")
     try:
@@ -88,21 +101,27 @@ def decode_decision(text):
     allowed = {"evaluate": {"action", "code", "reason"},
                "restart": {"action", "reason"}, "stop": {"action", "reason"},
                "select": {"action", "candidate_sha256", "reason"}}
+    if allow_profile:
+        allowed["profile"] = {"action", "candidate_sha256", "reason"}
     if not isinstance(action, str) or action not in allowed or set(decision) - allowed[action]:
         raise ValueError("unknown_action_or_field")
     if not isinstance(decision.get("reason", ""), str) or len(decision.get("reason", "")) > 8192:
         raise ValueError("invalid_reason")
     if action == "evaluate":
         decision["code"] = decode_source(decision.get("code"))
-    if action == "select" and (not isinstance(decision.get("candidate_sha256"), str)
+    if action in {"select", "profile"} and (not isinstance(decision.get("candidate_sha256"), str)
             or re.fullmatch(r"[a-f0-9]{64}", decision["candidate_sha256"]) is None):
         raise ValueError("invalid_candidate_hash")
     return decision
 
 
-def _quality(check):
-    return (bool(check.get("all_correct")),
-            sum(row.get("status") == "correct" for row in check.get("cases", [])))
+def _quality(candidate):
+    check, profile = candidate["check"], candidate.get("profile")
+    invalidated = profile is not None and profile.get("candidate_correctness") is False
+    correct = bool(check.get("all_correct")) and not invalidated
+    qualified = correct and profile is not None and profile["qualified"]
+    return (correct, bool(qualified), profile["speedup_vs_oracle"] if qualified else 0,
+            0 if invalidated else sum(row.get("status") == "correct" for row in check.get("cases", [])))
 
 
 def run_policy(method, session):
@@ -118,6 +137,26 @@ def run_policy(method, session):
     last_feedback = None
     steps = 0
     model_failures = 0
+    profiling = session.profiling_enabled
+
+    def profile_candidate(candidate):
+        nonlocal best, last_feedback
+        try:
+            report = session.profile(candidate)
+        except BudgetExceeded:
+            last_feedback = "profile_budget_exhausted"
+            return False
+        except EvaluationError:
+            return True
+        except SessionError:
+            last_feedback = "profile_requires_a_currently_correct_checked_candidate"
+            return False
+        known[candidate]["profile"] = report
+        best = max(known, key=lambda key: _quality(known[key]))
+        history.append({"candidate_sha256": candidate, "code": known[candidate]["code"],
+                        "check": known[candidate]["check"], "profile": report})
+        last_feedback = None
+        return session.snapshot()["terminal_status"] == "evaluator_error"
 
     def outcome(reason, status="completed", selected=None):
         selected = best if selected is None else selected
@@ -128,8 +167,11 @@ def run_policy(method, session):
     # replenish budgets by restarting or by producing an invalid action.
     while session.snapshot()["remaining"]["model_calls"] > 0:
         remaining = session.snapshot()["remaining"]
+        can_profile = (profiling and session.snapshot()["profiling"]["remaining_calls"] > 0
+                       and any(_quality(candidate)[0] for candidate in known.values()))
         if remaining["evaluation_batches"] < 1 or remaining["individual_case_checks"] < len(contract["cases"]):
-            return outcome("evaluation_budget_exhausted")
+            if method != "dynamic" or not can_profile:
+                return outcome("evaluation_budget_exhausted")
         if method == "resampling":
             prompt, system = original_prompt, SYSTEM
         elif method == "fixed":
@@ -142,8 +184,12 @@ def run_policy(method, session):
         else:
             prompt = json.dumps({"task": contract, "remaining": remaining,
                                  "best_candidate": best, "recent_history": history[-3:],
-                                 "last_response_issue": last_feedback}, sort_keys=True, allow_nan=False)
+                                 "last_response_issue": last_feedback,
+                                 **({"profiling": session.snapshot()["profiling"]} if profiling else {})},
+                                sort_keys=True, allow_nan=False)
             system = DYNAMIC_SYSTEM
+        if profiling:
+            system += PROFILE_SYSTEM + (PROFILE_ACTION if method == "dynamic" else "")
         steps += 1
         try:
             reply = session.model(system, prompt, purpose="decision" if method == "dynamic" else "generate")
@@ -156,7 +202,7 @@ def run_policy(method, session):
         except EvaluationError:
             return outcome("evaluator_unavailable", "evaluator_error")
         try:
-            decision = decode_decision(reply.text) if method == "dynamic" else {
+            decision = decode_decision(reply.text, allow_profile=profiling) if method == "dynamic" else {
                 "action": "evaluate", "code": decode_source(reply.text),
                 "reason": "independent sample" if method == "resampling" else "fixed generate/check/revise schedule",
             }
@@ -178,6 +224,11 @@ def run_policy(method, session):
                 session.record_action("invalid_selection", {"candidate_sha256": selected})
                 continue
             return outcome("policy_selection", selected=selected)
+        if action == "profile":
+            candidate = decision["candidate_sha256"]
+            if profile_candidate(candidate):
+                return outcome("profiler_failed", "evaluator_error")
+            continue
         code = decision["code"]
         try:
             check = session.check(code)
@@ -186,13 +237,22 @@ def run_policy(method, session):
         except EvaluationError:
             return outcome("evaluator_unavailable", "evaluator_error")
         candidate = check["candidate_sha256"]
+        prior = known.get(candidate, {}).get("profile")
         known[candidate] = {"code": code, "check": check}
+        if prior is not None and prior.get("candidate_correctness") is False:
+            known[candidate]["profile"] = prior
         # A repeated source can fail after an earlier pass. Always choose from
         # the latest observations; insertion order gives an explicit first-tie rule.
-        best = max(known, key=lambda key: _quality(known[key]["check"]))
-        history.append({"candidate_sha256": candidate, "code": code, "check": check})
+        best = max(known, key=lambda key: _quality(known[key]))
+        history.append({"candidate_sha256": candidate, **known[candidate]})
         last_feedback = None
         if check["status"] in {"reference_error", "evaluator_error"} or check.get("failure_class") == "evaluator_error":
             return outcome("evaluator_failed", "evaluator_error")
+        if (profiling and method != "dynamic" and _quality(known[candidate])[0]
+                and session.snapshot()["profiling"]["remaining_calls"] > 0):
+            session.record_action("profile", {"candidate_sha256": candidate,
+                                              "reason": "fixed profile-after-correct schedule"})
+            if profile_candidate(candidate):
+                return outcome("profiler_failed", "evaluator_error")
     return outcome("model_calls_failed" if model_failures == steps else "model_budget_exhausted",
                    "model_error" if model_failures == steps and steps else "completed")

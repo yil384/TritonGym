@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 import tempfile
 
+from . import profiling as profile_tools
+
 
 class ReportError(ValueError):
     pass
@@ -166,6 +168,7 @@ def _validate_trace(directory, records, result):
     count = len(identity["public_case_ids"])
     active_model, active_check = None, None
     checks, source_paths, returned_models = {}, {}, set()
+    profiler = profile_tools.TraceValidator(identity, lambda path: _inside_file(directory, path))
     terminal = None
     last_elapsed = 0
 
@@ -194,6 +197,8 @@ def _validate_trace(directory, records, result):
         event = row.get("event")
         if sequence == 0 or sequence == len(records) - 1:
             continue
+        if profiler.active is not None:
+            _require(event == "profile_finished", "overlapping profile and other session events")
         if event == "model_started":
             _require(active_model is None and active_check is None and terminal is None, "overlapping or terminal model attempt")
             reserve("model_calls", 1)
@@ -246,6 +251,7 @@ def _validate_trace(directory, records, result):
             if failure == "evaluator_error":
                 terminal = "evaluator_error"
             checks[candidate] = report
+            profiler.invalidate(candidate)
             active_check = None
         elif event == "check_error":
             _require(active_check is None and active_model is None and terminal is None
@@ -256,6 +262,9 @@ def _validate_trace(directory, records, result):
             usage["evaluation_failures"] += 1
         elif event == "budget_denied":
             resource = row.get("resource")
+            if resource == "profile_calls":
+                profiler.validate_denial(row)
+                continue
             _require(resource in {"model_calls", "evaluation_batches", "individual_case_checks"}, "invalid denied resource")
             expected = count if resource == "individual_case_checks" else 1
             _require(_equal(row.get("required"), expected)
@@ -263,10 +272,17 @@ def _validate_trace(directory, records, result):
         elif event == "action":
             _require(isinstance(row.get("action"), str) and row["action"] and isinstance(row.get("details"), dict),
                      "invalid action evidence")
+        elif event in {"profile_started", "profile_finished", "profile_error"}:
+            _require(active_model is None and active_check is None and terminal is None,
+                     "overlapping or terminal profile attempt")
+            failure = profiler.handle(row, checks)
+            if failure:
+                terminal = failure
         else:
             raise ReportError("unknown or repeated session event")
     _require(active_model is None and active_check is None, "unfinished attempt in completed trace")
     saved_usage = result["usage"]
+    profiler.finish(saved_usage)
     for key, expected in usage.items():
         _require(type(saved_usage.get(key)) is int and saved_usage[key] == expected, "saved resource accounting differs from trace")
     _require(_equal(saved_usage.get("limits"), limits), "saved limits differ")
@@ -291,8 +307,10 @@ def _validate_trace(directory, records, result):
         selected_hash = _hash(selected.get("candidate_sha256"), "selected hash")
         _require(selected_hash in checks and _equal(selected.get("check"), checks[selected_hash]),
                  "selected check differs from latest recorded check")
+        profile = profiler.selected(selected_hash, selected.get("profile"))
         _require(type(selected.get("public_correct")) is bool
-                 and selected["public_correct"] == checks[selected_hash]["all_correct"], "selected correctness differs")
+                 and selected["public_correct"] == profile_tools.selected_correct(checks[selected_hash], profile),
+                 "selected correctness differs")
         _require(selected.get("source_path") == source_paths[selected_hash]
                  and selected.get("submission_path") == "submission.py", "selected artifact path differs")
         source = _inside_file(directory, selected["source_path"]).read_bytes()
@@ -302,6 +320,9 @@ def _validate_trace(directory, records, result):
     else:
         _require(not (directory / "submission.py").exists(), "unselected submission artifact exists")
     _require(final.get("selected_candidate_sha256") == selected_hash, "final selection differs from trace")
+    metadata = profile_tools.selected_metadata(selected.get("profile") if selected else None)
+    _require(all(_equal(result.get(key), value) for key, value in metadata.items()),
+             "result timing or eligibility differs from selected evidence")
 
 
 def read_completed_run(directory, *, expected_identity=None, expected_job=None):
@@ -336,15 +357,17 @@ def read_completed_run(directory, *, expected_identity=None, expected_job=None):
     _require(isinstance(limits, dict) and set(limits) == set(LIMITS)
              and all(type(value) is int and value > 0 for value in limits.values()), "invalid run limits")
     _require(result.get("status") in STATUSES and isinstance(result.get("usage"), dict), "run is incomplete or status unsupported")
-    for key, expected in (("scored_submission", False), ("timing_status", "not_measured"),
-                          ("triton_eligibility", "not_checked"), ("private_evaluation", "not_run")):
+    for key, expected in (("scored_submission", False), ("private_evaluation", "not_run")):
         _require(_equal(result.get(key), expected), "result claims unsupported scoring")
     trace = _inside_file(directory, "trace.jsonl").read_bytes()
     _require(_hash(result.get("trace_sha256"), "trace hash") == hashlib.sha256(trace).hexdigest(), "trace hash differs")
     _require(trace.endswith(b"\n"), "trace has an unfinished line")
     records = [_json(line) for line in trace.splitlines()]
     _require(all(isinstance(row, dict) for row in records), "invalid trace record")
-    _validate_trace(directory, records, result)
+    try:
+        _validate_trace(directory, records, result)
+    except ValueError as exc:
+        raise ReportError(str(exc)) from exc
     return result
 
 
@@ -387,6 +410,18 @@ def comparison_signatures(identity):
     common.update(source_sha256=source_hashes, plan_sha256=metadata["plan_sha256"],
                   execution_mode=mode,
                   limits={key: limits[key] for key in ("max_model_calls", "max_evaluation_batches")})
+    common["profiling"] = profile_tools.comparison_identity(identity.get("profiling"))
+    common["profile_oracle_sha256"] = metadata.get("profile_oracle_sha256")
+    if identity.get("profiling") is not None:
+        oracles = common["profile_oracle_sha256"]
+        _require(isinstance(oracles, dict) and oracles, "comparison lacks shared oracle identities")
+        for name, value in oracles.items():
+            _require(isinstance(name, str) and name, "invalid oracle task")
+            _hash(value, "comparison oracle hash")
+        _require(oracles.get(identity["task_id"]) == identity["profiling"]["oracle_sha256"],
+                 "task oracle differs from comparison configuration")
+    else:
+        _require(common["profile_oracle_sha256"] is None, "oracle identity without profiling")
     configuration = json.loads(_canonical(backend))
     if mode == "offline_smoke" and configuration.get("provider") == "scripted":
         _hash(configuration.get("fixture_sha256"), "scripted fixture hash")
@@ -422,6 +457,26 @@ def _aggregate(rows):
         usage[name + "_tokens"] = None if unknown or counts["interrupted"] else known
     usage["known_wall_seconds"] = sum(row["usage"]["wall_seconds"] for row in complete)
     usage["wall_seconds"] = None if counts["interrupted"] else usage["known_wall_seconds"]
+    profiles = [row["usage"]["profiling"] for row in complete if "profiling" in row["usage"]]
+    if profiles:
+        _require(len(profiles) == len(complete), "mixed profile accounting")
+        profile_usage = {"known_profile_calls": sum(item["profile_calls"] for item in profiles),
+                         "known_profile_failures": sum(item["profile_failures"] for item in profiles)}
+        for key in ("profile_calls", "profile_failures"):
+            profile_usage[key] = None if counts["interrupted"] else profile_usage["known_" + key]
+        profile_usage["reserved_work"] = {key: sum(item["reserved_work"][key] for item in profiles)
+                                          for key in profiles[0]["reserved_work"]}
+        profile_usage["known_work"] = {key: sum(item["known_work"][key] for item in profiles)
+                                       for key in profiles[0]["known_work"]}
+        profile_usage["unknown_work_calls"] = {key: sum(item["unknown_work_calls"][key] for item in profiles)
+                                               for key in profiles[0]["unknown_work_calls"]}
+        profile_usage["work"] = {key: None if counts["interrupted"] or profile_usage["unknown_work_calls"][key]
+                                 else value for key, value in profile_usage["known_work"].items()}
+        profile_usage["known_wall_seconds"] = sum(item["known_wall_seconds"] for item in profiles)
+        profile_usage["unknown_wall_calls"] = sum(item["unknown_wall_calls"] for item in profiles)
+        profile_usage["wall_seconds"] = (None if counts["interrupted"] or profile_usage["unknown_wall_calls"]
+                                          else profile_usage["known_wall_seconds"])
+        usage["profiling"] = profile_usage
     return {"counts": counts, "usage": usage}
 
 
@@ -498,9 +553,15 @@ def write_summary(plan: dict, output_root):
                                       or selected is None else selected["public_correct"],
                        candidate_sha256=selected["candidate_sha256"] if selected else None,
                        returned_models=result["usage"]["returned_models"], usage=result["usage"])
+            if identity.get("profiling") is not None:
+                profile = selected.get("profile") if selected else None
+                row["public_profile"] = (None if profile is None else
+                    {key: profile[key] for key in ("status", "qualified", "candidate_correctness",
+                                                   "timing_status", "triton_eligibility", "speedup_vs_oracle")})
         rows.append(row)
     _require(len(modes) <= 1, "cannot aggregate offline smoke and model experiments together")
     mode = next(iter(modes), "no_completed_runs")
+    profiling = common_signature is not None and common_signature.get("profiling") is not None
     groups = []
     for model, method in sorted({(row["model"], row["method"]) for row in rows}):
         matching = [row for row in rows if (row["model"], row["method"]) == (model, method)]
@@ -509,11 +570,15 @@ def write_summary(plan: dict, output_root):
                        **_aggregate(matching)})
     description = ("OFFLINE SMOKE: scripted responses exercise the pipeline. These are not model-performance results."
                    if mode == "offline_smoke" else
+                   "Public correctness with optional bounded profiling diagnostics. No official benchmark or private-test score."
+                   if profiling else
                    "Public correctness observations only; no verified Triton eligibility, performance, or private-test score.")
     summary = {"schema_version": 1, "plan_id": plan.get("plan_id"), "execution_mode": mode,
                "comparison_signature": common_signature, "backend_signatures": backend_signatures,
-               "description": description, "scored_submission": False, "timing_status": "not_measured",
-               "triton_eligibility": "not_checked", "private_evaluation": "not_run",
+               "description": description, "scored_submission": False,
+               "timing_status": "public_diagnostics_only" if profiling else "not_measured",
+               "triton_eligibility": "runtime_policy_evidence_only" if profiling else "not_checked",
+               "private_evaluation": "not_run",
                **_aggregate(rows), "groups": groups, "runs": rows}
     markdown = ["# Public experiment summary", "", f"**{description}**", "",
                 f"Plan: `{_cell(plan.get('plan_id'))}`. Mode: `{mode}`.", "",
@@ -537,6 +602,21 @@ def write_summary(plan: dict, output_root):
         markdown.append("| " + " | ".join([_cell(group["model"]), _cell(group["method"])]
                          + ["unknown" if value is None else str(value) for value in cells]) + " |")
     markdown += ["", "`candidate_failed` means no publicly correct submission was selected; a run may end without a candidate.", ""]
+    if profiling:
+        markdown += ["## Public profiling costs", "",
+                     "Profiling has a separate cap. Its repeated checks, warmups, and timed invocations are additional work,",
+                     "not included in the correctness-batch column. Reserved work is a bound; unknown actual work remains unknown.",
+                     "Sampled CUDA-event intervals include the global completion barrier and are not total device-active time.", "",
+                     "| Model | Method | Profile attempts | Unqualified attempts | Sampled interval ms | Profile wall seconds |",
+                     "| --- | --- | ---: | ---: | ---: | ---: |"]
+        for group in groups:
+            costs = group["usage"].get("profiling", {})
+            values = [costs.get("profile_calls"), costs.get("profile_failures"),
+                      costs.get("work", {}).get("sampled_gpu_ms"), costs.get("wall_seconds")]
+            markdown.append("| " + " | ".join([_cell(group["model"]), _cell(group["method"])]
+                            + ["unknown" if value is None else str(value) for value in values]) + " |")
+        markdown += ["", "Per-run qualification and speedup versus the pinned oracle are retained in `summary.json`.",
+                     "These diagnostics require real GPU admission and representative performance shapes before research claims.", ""]
     root.mkdir(parents=True, exist_ok=True)
     _atomic(root / "summary.json", json.dumps(summary, indent=2, allow_nan=False) + "\n")
     _atomic(root / "summary.md", "\n".join(markdown))

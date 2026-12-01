@@ -1,15 +1,19 @@
 # TritonGym 2.0: benchmark and harness work plan
 
-Updated November 30, 2026. Dates use Pacific time. This plan covers the next two
-weeks, with a concrete harness draft due December 6.
+Updated November 30, 2026. Work dates use Pacific time; submission deadlines
+explicitly use AoE. This plan covers the immediate implementation work and the
+remaining path to a January 4 paper draft.
 
 Implementation update: the verifier changes from PR #6, including numeric
 review fixes, are integrated through PR #9. The
 [public experiment runner](tritongym2-experiment-runner.md) now supplies the
 adapter, starting dynamic/fixed/resampling policies, charged-call accounting,
-saved traces, resume checks, and descriptive summaries. The next work is GPU
-validation, gateway verification, the first real comparison, and shared
-eligibility/timing; these are not established by offline smoke results.
+saved traces, resume checks, and descriptive summaries. The shared GPU
+scorer/profile path adds an opt-in development tool that still needs actual
+device qualification. Next are GPU validation, gateway verification, realistic
+performance cases, and the first real comparison; offline smoke results do not
+establish these. The [Claude Code handoff](CLAUDE_CODE_HANDOFF.md) contains the
+executable server sequence and full acceptance gates.
 
 ## What is ready on the benchmark side
 
@@ -45,19 +49,22 @@ triage hints, not proof of an incorrect reference.
 
 ## November 30–December 6: a reliable harness comparison
 
-Yogya's approximate 20-hour development budget should prioritize the first
-three milestones. The additional action vocabulary and process-scoring model
-are optional explorations after the core deliverable works.
+Advance both tracks using the available contributors and coding environment.
+The implementation owners below may be Yichen or an assigned coding agent;
+preserve Yogya's existing work and hand off a tested next task rather than
+duplicating infrastructure. Process scoring remains an optional exploration
+after the core comparison works.
 
 | Milestone | Owner | Concrete output and acceptance |
 | --- | --- | --- |
 | Close the PR #6 review issue | Completed through #9 | Original verifier fixes and numeric regressions are integrated; record the merged version before rerunning GPU counts. |
 | Connect the adapter to the public task pack | Initial implementation ready | Reuse `ExperimentSession.task()` and `check()`; exercise the existing three-policy runner on `add`, `log_softmax`, and `matmul`. Private evaluation is unavailable to this interface. |
-| Stabilize common execution and scoring | Yogya, reviewed with Yichen | All methods receive the same process isolation and evaluator. Open separate Triton-eligibility and timing PRs, each with tests and its effect on reported results. Record any unfinished GPU validation explicitly. |
-| Produce the first repeated comparison | Yogya | Dynamic, fixed-workflow, and resampling policies on the three starting operators, three independent runs per cell: **27 runs**. Record correctness, per-case timings where measured, calls, input/output tokens, evaluations, wall time, and failures. |
-| Extend baseline coverage | Yogya, if time permits | Run Leader under the same repaired infrastructure, ideally another nine runs. Expand to the remaining pilot tasks only after the initial comparison is reliable. |
-| Deliver the draft harness PR by December 6 | Yogya | Working code, CPU tests, run commands, readable traces, and the comparison table. List limitations; a positive dynamic-policy result is not required for this milestone. |
-| Repair and admit benchmark cases | Yichen | Use health reports to prioritize valid inputs, deterministic references, observable side effects, and tolerance weaknesses. Run GPU oracle checks before declaring an operator ready for scored comparisons. |
+| Qualify common execution and scoring | Harness implementer, reviewed with Yichen | Run actual CUDA correctness, eligibility, and timing probes with the shared implementation. Reject pure PyTorch and dummy-launch fallback; retain instability, oracle failures, and unsupported runtime states. |
+| Add representative performance cases | Benchmark implementer | Separate versioned public cases for `add`, `log_softmax`, and `matmul`, with meaningful sizes/layouts/precisions, independent correct oracles, and qualified timing. The small CI pack stays available. |
+| Produce the first repeated comparison | Harness implementer | Dynamic, fixed-workflow, and resampling policies on the three starting operators, three independent runs per cell: **27 runs**. Record correctness, qualified timings, calls, all available tokens, evaluations, profiling work, wall time, and failures. |
+| Extend baseline coverage | Harness implementer | Adapt Leader to the shared session while preserving its policy, then run another nine pilot runs. No direct model/evaluator calls may bypass accounting. |
+| Complete the December 6 milestone | Available implementers | Working tested code, device qualification reports, run commands, real traces, and a validated comparison table or an exact environment blocker. A positive dynamic-policy result is not required. |
+| Repair and admit benchmark cases | Benchmark implementer, led by Yichen | Use health reports to prioritize valid inputs, deterministic references, observable side effects, and tolerance weaknesses. Admit only GPU-checked oracles and stable eligible measurements; keep exclusions visible. |
 
 For the repeated comparison, keep the model version, decoding configuration,
 case set, and hard resource limits fixed across methods. Three runs are a pilot
@@ -65,13 +72,13 @@ measurement of variability, not sufficient evidence of broad superiority.
 Report actual resource use: fewer output tokens alone do not establish lower
 total cost. Preserve a negative result if a fixed policy performs better.
 
-### Send Yichen the existing evidence
+### Preserve and align existing evidence
 
-Please share the per-operator H100 JSON and the exact probe script, together
+Collect the existing per-operator H100 JSON and the exact probe script, together
 with the repository commit, device/software versions, shape index, seed, and
 evaluator settings. Include the compiler-crash and reference/oracle-failure
 rows. This lets the benchmark repair work align with the observed failures
-without asking Yogya to own every broken operator.
+without requiring the harness contributor to own every broken operator.
 
 Yogya may fix a clear, isolated benchmark defect directly in a separate PR with
 a regression test. For changes to task semantics, tolerances, or score
@@ -116,8 +123,27 @@ Do not report the best validation run as final generalization performance.
   meetings; do not wait a week on an interface or infrastructure blocker.
 - January 4 remains the planned start of paper drafting. The work before then
   should produce reproducible builds, experiments, and a stable evaluation
-  protocol. Conference dates must be checked against the official call before
-  making the final submission schedule.
+  protocol.
+
+## Remaining schedule
+
+| Window | Deliverable |
+| --- | --- |
+| Dec 14–20 | Freeze policies/baselines; evaluate unseen families and pinned KernelBench transfer. Review overlap and avoid final-feedback tuning. |
+| Dec 21–27 | Complete mechanism ablations, noise/uncertainty analysis, failure study, and a bounded process-scoring pilot if useful. |
+| Dec 28–Jan 3 | Freeze evaluation and selection rules, run untouched final evaluation, and assemble reproducibility artifacts. |
+| Jan 4–7 | Write the complete first draft from supported claims and actual results. |
+| Jan 8–13 | Internal review and reproduction check; **Jan 13 PST** is the internal abstract submission target. |
+| Jan 14, 23:59 AoE | Official abstract deadline, equivalent to Jan 15, 03:59 PST. |
+| Jan 15–21 | Revise the paper, appendix, limitations, and artifact instructions. |
+| Jan 22, 23:59 AoE | Official full-paper deadline. |
+
+The [ICML 2027 call for papers](https://icml.cc/Conferences/2027/CallForPapers)
+and [official November 24 announcement](https://blog.icml.cc/2026/11/24/new-peer-review-policies-for-icml-2027/),
+checked November 30, 2026, specify January **14** as the abstract's AoE date,
+which is January **15 at 03:59 PST**. The full-paper deadline converts to
+January **23 at 03:59 PST**. Include the timezone when communicating these
+dates, and recheck the official page before submission.
 
 The [evaluation contract](tritongym2-evaluation-contract.md) explains the
 public/final boundary and the distinction between pilot measurements and

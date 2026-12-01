@@ -92,8 +92,15 @@ returns `blocked_no_cuda` and a nonzero exit code; it never substitutes a CPU
 pass. A resume identity mismatch preserves the existing report and fails.
 
 Even a successful CUDA correctness report has `leaderboard_ready: false`.
-Yogya's shared scorer must additionally establish Triton eligibility and stable
-timing for all methods. Private cases and frozen submissions use the separate
+The opt-in [shared GPU profiler](tritongym2-gpu-scoring.md) additionally checks
+runtime Triton eligibility and repeated execution, and provides diagnostic
+timing. Its real-device admission and measurement-bias gates remain required;
+small CI cases do not establish useful performance. The
+[experiment runner](tritongym2-experiment-runner.md) applies this tool with
+separate finite profile caps and validated cost evidence. The provided
+[three-task example configuration](../examples/experiments/public-profile.json)
+is an unadmitted starting point; run its actual GPU gates before using the
+oracle sources in a comparison. Private cases and frozen submissions use the separate
 [evaluation contract](tritongym2-evaluation-contract.md). Process separation
 and source hashes alone do not enforce a security sandbox.
 

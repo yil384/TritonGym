@@ -36,9 +36,13 @@ check = check_candidate(
 
 `check_candidate` runs correctness in a fresh process. It does not measure
 latency or check Triton eligibility; those fields explicitly say
-`not_measured` and `not_checked`. Compose the shared timing/eligibility scorer
-with this contract before using a result as a scored Triton submission. CPU
-stand-ins are useful only for integration tests. `task_definition_sha256`,
+`not_measured` and `not_checked`. The opt-in
+[shared GPU profiler](tritongym2-gpu-scoring.md) provides additional runtime
+eligibility, repeated correctness, and synchronized invocation timing through
+the [budgeted experiment session](tritongym2-experiment-runner.md). Its output
+is public diagnostic feedback, not an official scored submission; actual GPU
+admission and timing-bias checks remain required. CPU stand-ins are useful only
+for integration tests. `task_definition_sha256`,
 `reference_sha256`, `candidate_sha256`, and `protocol_version` identify the
 checked artifacts; CLI reports additionally include the input pack-file hash.
 
@@ -137,6 +141,10 @@ isolation by itself.
   and baseline with identical settings, and report repeated measurements and
   their spread. Repeated timing of an in-place operator must not silently
   change the workload being compared.
+- The current diagnostic profiler includes candidate runtime-guard and host
+  completion overhead, with a different trusted-oracle instrumentation path.
+  Measure that bias and freeze a matched protocol before publication-level
+  latency claims; stable samples alone do not establish unbiased timing.
 - A Triton eligibility check must distinguish useful computation from an unused
   decorator or a dummy launch followed by PyTorch arithmetic. Legitimate tensor
   allocation and metadata operations remain allowed. Document the check's
