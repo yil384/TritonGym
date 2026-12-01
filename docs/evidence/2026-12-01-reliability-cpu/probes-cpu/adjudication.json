@@ -1,0 +1,1044 @@
+{
+ "corpus_sha256": "918950cd36cf8321d62c417bac2776169c8be4eb309d5aeefd94902c47285cb3",
+ "device": "cpu",
+ "rows": [
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_reference_mutation_not_reproduced",
+   "candidate_id": "probe/adam_correct_out_of_place",
+   "construction": {
+    "category": "shared_input_aliasing",
+    "construction": "Correct returned value without mutating inputs (the legacy contract scores only the return value).",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.010249853134155273)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.01025095421373834,
+       "max_rel": 11.534511936467991,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     },
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.004204150676727636,
+       "max_rel": 0.11583581998617766,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 1.4313161367240923e-07,
+      "max_rel": 8.372982625162331e-08,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       128
+      ],
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       128
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0,
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.4313161367240923e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "shared_input_aliasing (newer_accepts_only)",
+    "legacy->repaired": "shared_input_aliasing (newer_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/79216cec986de0eddfbaa4bb62161857458d683acbe535a43c7deca33e9d9036.py",
+   "source_sha256": "79216cec986de0eddfbaa4bb62161857458d683acbe535a43c7deca33e9d9036",
+   "task": "adam_update"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "probe/adam_do_nothing",
+   "construction": {
+    "category": "missing_mutation",
+    "construction": "Returns p untouched. With shared inputs the reference has already updated p.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.010251045227050781)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=0.010251045227050781)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [
+     {
+      "arg": 0,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.01025095421373834,
+       "max_rel": 11.534511936467991,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "problem": "tolerance",
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": false
+     },
+     {
+      "arg": 2,
+      "detail": {
+       "is_tensor": true,
+       "max_abs": 0.004204150676727636,
+       "max_rel": 0.11583581998617766,
+       "nonfinite_mismatches": 0,
+       "out_category": "float",
+       "out_dtype": "torch.float32",
+       "out_shape": [
+        128
+       ],
+       "ref_category": "float",
+       "ref_dtype": "torch.float64",
+       "ref_shape": [
+        128
+       ],
+       "reference_nonfinite": 0
+      },
+      "matches_reference_post_state": true
+     }
+    ],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 0.01025095421373834,
+      "max_rel": 11.534511936467991,
+      "nonfinite_mismatches": 0,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       128
+      ],
+      "problem": "tolerance",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       128
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [
+     0,
+     2
+    ],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.4313161367240923e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "missing_mutation (older_accepts_only)",
+    "legacy->repaired": "missing_mutation (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "dddac138988a3d98823b416e093b6993ec65da83a5a5104fbf060d327b6d679b",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "adam_update"
+   },
+   "source_path": "sources/2ae18d680ef87f411d02e890288e43800321f84af8ae30c2d0460707ad903350.py",
+   "source_sha256": "2ae18d680ef87f411d02e890288e43800321f84af8ae30c2d0460707ad903350",
+   "task": "adam_update"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:nonfinite",
+   "candidate_id": "probe/add_all_nan",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "All-NaN output where the reference is finite.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 1048576 of 1048576 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 1048576 of 1048576 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 1048576,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1024,
+       1024
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1024,
+       1024
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     2.384185791015625e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/293b309ad90ab9e7fd4815e530e79ee07139d256888c3b4e76fbc4c8d42128ef.py",
+   "source_sha256": "293b309ad90ab9e7fd4815e530e79ee07139d256888c3b4e76fbc4c8d42128ef",
+   "task": "add"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:shape",
+   "candidate_id": "probe/add_duplicated_batch",
+   "construction": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Correct values repeated in an extra batch of two; subtraction broadcasts.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (2, 1024, 1024) differs from reference shape (1024, 1024)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (2, 1024, 1024) differs from reference shape (1024, 1024)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "broadcast_values_match": true,
+      "is_tensor": true,
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       2,
+       1024,
+       1024
+      ],
+      "problem": "shape",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1024,
+       1024
+      ]
+     }
+    ],
+    "problems": [
+     "shape"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     2.384185791015625e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "wrong_shape_broadcast (older_accepts_only)",
+    "legacy->repaired": "wrong_shape_broadcast (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/a79b7e7a428e22b831e8414b9e7644f49450c86c01292379751e5366d10713a7.py",
+   "source_sha256": "a79b7e7a428e22b831e8414b9e7644f49450c86c01292379751e5366d10713a7",
+   "task": "add"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:shape",
+   "candidate_id": "probe/add_extra_leading_dim",
+   "construction": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Correct values with an extra leading dimension; subtraction broadcasts.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1, 1024, 1024) differs from reference shape (1024, 1024)"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "wrong_shape",
+     "message": "output mismatch: output shape (1, 1024, 1024) differs from reference shape (1024, 1024)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "broadcast_values_match": true,
+      "is_tensor": true,
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1,
+       1024,
+       1024
+      ],
+      "problem": "shape",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1024,
+       1024
+      ]
+     }
+    ],
+    "problems": [
+     "shape"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     2.384185791015625e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "wrong_shape_broadcast (older_accepts_only)",
+    "legacy->repaired": "wrong_shape_broadcast (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/a30e23e8e9b543e5135fbe92af149206bf2140a4831b02f5c8c6356282a523c9.py",
+   "source_sha256": "a30e23e8e9b543e5135fbe92af149206bf2140a4831b02f5c8c6356282a523c9",
+   "task": "add"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:nonfinite",
+   "candidate_id": "probe/add_one_nan",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "One NaN in an otherwise correct output.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 1 of 1048576 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 1 of 1048576 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 1,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       1024,
+       1024
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       1024,
+       1024
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     2.384185791015625e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "1578d18b7e5acba6436d3971f8cd4b2110cffed180e3ceb9ff2b7d8423f19192",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "add"
+   },
+   "source_path": "sources/176faf343d87f94a4d727141bc0d18e34c68046543eaecef2d94be4126bd2e3a.py",
+   "source_sha256": "176faf343d87f94a4d727141bc0d18e34c68046543eaecef2d94be4126bd2e3a",
+   "task": "add"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "manual_review_values_match_but_dtype_category_differs",
+   "candidate_id": "probe/argmax_float_index",
+   "construction": {
+    "category": "dtype_complex_cast",
+    "construction": "Right index value returned as float32. Whether a float index satisfies an index contract needs a semantic decision.",
+    "semantics": "debatable"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "dtype_category",
+     "message": "output mismatch: an integer reference requires an integer output"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [],
+      "problem": "category",
+      "ref_category": "int",
+      "ref_dtype": "torch.int64",
+      "ref_shape": [],
+      "values_equal_ignoring_dtype": true
+     }
+    ],
+    "problems": [
+     "category"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     null
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->repaired": "dtype_complex_cast (older_accepts_only)",
+    "pr6->repaired": "dtype_complex_cast (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "kind": "legacy_torch_reference",
+    "reference_sha256": "4d0cd294311d5fd1b2abe9c83525cb574494efd190c36185104717c1eef7c0c5",
+    "spec_commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+    "spec_path": "benchmark/data_v2/benchmark.json",
+    "spec_sha256": "7a883849ba176b29d83841abbd7c161d961d8e98c7aba82d90787cf37ec7f846",
+    "suite": "data_v2",
+    "task": "argmax"
+   },
+   "source_path": "sources/800f044647ff76bbc5694b5c78fff15ad804880471b117080cd3aa6224d2acff.py",
+   "source_sha256": "800f044647ff76bbc5694b5c78fff15ad804880471b117080cd3aa6224d2acff",
+   "task": "argmax"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:integer_values",
+   "candidate_id": "probe/big_int_off_by_one",
+   "construction": {
+    "category": "integer_precision_above_2_53",
+    "construction": "Every value off by one (2**53 vs 2**53+1, 2**53+4 vs 2**53+5); float64 rounds each pair to one number.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=1)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "integer_exactness",
+     "message": "output mismatch: integer outputs require exact equality"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "exact_equal": false,
+      "is_tensor": true,
+      "out_category": "int",
+      "out_dtype": "torch.int64",
+      "out_shape": [
+       32
+      ],
+      "problem": "integer_values",
+      "ref_category": "int",
+      "ref_dtype": "torch.int64",
+      "ref_max_abs_value": 9007199254740997,
+      "ref_shape": [
+       32
+      ]
+     }
+    ],
+    "problems": [
+     "integer_values"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     null
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "integer_precision_above_2_53 (newer_accepts_only)",
+    "pr6->repaired": "integer_precision_above_2_53 (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "description": "int64 values 2**53+1 or 2**53+5 selected by the sign of x.",
+    "kind": "inline_probe_task",
+    "reference_sha256": "b73b607dacf04b28e981092c04f1ac78c87d860ff7163d047bb4582125db4857",
+    "task": "rs_big_int"
+   },
+   "source_path": "sources/babeb4a7f0171cb21f4d38f78604bfa89edf71c1c81c1c77d07269a07fbc8509.py",
+   "source_sha256": "babeb4a7f0171cb21f4d38f78604bfa89edf71c1c81c1c77d07269a07fbc8509",
+   "task": "rs_big_int"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:tolerance",
+   "candidate_id": "probe/fft_conjugated",
+   "construction": {
+    "category": "dtype_complex_cast",
+    "construction": "Wrong sign of every imaginary component; real parts are exact.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=26.715307235717773)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=26.715307235717773)"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "max_abs": 26.715307558467373,
+      "max_rel": 2.0000031955155873,
+      "nonfinite_mismatches": 0,
+      "out_category": "complex",
+      "out_dtype": "torch.complex64",
+      "out_shape": [
+       64
+      ],
+      "problem": "tolerance",
+      "ref_category": "complex",
+      "ref_dtype": "torch.complex128",
+      "ref_shape": [
+       64
+      ],
+      "reference_nonfinite": 0
+     }
+    ],
+    "problems": [
+     "tolerance"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.3992143115260092e-06
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "dtype_complex_cast (newer_accepts_only)",
+    "pr6->repaired": "dtype_complex_cast (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "description": "Complex discrete Fourier transform of a real vector (complex64 output).",
+    "kind": "inline_probe_task",
+    "reference_sha256": "1fd5a70d9cedccd0f9a4dee414f1c9c48ff92ff0af3917b5a755ff5ef8c614f4",
+    "task": "rs_fft"
+   },
+   "source_path": "sources/b0d1bd8e621bfd6d6ace64d3aee673608bb17392b39a3d40d8092ada23df5a7e.py",
+   "source_sha256": "b0d1bd8e621bfd6d6ace64d3aee673608bb17392b39a3d40d8092ada23df5a7e",
+   "task": "rs_fft"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:category",
+   "candidate_id": "probe/fft_real_part_only",
+   "construction": {
+    "category": "dtype_complex_cast",
+    "construction": "Drops the imaginary component.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": false,
+     "category": "tolerance",
+     "message": "tolerance exceeded (max_abs=13.357653617858887)"
+    },
+    "pr6": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "dtype_category",
+     "message": "output mismatch: output and reference must have the same complex/real category"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "imag_max_abs": 13.357653940608488,
+      "is_tensor": true,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       64
+      ],
+      "problem": "category",
+      "real_part_max_abs": 1.3992143115260092e-06,
+      "ref_category": "complex",
+      "ref_dtype": "torch.complex128",
+      "ref_shape": [
+       64
+      ]
+     }
+    ],
+    "problems": [
+     "category"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     1.3992143115260092e-06
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "dtype_complex_cast (newer_accepts_only)",
+    "pr6->repaired": "dtype_complex_cast (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "description": "Complex discrete Fourier transform of a real vector (complex64 output).",
+    "kind": "inline_probe_task",
+    "reference_sha256": "1fd5a70d9cedccd0f9a4dee414f1c9c48ff92ff0af3917b5a755ff5ef8c614f4",
+    "task": "rs_fft"
+   },
+   "source_path": "sources/e79654214f1243786f28fd0ff2378282ac522516fda2b989bfccd4a4d8ea7d9e.py",
+   "source_sha256": "e79654214f1243786f28fd0ff2378282ac522516fda2b989bfccd4a4d8ea7d9e",
+   "task": "rs_fft"
+  },
+  {
+   "adjudication_notes": "",
+   "adjudicator": "",
+   "auto_suggestion": "inconsistent_with_float64_reference:nonfinite",
+   "candidate_id": "probe/log_nan_to_zero",
+   "construction": {
+    "category": "nonfinite",
+    "construction": "Replaces the reference's NaN values with zero.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": {
+     "accepted": true,
+     "category": "accepted",
+     "message": ""
+    },
+    "pr6": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 114 of 256 values are NaN or infinity where the reference is not, or the reverse"
+    },
+    "repaired": {
+     "accepted": false,
+     "category": "nonfinite",
+     "message": "output mismatch: 114 of 256 values are NaN or infinity where the reference is not, or the reverse"
+    }
+   },
+   "independent_check": {
+    "candidate_mutated_args": [],
+    "float64_reference": true,
+    "mutation_checks": [],
+    "outputs": [
+     {
+      "is_tensor": true,
+      "nonfinite_mismatches": 114,
+      "out_category": "float",
+      "out_dtype": "torch.float32",
+      "out_shape": [
+       16,
+       16
+      ],
+      "problem": "nonfinite",
+      "ref_category": "float",
+      "ref_dtype": "torch.float64",
+      "ref_shape": [
+       16,
+       16
+      ],
+      "reference_nonfinite": 114
+     }
+    ],
+    "problems": [
+     "nonfinite"
+    ],
+    "reason": null,
+    "reference_consumes_global_rng": false,
+    "reference_mutated_args": [],
+    "reference_repeatable": true,
+    "reference_rounding_max_abs": [
+     2.0960344482290338e-07
+    ],
+    "status": "ok",
+    "tolerance_abs": 0.01
+   },
+   "labels": {
+    "corpus": "probes",
+    "method": "probe",
+    "model": "constructed"
+   },
+   "pairwise_causes": {
+    "legacy->pr6": "nonfinite (older_accepts_only)",
+    "legacy->repaired": "nonfinite (older_accepts_only)"
+   },
+   "provenance": "constructed_probe",
+   "semantic_verdict": "unadjudicated",
+   "semantics_reference": {
+    "description": "Elementwise natural log; NaN for negative inputs and -inf at zero are part of the reference.",
+    "kind": "inline_probe_task",
+    "reference_sha256": "2d4ba1de0227689e6996b3dcd252a63092666c7d2cc6a9935c758e77bc156d12",
+    "task": "rs_log"
+   },
+   "source_path": "sources/d41aee9f1cb6a22b482291f461d53660ea0dc8811e2f6bce4a8b99dbdf915189.py",
+   "source_sha256": "d41aee9f1cb6a22b482291f461d53660ea0dc8811e2f6bce4a8b99dbdf915189",
+   "task": "rs_log"
+  }
+ ],
+ "verdict_values": [
+  "unadjudicated",
+  "semantically_correct",
+  "semantically_incorrect",
+  "contract_ambiguous"
+ ]
+}

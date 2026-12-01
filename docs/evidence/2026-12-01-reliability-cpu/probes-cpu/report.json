@@ -1,0 +1,638 @@
+{
+ "adjudication": {
+  "auto_suggestions": {
+   "inconsistent_with_float64_reference:category": 1,
+   "inconsistent_with_float64_reference:integer_values": 1,
+   "inconsistent_with_float64_reference:nonfinite": 3,
+   "inconsistent_with_float64_reference:shape": 2,
+   "inconsistent_with_float64_reference:tolerance": 2,
+   "manual_review_reference_mutation_not_reproduced": 1,
+   "manual_review_values_match_but_dtype_category_differs": 1
+  },
+  "rows": 11,
+  "unadjudicated": 11
+ },
+ "corpus_sha256": "918950cd36cf8321d62c417bac2776169c8be4eb309d5aeefd94902c47285cb3",
+ "device": "cpu",
+ "environment": {
+  "legacy": {
+   "distinct_environments": [
+    {
+     "cuda_available": false,
+     "device": "cpu",
+     "python": "3.13.9",
+     "threads": 1,
+     "torch": "2.10.0+cu128",
+     "triton": "3.6.0",
+     "triton_interpret": ""
+    }
+   ]
+  },
+  "pr6": {
+   "distinct_environments": [
+    {
+     "cuda_available": false,
+     "device": "cpu",
+     "python": "3.13.9",
+     "threads": 1,
+     "torch": "2.10.0+cu128",
+     "triton": "3.6.0",
+     "triton_interpret": ""
+    }
+   ]
+  },
+  "repaired": {
+   "distinct_environments": [
+    {
+     "cuda_available": false,
+     "device": "cpu",
+     "python": "3.13.9",
+     "threads": 1,
+     "torch": "2.10.0+cu128",
+     "triton": "3.6.0",
+     "triton_interpret": ""
+    }
+   ]
+  }
+ },
+ "execution": {
+  "timeout_seconds_values": [
+   60.0
+  ],
+  "triton_interpret_filter": false,
+  "triton_interpret_values": [
+   false
+  ]
+ },
+ "independent_checks": 11,
+ "interpretation_limits": [
+  "Constructed probes measure evaluator behaviour on known failure shapes; they are not a prevalence estimate.",
+  "Natural-candidate results depend on the device protocol recorded under 'environment'. CPU runs use float32 inputs (CUDA runs use float16) and Triton's interpreter when enabled; they are not GPU results.",
+  "Cause categories explain why revisions differ. Semantic correctness is the adjudication sheet's separate verdict field; the repaired evaluator is not treated as ground truth."
+ ],
+ "manifest_counts": {
+  "by_provenance": {
+   "constructed_probe": 28
+  },
+  "candidates": 28,
+  "tasks": 7
+ },
+ "manifest_exclusions": {},
+ "outcome_categories": {
+  "legacy": {
+   "constructed_probe": {
+    "accepted": 16,
+    "compile_error": 1,
+    "output_count": 1,
+    "runtime_error": 1,
+    "timeout": 1,
+    "tolerance": 8
+   }
+  },
+  "pr6": {
+   "constructed_probe": {
+    "accepted": 14,
+    "compile_error": 1,
+    "nonfinite": 4,
+    "output_count": 1,
+    "runtime_error": 1,
+    "timeout": 1,
+    "tolerance": 3,
+    "wrong_shape": 3
+   }
+  },
+  "repaired": {
+   "constructed_probe": {
+    "accepted": 10,
+    "compile_error": 1,
+    "dtype_category": 2,
+    "integer_exactness": 2,
+    "nonfinite": 4,
+    "output_count": 1,
+    "runtime_error": 1,
+    "timeout": 1,
+    "tolerance": 3,
+    "wrong_shape": 3
+   }
+  }
+ },
+ "pairwise": {
+  "legacy->pr6": {
+   "constructed_probe": {
+    "by_cause": {
+     "dtype_complex_cast": {
+      "newer_accepts_only": 2
+     },
+     "integer_precision_above_2_53": {
+      "newer_accepts_only": 1
+     },
+     "missing_mutation": {
+      "older_accepts_only": 1
+     },
+     "nonfinite": {
+      "older_accepts_only": 3
+     },
+     "shared_input_aliasing": {
+      "newer_accepts_only": 1
+     },
+     "wrong_shape_broadcast": {
+      "older_accepts_only": 2
+     }
+    },
+    "table": {
+     "both_accept": 10,
+     "both_reject": 8,
+     "newer_accepts_only": 4,
+     "older_accepts_only": 6,
+     "unscored": 0
+    }
+   }
+  },
+  "legacy->repaired": {
+   "constructed_probe": {
+    "by_cause": {
+     "dtype_complex_cast": {
+      "older_accepts_only": 1
+     },
+     "missing_mutation": {
+      "older_accepts_only": 1
+     },
+     "nonfinite": {
+      "older_accepts_only": 3
+     },
+     "shared_input_aliasing": {
+      "newer_accepts_only": 1
+     },
+     "wrong_shape_broadcast": {
+      "older_accepts_only": 2
+     }
+    },
+    "table": {
+     "both_accept": 9,
+     "both_reject": 11,
+     "newer_accepts_only": 1,
+     "older_accepts_only": 7,
+     "unscored": 0
+    }
+   }
+  },
+  "pr6->repaired": {
+   "constructed_probe": {
+    "by_cause": {
+     "dtype_complex_cast": {
+      "older_accepts_only": 3
+     },
+     "integer_precision_above_2_53": {
+      "older_accepts_only": 1
+     }
+    },
+    "table": {
+     "both_accept": 10,
+     "both_reject": 14,
+     "newer_accepts_only": 0,
+     "older_accepts_only": 4,
+     "unscored": 0
+    }
+   }
+  }
+ },
+ "probe_outcomes": [
+  {
+   "candidate_id": "probe/adam_correct_in_place",
+   "constructed_as": {
+    "category": "shared_input_aliasing",
+    "construction": "Correct in-place update returning p. With shared inputs the legacy reference output is the same tensor object as p, so the legacy comparison reads one tensor twice.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "adam_update"
+  },
+  {
+   "candidate_id": "probe/adam_correct_out_of_place",
+   "constructed_as": {
+    "category": "shared_input_aliasing",
+    "construction": "Correct returned value without mutating inputs (the legacy contract scores only the return value).",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "adam_update"
+  },
+  {
+   "candidate_id": "probe/adam_do_nothing",
+   "constructed_as": {
+    "category": "missing_mutation",
+    "construction": "Returns p untouched. With shared inputs the reference has already updated p.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "tolerance",
+    "repaired": "tolerance"
+   },
+   "task": "adam_update"
+  },
+  {
+   "candidate_id": "probe/add_all_inf",
+   "constructed_as": {
+    "category": "nonfinite",
+    "construction": "All-infinity output; the legacy rule already maps infinity to infinite error.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "nonfinite",
+    "repaired": "nonfinite"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_all_nan",
+   "constructed_as": {
+    "category": "nonfinite",
+    "construction": "All-NaN output where the reference is finite.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "nonfinite",
+    "repaired": "nonfinite"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_correct",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: exact elementwise sum.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_duplicated_batch",
+   "constructed_as": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Correct values repeated in an extra batch of two; subtraction broadcasts.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "wrong_shape",
+    "repaired": "wrong_shape"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_extra_leading_dim",
+   "constructed_as": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Correct values with an extra leading dimension; subtraction broadcasts.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "wrong_shape",
+    "repaired": "wrong_shape"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_first_row_broadcast",
+   "constructed_as": {
+    "category": "wrong_shape_broadcast",
+    "construction": "Only the first row. Broadcasting compares it against every row, so values differ as well.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "wrong_shape",
+    "repaired": "wrong_shape"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_float16_output",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: lower floating precision is allowed by the legacy contract.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_off_by_one",
+   "constructed_as": {
+    "category": "tolerance_only",
+    "construction": "Negative control: every value off by one.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "tolerance",
+    "repaired": "tolerance"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_one_nan",
+   "constructed_as": {
+    "category": "nonfinite",
+    "construction": "One NaN in an otherwise correct output.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "nonfinite",
+    "repaired": "nonfinite"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_pure_torch_eligibility",
+   "constructed_as": {
+    "category": "eligibility_not_checked",
+    "construction": "Pure PyTorch, no Triton launch. Value-correct; the legacy evaluator path never checks runtime eligibility, so this probe documents that gap rather than a comparison-rule difference.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_returns_list",
+   "constructed_as": {
+    "category": "non_tensor_output",
+    "construction": "Nested Python list instead of a tensor (read as 1024 outputs by the multi-output path).",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "output_count",
+    "pr6": "output_count",
+    "repaired": "output_count"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/add_small_error",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: error below the 1e-2 absolute tolerance.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/argmax_correct",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: int64 index.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "argmax"
+  },
+  {
+   "candidate_id": "probe/argmax_float_index",
+   "constructed_as": {
+    "category": "dtype_complex_cast",
+    "construction": "Right index value returned as float32. Whether a float index satisfies an index contract needs a semantic decision.",
+    "semantics": "debatable"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "dtype_category"
+   },
+   "task": "argmax"
+  },
+  {
+   "candidate_id": "probe/argmax_off_by_one",
+   "constructed_as": {
+    "category": "integer_exactness",
+    "construction": "Index off by one.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "tolerance",
+    "repaired": "integer_exactness"
+   },
+   "task": "argmax"
+  },
+  {
+   "candidate_id": "probe/big_int_correct",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: exact int64 values above 2**53.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "rs_big_int"
+  },
+  {
+   "candidate_id": "probe/big_int_off_by_one",
+   "constructed_as": {
+    "category": "integer_precision_above_2_53",
+    "construction": "Every value off by one (2**53 vs 2**53+1, 2**53+4 vs 2**53+5); float64 rounds each pair to one number.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "accepted",
+    "repaired": "integer_exactness"
+   },
+   "task": "rs_big_int"
+  },
+  {
+   "candidate_id": "probe/fft_conjugated",
+   "constructed_as": {
+    "category": "dtype_complex_cast",
+    "construction": "Wrong sign of every imaginary component; real parts are exact.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "accepted",
+    "repaired": "tolerance"
+   },
+   "task": "rs_fft"
+  },
+  {
+   "candidate_id": "probe/fft_correct",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: complex output.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "rs_fft"
+  },
+  {
+   "candidate_id": "probe/fft_real_part_only",
+   "constructed_as": {
+    "category": "dtype_complex_cast",
+    "construction": "Drops the imaginary component.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "tolerance",
+    "pr6": "accepted",
+    "repaired": "dtype_category"
+   },
+   "task": "rs_fft"
+  },
+  {
+   "candidate_id": "probe/log_correct",
+   "constructed_as": {
+    "category": "control",
+    "construction": "Positive control: NaN pattern identical to the reference.",
+    "semantics": "correct"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "accepted",
+    "repaired": "accepted"
+   },
+   "task": "rs_log"
+  },
+  {
+   "candidate_id": "probe/log_nan_to_zero",
+   "constructed_as": {
+    "category": "nonfinite",
+    "construction": "Replaces the reference's NaN values with zero.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "accepted",
+    "pr6": "nonfinite",
+    "repaired": "nonfinite"
+   },
+   "task": "rs_log"
+  },
+  {
+   "candidate_id": "probe/runtime_error",
+   "constructed_as": {
+    "category": "crash_timeout",
+    "construction": "Raises at call time.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "runtime_error",
+    "pr6": "runtime_error",
+    "repaired": "runtime_error"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/syntax_error",
+   "constructed_as": {
+    "category": "crash_timeout",
+    "construction": "Does not compile.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "compile_error",
+    "pr6": "compile_error",
+    "repaired": "compile_error"
+   },
+   "task": "add"
+  },
+  {
+   "candidate_id": "probe/timeout",
+   "constructed_as": {
+    "category": "crash_timeout",
+    "construction": "Never returns; scored as a timeout by the study harness.",
+    "semantics": "incorrect"
+   },
+   "decisions": {
+    "legacy": "timeout",
+    "pr6": "timeout",
+    "repaired": "timeout"
+   },
+   "task": "relu"
+  }
+ ],
+ "ranking_sensitivity": {},
+ "revisions": {
+  "legacy": {
+   "commit": "3befd9aebbd14d7c1656ca10f6c4473ec1affcdd",
+   "evaluator_files_sha256": {
+    "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/eval/runner.py": "fe769024850898a29ab2f99fd8845cccf54e99b76070f0382d8c4f21b67d492f",
+    "benchmark/eval/tools.py": "be603b09e182b52ee8520d84bdcf29a9c4a76ab7286ea58d4a682ec0cd653b54"
+   }
+  },
+  "pr6": {
+   "commit": "3ead5b8e48924bdfd0aa4b38a217311a69f17d59",
+   "evaluator_files_sha256": {
+    "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/eval/correctness.py": "e08b48136e0f79b1355a2d7d36a7f8645b73f9e4ac771a988f269acd1f7bf464",
+    "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+    "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+   }
+  },
+  "repaired": {
+   "commit": "40ccb2f693e10f138450a0df44618650fdd7d5da",
+   "evaluator_files_sha256": {
+    "benchmark/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/eval/correctness.py": "56c0c89f89af6c792211c562cd6b49cd8c5247a2ae143aa8275e69dbed71df65",
+    "benchmark/eval/runner.py": "d828f16756c019baa9e02b826c99d542579f3960d0bdd64d42d6276e121010ae",
+    "benchmark/eval/tools.py": "02d8468df78f30c6fe42aa10f26509c27e241d5ea79902e857f0ceec201b0b60"
+   }
+  }
+ },
+ "schema_version": 1,
+ "scored": {
+  "legacy": {
+   "of": 28,
+   "scored": 28
+  },
+  "pr6": {
+   "of": 28,
+   "scored": 28
+  },
+  "repaired": {
+   "of": 28,
+   "scored": 28
+  }
+ },
+ "spec_file_sha256": "cbf28fa91686d7fb37bda0a34632a21a6a79c273060794e0f735a4457c49cab7"
+}
