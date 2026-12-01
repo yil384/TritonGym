@@ -35,10 +35,15 @@ ANALYZE_SYSTEM = "You are a code analysis expert. Provide deep insights and reco
 DEFAULT_INSTRUCTIONS = ("Your task is to iteratively improve the provided PyTorch operator "
                         "by generating a Triton implementation.")
 MAX_ERROR_CHARS = 4000
+# leader_agent.py:698-701 builds the analysis "Context:" block by iterating a set
+# literal, so its key order depends on PYTHONHASHSEED. Leader-SS emits the same
+# keys and values in this fixed order (the order written in that source).
+CONTEXT_KEY_ORDER = ("torch_code", "instructions", "error_history", "recommendations",
+                     "current_code", "analysis", "iteration")
 
 FROZEN_CONFIG = {
     "label": LABEL,
-    "adapter_version": 1,
+    "adapter_version": 2,
     "historical_source": HISTORICAL_SOURCE,
     "historical_source_sha256": HISTORICAL_SOURCE_SHA256,
     "max_iterations": 4,
@@ -50,6 +55,9 @@ FROZEN_CONFIG = {
     "torch_code": "public task contract as sorted-key JSON",
     "historical_max_tokens_not_applied": {"generate": 8192, "analyze": 200},
     "max_error_chars": MAX_ERROR_CHARS,
+    "analysis_context_key_order": list(CONTEXT_KEY_ORDER),
+    "stop_before_unaffordable_check": ("no analysis or generation call when fewer than one check batch "
+                                       "or fewer case checks than public cases remain"),
     "tools": {
         "llm_code_generator": "session.model(purpose=leader_generate)",
         "llm_analyzer": "session.model(purpose=leader_analysis|leader_optimization_analysis)",
@@ -96,6 +104,14 @@ class _HistoricalPrompts(LeaderAgent):
         self.previous_code = None
         self.generated_codes = []
         self.code_diffs = []
+
+    def _make_context_serializable(self, context):
+        """Historical pruning (leader_agent.py:696-717) with hash-seed-independent key order."""
+        serializable = super()._make_context_serializable(context)
+        unknown = set(serializable) - set(CONTEXT_KEY_ORDER)
+        if unknown:  # The pinned source makes this unreachable; never drop a field silently.
+            raise SessionError(f"unordered Leader context fields: {sorted(unknown)}")
+        return {key: serializable[key] for key in CONTEXT_KEY_ORDER if key in serializable}
 
 
 class _Stop(Exception):
@@ -239,6 +255,12 @@ def run_leader(session):
         return {"verification": {"success": True, "stage": "verification"}, "profiling": profiling,
                 "overall_success": profiling["success"], "candidate_sha256": digest}
 
+    def check_affordable():
+        """Same pre-call guard as the baseline policies (policies.py, start of the loop)."""
+        remaining = session.snapshot()["remaining"]
+        return (remaining["evaluation_batches"] >= 1
+                and remaining["individual_case_checks"] >= len(contract["cases"]))
+
     def latency_key(digest):
         latency = known[digest].get("profile") and _profile_latency(known[digest]["profile"])
         return float("inf") if latency is None else latency
@@ -262,6 +284,8 @@ def run_leader(session):
             state.current_iteration = iteration + 1
             if state.available_budget <= 0:
                 return outcome("leader_control_counter_exhausted")
+            if not check_affordable():  # Step 1 and generation only feed a check.
+                return outcome("evaluation_budget_exhausted")
             if iteration == 0 or error_history:  # Step 1, leader_agent.py:784-798
                 analysis_context = {**context, "error_history": error_history, "iteration": iteration}
                 if iteration > 0:
@@ -296,6 +320,8 @@ def run_leader(session):
                 if best is None or latency_key(digest) < latency_key(best):
                     best = digest
                 if state.available_budget > counter["optimize_gate"] and iteration < state.max_iterations - 1:
+                    if not check_affordable():  # The analysis would only feed an uncheckable generation.
+                        return outcome("evaluation_budget_exhausted")
                     step("optimization_analysis", iteration)
                     analysis, recommendations = analyze({
                         **context, "current_performance": test_result["profiling"], "stage": "optimization",

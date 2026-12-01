@@ -173,10 +173,73 @@ def test_evaluation_budget_exhaustion_never_selects_unchecked_code(tmp_path, pac
                                       [False], calls=6, evaluations=1)
     outcome = policies.run_policy("leader", session)
     assert outcome.reason == "evaluation_budget_exhausted"
-    assert checker.calls == [FIRST] and outcome.code == FIRST  # SECOND was generated but never checked.
+    assert checker.calls == [FIRST] and outcome.code == FIRST
+    # Like the baseline policies, no model call is spent once no check can follow it.
+    assert len(backend.calls) == 2 == session.snapshot()["model_calls"]
+    assert purposes(session) == ["leader_analysis", "leader_generate"]
     result = finish_and_validate(session, outcome)
     assert result["selected_candidate"]["candidate_sha256"] == core.code_sha256(FIRST)
     assert result["selected_candidate"]["public_correct"] is False
+
+
+def test_check_cap_stops_before_optimization_analysis(tmp_path, pack_path, monkeypatch):
+    session, backend, checker = start(tmp_path, pack_path, monkeypatch, [ANALYSIS, FIRST, ANALYSIS],
+                                      [True], calls=6, evaluations=1)
+    outcome = policies.run_policy("leader", session)
+    assert outcome.reason == "evaluation_budget_exhausted" and outcome.code == FIRST
+    assert checker.calls == [FIRST] and len(backend.calls) == 2 == session.snapshot()["model_calls"]
+    assert "leader_optimization_analysis" not in purposes(session)
+    assert finish_and_validate(session, outcome)["selected_candidate"]["public_correct"] is True
+
+
+def test_case_check_cap_below_case_count_stops_before_any_call(tmp_path, pack_path, monkeypatch):
+    pack = json.loads(pack_path.read_text())
+    second = copy.deepcopy(pack["tasks"][0]["cases"][0])
+    second["id"] = second["id"] + "-second"
+    pack["tasks"][0]["cases"].append(second)
+    pack_path.write_text(json.dumps(pack))
+    backend, checker = Backend([ANALYSIS]), Checker([])
+    monkeypatch.setattr(core, "check_candidate", checker)
+    limits = {"max_model_calls": 4, "max_evaluation_batches": 2, "max_individual_case_checks": 1}
+    session = ExperimentSession(pack_path, "add", backend, limits, tmp_path / "run", "run")
+    outcome = policies.run_policy("leader", session)
+    assert outcome.reason == "evaluation_budget_exhausted" and outcome.code is None
+    assert backend.calls == [] and checker.calls == []
+
+
+_PROMPT_SCRIPT = """
+import hashlib, json
+from benchmark.experiments.leader_adapter import _HistoricalPrompts
+context = {"torch_code": json.dumps({"a": 1}), "instructions": "x", "error_history": ["boom"],
+           "iteration": 1, "analysis": "y", "recommendations": ["r"], "current_code": "c",
+           "search_results": [], "previous_diff": "d"}
+print(hashlib.sha256(_HistoricalPrompts()._build_analysis_prompt(context).encode()).hexdigest())
+"""
+
+
+def test_analysis_prompt_bytes_do_not_depend_on_hash_seed():
+    import os
+    import subprocess
+    import sys
+
+    digests = set()
+    for seed in ("1", "2", "3", "4"):
+        env = {**os.environ, "PYTHONHASHSEED": seed, "CUDA_VISIBLE_DEVICES": ""}
+        done = subprocess.run([sys.executable, "-c", _PROMPT_SCRIPT], cwd=core.REPO_ROOT, env=env,
+                              capture_output=True, text=True, timeout=120, check=True)
+        digests.add(done.stdout.strip())
+    assert len(digests) == 1
+
+
+def test_analysis_context_uses_every_historical_field_in_fixed_order():
+    base = leader_adapter.LeaderAgent._make_context_serializable
+    context = {key: "v" for key in leader_adapter.CONTEXT_KEY_ORDER}
+    context.update(torch_code="t", error_history=[], extra="dropped")
+    historical = base(leader_adapter._HistoricalPrompts(), context)
+    ordered = leader_adapter._HistoricalPrompts()._make_context_serializable(context)
+    assert ordered == historical  # Same keys and values; only the order is fixed.
+    assert tuple(ordered) == leader_adapter.CONTEXT_KEY_ORDER
+    assert leader_adapter.FROZEN_CONFIG["analysis_context_key_order"] == list(leader_adapter.CONTEXT_KEY_ORDER)
 
 
 @pytest.mark.parametrize("malformed", ["I am unable to write this kernel.", "``````", ""])

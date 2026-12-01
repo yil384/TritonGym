@@ -9,11 +9,12 @@ never as a faithful reproduction of the historical Leader agent.
 release") is left unchanged as the historical baseline. The adapter pins its
 bytes (`HISTORICAL_SOURCE_SHA256`, `leader_adapter.py:28`) and refuses to run
 if they change. The adapter subclasses `LeaderAgent` without its constructor
-(`leader_adapter.py:89-98`). It calls the original prompt and history helpers
+(`leader_adapter.py:97-114`). It calls the original prompt and history helpers
 unchanged:
 
 - `_build_diff_based_generation_prompt` (`leader_agent.py:217`)
-- `_build_analysis_prompt` / `_make_context_serializable` (`leader_agent.py:664`, `:696`)
+- `_build_analysis_prompt` (`leader_agent.py:664`); `_make_context_serializable`
+  (`:696`) is called unchanged and only its key order is fixed (change 10)
 - `_extract_recommendations`, `_store_code_history`, `_store_code_diff`
 - `_get_previous_diff_for_prompt` and `decode` (`leader_agent.py:999`)
 
@@ -23,13 +24,15 @@ appear in the pinned source.
 
 ## Frozen identity
 
-`FROZEN_CONFIG` (`leader_adapter.py:39-63`) contains:
+`FROZEN_CONFIG` (`leader_adapter.py:44-71`) contains:
 
 - the label and pinned source hash
 - `max_iterations=4` from the constructor default at `leader_agent.py:66`
 - the historical control counter
 - the system prompts and initial instruction
 - the tool mapping and error-text limit
+- the analysis-context key order and the pre-call check-budget guard
+  (`adapter_version` 2; version 1 had neither, and no version-1 run exists)
 
 `adapter_identity()` hashes that configuration. The runner stores the result
 as `identity.metadata.leader_adapter` only for `leader` jobs, so the frozen
@@ -76,7 +79,7 @@ or private feedback.
    setting as the other methods. The historical values are recorded in the
    configuration and not applied.
 3. **Task input.** `torch_code` is the public task contract as sorted-key JSON
-   (`leader_adapter.py:159`), which includes `reference_source`. It replaces
+   (`leader_adapter.py:175`), which includes `reference_source`. It replaces
    the single-operator PyTorch source that `benchmark/cli.py` passed. Every
    generation prompt therefore contains the full public contract, as the
    fixed policy's prompt does. The initial instruction is the historical
@@ -85,14 +88,14 @@ or private feedback.
    edited.
 4. **Error text.** A public check failure becomes
    `status=...; case <id>: <status> <message or first 3 mismatches>`, cut to
-   4000 characters (`leader_adapter.py:107-118`). This replaces the
+   4000 characters (`leader_adapter.py:123-134`). This replaces the
    legacy compiler or verifier message. When a profile finds repeated-call
    incorrect output, the error is
    `public profile found repeated-call incorrect output`.
 5. **Latency.** The historical single `latency_ms` from the legacy
    evaluator (`:427`) is replaced. Leader-SS uses the geometric mean of
    per-case candidate median times from a *qualified* shared profile
-   (`leader_adapter.py:121-131`); otherwise it is `unknown` (infinity for
+   (`leader_adapter.py:137-147`); otherwise it is `unknown` (infinity for
    comparison). The best-candidate rule stays strictly lower latency
    (`:851`), so without timing the first passing candidate wins.
 6. **Failed provider calls.** The original has no exception handling, and
@@ -107,7 +110,7 @@ or private feedback.
    block. Leader-SS treats that, an empty reply, and a precheck failure as
    `leader_invalid_generation`. The model call is still consumed, and no
    check runs except as the original rules require.
-8. **Final selection** (`leader_adapter.py:246-258`). If the stored best is
+8. **Final selection** (`leader_adapter.py:268-280`). If the stored best is
    no longer publicly correct after a later recheck or profile, the adapter
    selects a still-correct checked candidate instead, choosing the first one
    with the lowest latency. With no success, the original returns the last
@@ -116,9 +119,23 @@ or private feedback.
    submits unchecked code.
 9. **Stopping.** The model-call, check, and profile caps can end the
    workflow at any step (`model_budget_exhausted`,
-   `evaluation_budget_exhausted`). Evaluator or profiler infrastructure
+   `evaluation_budget_exhausted`). Before each iteration's analysis and
+   generation, and before an optimization analysis, Leader-SS applies the
+   baseline policies' guard: if fewer than one check batch or fewer case
+   checks than public cases remain, it stops with
+   `evaluation_budget_exhausted` without another model call, so it never
+   pays for a generation that cannot be checked. Evaluator or profiler infrastructure
    failures stop the run with status `evaluator_error`. Leader-SS does not
    add calls to match other methods' usage.
+
+10. **Analysis context order.** The historical `_make_context_serializable`
+    iterates a set literal (`:698-701`) and `_build_analysis_prompt` dumps
+    the result without `sort_keys` (`:670`), so the `Context:` block's key
+    order, and thus the prompt bytes, depended on `PYTHONHASHSEED`. Leader-SS
+    keeps the historical keys, values, and truncation but emits keys in the
+    order written in that source (`CONTEXT_KEY_ORDER`, recorded in the frozen
+    configuration). Prompts are therefore identical across processes,
+    resumes, and replications; a test checks this under several hash seeds.
 
 ## Not yet established
 
