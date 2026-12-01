@@ -30,6 +30,8 @@ COUNTERS = (
 STATUSES = {"completed", "model_error", "evaluator_error"}
 MODES = {"offline_smoke", "model_experiment"}
 HASH = re.compile(r"[0-9a-f]{64}")
+METHODS = ("dynamic", "fixed", "resampling", "leader")
+LEADER_LABEL = "Leader-SS (shared-session adaptation)"
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 
@@ -112,6 +114,29 @@ def _job_binding(identity, job):
     _require(all(value is not None and _equal(identity.get(key), value)
                  for key, value in expected.items()), "run identity differs from planned task or budget")
     _require(identity.get("backend", {}).get("model") == job.get("model"), "backend model differs from planned model")
+
+
+def _method_binding(identity, records):
+    """Bind a planned method to its frozen adapter evidence (Leader-SS only)."""
+    job = identity["metadata"].get("job")
+    if job is None:
+        return
+    method = job.get("method")
+    _require(method in METHODS, "unknown planned method")
+    adapter = identity["metadata"].get("leader_adapter")
+    if method != "leader":
+        _require(adapter is None, "non-Leader run carries Leader adapter metadata")
+        return
+    _require(isinstance(adapter, dict) and adapter.get("label") == LEADER_LABEL
+             and isinstance(adapter.get("config"), dict) and adapter["config"].get("label") == LEADER_LABEL,
+             "Leader run lacks its frozen adapter identity")
+    _require(_hash(adapter.get("config_sha256"), "Leader adapter hash") == _digest(adapter["config"]),
+             "Leader adapter configuration hash differs")
+    starts = [row for row in records if row.get("event") == "action" and row.get("action") == "leader_adapter_started"]
+    _require(len(records) > 1 and len(starts) == 1 and starts[0] is records[1]
+             and isinstance(starts[0].get("details"), dict)
+             and starts[0]["details"].get("config_sha256") == adapter["config_sha256"],
+             "Leader trace lacks its frozen configuration record")
 
 
 def _check_report(report, identity, candidate):
@@ -366,6 +391,7 @@ def read_completed_run(directory, *, expected_identity=None, expected_job=None):
     _require(all(isinstance(row, dict) for row in records), "invalid trace record")
     try:
         _validate_trace(directory, records, result)
+        _method_binding(identity, records)
     except ValueError as exc:
         raise ReportError(str(exc)) from exc
     return result
@@ -507,12 +533,14 @@ def write_summary(plan: dict, output_root):
     root = Path(output_root).resolve()
     rows, seen, modes = [], set(), set()
     common_signature, backend_signatures = None, {}
+    leader_configs = set()
     for job in plan["jobs"]:
         _require(isinstance(job, dict), "invalid planned job")
         run_id = job.get("run_id")
         _require(isinstance(run_id, str) and RUN_ID.fullmatch(run_id) and run_id not in seen, "invalid or repeated run ID")
         seen.add(run_id)
         _require(all(isinstance(job.get(key), str) and job[key] for key in ("task", "model", "method")), "invalid job labels")
+        _require(job["method"] in METHODS, "unknown planned method")
         directory = root / run_id
         _require(directory.resolve().is_relative_to(root), "run directory escapes output root")
         row = {key: job[key] for key in ("run_id", "task", "model", "method")}
@@ -533,6 +561,8 @@ def write_summary(plan: dict, output_root):
                      and [case.get("id") for case in specs] == job.get("public_case_ids"), "planned input specifications differ")
             mode = identity["metadata"].get("execution_mode")
             _require(mode in MODES, "missing or unsupported execution mode")
+            if job["method"] == "leader":
+                leader_configs.add(identity["metadata"]["leader_adapter"]["config_sha256"])
             modes.add(mode)
             common, backend = comparison_signatures(identity)
             if common_signature is None:
@@ -560,6 +590,7 @@ def write_summary(plan: dict, output_root):
                                                    "timing_status", "triton_eligibility", "speedup_vs_oracle")})
         rows.append(row)
     _require(len(modes) <= 1, "cannot aggregate offline smoke and model experiments together")
+    _require(len(leader_configs) <= 1, "cannot aggregate different Leader-SS configurations")
     mode = next(iter(modes), "no_completed_runs")
     profiling = common_signature is not None and common_signature.get("profiling") is not None
     groups = []
@@ -580,10 +611,16 @@ def write_summary(plan: dict, output_root):
                "triton_eligibility": "runtime_policy_evidence_only" if profiling else "not_checked",
                "private_evaluation": "not_run",
                **_aggregate(rows), "groups": groups, "runs": rows}
+    if leader_configs:
+        summary["leader_adapter"] = {"label": LEADER_LABEL, "config_sha256": next(iter(leader_configs))}
     markdown = ["# Public experiment summary", "", f"**{description}**", "",
                 f"Plan: `{_cell(plan.get('plan_id'))}`. Mode: `{mode}`.", "",
                 "Evaluator failures are unadjudicated; they are not counted as incorrect candidates.",
-                "Missing token usage and interrupted-run costs remain unknown. Known totals cover validated completed runs.", "",
+                "Missing token usage and interrupted-run costs remain unknown. Known totals cover validated completed runs.", ""]
+    if leader_configs:
+        markdown += [f"Method `leader` is {LEADER_LABEL}, config `{next(iter(leader_configs))[:16]}`; "
+                     "it is not a faithful reproduction of the historical Leader agent.", ""]
+    markdown += [
                 "| Model | Method | Planned | Completed | Public correct | Candidate failed | Evaluator error | Model error | Interrupted | Not run |",
                 "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for group in groups:
