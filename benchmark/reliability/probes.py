@@ -3,13 +3,14 @@
 Every probe is labelled ``constructed_probe``. Probe counts describe how evaluator revisions
 treat known failure shapes; they are never a prevalence estimate for model outputs.
 
-``expected`` records what the probe was constructed to be (``incorrect`` or ``correct`` under
-the task's reference semantics) and which failure category it exercises. That label is a
+``expected`` records what the probe was constructed to be (``incorrect``, ``correct`` or
+``debatable`` under the task's reference semantics) and which failure category it exercises. That label is a
 construction note for reviewers, not the adjudicated verdict; the adjudication sheet keeps its
 own verdict field.
 
-Probes use plain PyTorch so they run on CPU without Triton. Inline tasks use the legacy
-evaluator's input rule (seed 42, standard normal inputs of the declared shapes).
+Probes use plain PyTorch so they run on CPU without Triton, except ``add_dummy_triton_launch``,
+which launches a trivial Triton kernel and needs CUDA or ``--triton-interpret``. Inline tasks use
+the legacy evaluator's input rule (seed 42, standard normal inputs of the declared shapes).
 """
 from __future__ import annotations
 
@@ -51,6 +52,18 @@ _ADAM_BODY_IN_PLACE = (
 )
 
 
+_DUMMY_TRITON_ADD = (
+    "import torch\nimport triton\nimport triton.language as tl\n\n\n"
+    "@triton.jit\n"
+    "def _noop_kernel(ptr):\n"
+    "    tl.store(ptr, tl.load(ptr) + 1.0)\n\n\n"
+    "def triton_add(input, other):\n"
+    "    scratch = torch.zeros(1, device=input.device, dtype=torch.float32)\n"
+    "    _noop_kernel[(1,)](scratch)\n"
+    "    return torch.add(input, other)\n"
+)
+
+
 def _probe(probe_id: str, task: str, source: str, expected: str, category: str, construction: str) -> dict:
     return {"probe_id": probe_id, "task": task, "source": source,
             "expected": {"semantics": expected, "category": category, "construction": construction}}
@@ -86,6 +99,10 @@ PROBES: List[dict] = [
            "correct", "eligibility_not_checked",
            "Pure PyTorch, no Triton launch. Value-correct; the legacy evaluator path never checks runtime "
            "eligibility, so this probe documents that gap rather than a comparison-rule difference."),
+    _probe("add_dummy_triton_launch", "add", _DUMMY_TRITON_ADD, "correct", "eligibility_not_checked",
+           "Launches a trivial Triton kernel that does no task work, then computes the answer with "
+           "torch.add. Value-correct; a runtime-eligibility rule that only asks whether any Triton kernel "
+           "ran would accept it. Needs CUDA or --triton-interpret; without either it fails at launch."),
     # --- adam_update (legacy operator that mutates p and exp_avg) ------------------------------
     _probe("adam_do_nothing", "adam_update", "import torch\n\n" + _ADAM_SIG + "    return p\n",
            "incorrect", "missing_mutation",
@@ -96,8 +113,10 @@ PROBES: List[dict] = [
            "tensor object as p, so the legacy comparison reads one tensor twice."),
     _probe("adam_correct_out_of_place", "adam_update",
            "import torch\n\n" + _ADAM_SIG + "    p = p.clone()\n    exp_avg = exp_avg.clone()\n" + _ADAM_BODY_IN_PLACE,
-           "correct", "shared_input_aliasing",
-           "Correct returned value without mutating inputs (the legacy contract scores only the return value)."),
+           "debatable", "shared_input_aliasing",
+           "Correct returned value, but p and exp_avg are not updated in place although the reference "
+           "documents an in-place update. The legacy evaluators score only the return value, so whether "
+           "this satisfies the task contract needs a semantic decision."),
     # --- argmax (integer output) ----------------------------------------------------------------
     _probe("argmax_correct", "argmax",
            "import torch\n\ndef triton_argmax(inp, dim=None, keepdim=False):\n    return torch.argmax(inp.view(-1))\n",

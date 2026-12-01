@@ -12,14 +12,22 @@ from __future__ import annotations
 import csv
 import io
 import random
+import re
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 # Disagreement cause taxonomy (docs/tritongym2-reliability-study.md).
 CAUSES = (
-    "wrong_shape_broadcast", "nonfinite", "missing_mutation", "shared_input_aliasing",
-    "dtype_complex_cast", "integer_precision_above_2_53", "integer_exactness", "tolerance_only",
-    "nondeterministic_reference", "crash_timeout", "evaluator_error", "other",
+    "wrong_shape_broadcast", "nonfinite", "non_tensor_output", "missing_mutation", "shared_input_aliasing",
+    "candidate_input_mutation", "dtype_complex_cast", "integer_precision_above_2_53", "integer_exactness",
+    "tolerance_only", "large_error_not_reproduced", "large_error", "nondeterministic_reference",
+    "crash_timeout", "evaluator_error", "other",
 )
+# Absolute tolerance shared by the pinned legacy/pr6/repaired verifiers (``tools.TOLERANCE``).
+LEGACY_TOLERANCE = 1e-2
+# A rejection counts as a tolerance-boundary case only when its error is within this factor of
+# the tolerance; larger errors are a different kind of disagreement.
+NEAR_TOLERANCE_FACTOR = 10.0
+_MAX_ABS = re.compile(r"max_abs=([^)\s]+)")
 UNADJUDICATED = "unadjudicated"
 VERDICT_FIELDS = ("semantic_verdict", "adjudicator", "adjudication_notes")
 _REFERENCE_NOTES = {"reference failure", "reference runtime failure", "reference missing", "spec invalid"}
@@ -55,12 +63,39 @@ def outcome_category(row: Optional[dict]) -> str:
             return "nonfinite"
         if "exact equality" in message or "negative integers" in message:
             return "integer_exactness"
+        if "expected a tensor" in message:
+            return "non_tensor_output"
         return "dtype_category"
     if message.startswith("tolerance exceeded"):
         return "tolerance"
-    if message.startswith("exception"):
+    if message.startswith("exception") or message == "no metrics returned":
+        # "no metrics returned": evaluate_code() produced no metrics dict (evaluator-side state).
         return "evaluator_error"
     return "other"
+
+
+def rejecting_max_abs(row: Optional[dict]) -> Optional[float]:
+    """The ``max_abs`` a revision quoted in its ``tolerance exceeded`` message, if any."""
+    match = _MAX_ABS.search((row or {}).get("verifier_message") or "")
+    if not match:
+        return None
+    try:
+        return float(match.group(1))
+    except ValueError:
+        return None
+
+
+def _extra_candidate_mutations(independent: Optional[dict]) -> List[int]:
+    """Arguments the candidate mutates although the reference leaves them untouched."""
+    if not independent or independent.get("candidate_mutated_args") is None:
+        return []
+    return sorted(set(independent["candidate_mutated_args"]) - set(independent.get("reference_mutated_args") or []))
+
+
+def _unreproduced_mutations(independent: Optional[dict]) -> List[int]:
+    """Reference-mutated arguments whose post-state the candidate does not reproduce."""
+    return [c.get("arg") for c in (independent or {}).get("mutation_checks") or []
+            if c.get("matches_reference_post_state") is False]
 
 
 def accepted(row: Optional[dict]) -> Optional[bool]:
@@ -86,6 +121,8 @@ def disagreement_cause(row_a: dict, row_b: dict, independent: Optional[dict] = N
         return "wrong_shape_broadcast", basis
     if cat == "nonfinite":
         return "nonfinite", basis
+    if cat == "non_tensor_output":
+        return "non_tensor_output", basis
     if cat in ("dtype_category", "comparison_error"):
         return "dtype_complex_cast", basis
     ind = independent if independent and independent.get("status") in ("ok", "candidate_error") else None
@@ -100,8 +137,13 @@ def disagreement_cause(row_a: dict, row_b: dict, independent: Optional[dict] = N
             return "integer_precision_above_2_53", "independent_recomputation"
         if ind and any("complex" in str(o.get("ref_dtype", "")) for o in ind.get("outputs") or []):
             return "dtype_complex_cast", "independent_recomputation"
+        tolerance = (independent or {}).get("tolerance_abs") or LEGACY_TOLERANCE
+        max_abs = rejecting_max_abs(rejecting)
+        near_tolerance = max_abs is None or max_abs <= NEAR_TOLERANCE_FACTOR * tolerance
         if not ind:
-            return "tolerance_only", "messages_only_independent_check_not_run"
+            if near_tolerance:
+                return "tolerance_only", "messages_only_independent_check_not_run"
+            return "large_error", "messages_only_independent_check_not_run"
         if not independent.get("reference_repeatable", True) or independent.get("reference_consumes_global_rng"):
             return "nondeterministic_reference", "independent_recomputation"
         if independent.get("reference_mutated_args"):
@@ -110,7 +152,15 @@ def disagreement_cause(row_a: dict, row_b: dict, independent: Optional[dict] = N
             if rejecting_is_newer and untouched:
                 return "missing_mutation", "independent_recomputation"
             return "shared_input_aliasing", "independent_recomputation"
-        return "tolerance_only", "independent_recomputation"
+        if _extra_candidate_mutations(independent):
+            # The candidate changes inputs the reference leaves alone; a revision that reuses inputs
+            # across calls (legacy timing loop) then scores a different computation.
+            return "candidate_input_mutation", "independent_recomputation"
+        if near_tolerance:
+            return "tolerance_only", "independent_recomputation"
+        if not independent.get("problems"):
+            return "large_error_not_reproduced", "independent_recomputation"
+        return "large_error", "independent_recomputation"
     return "other", basis
 
 
@@ -129,6 +179,11 @@ def auto_suggestion(independent: Optional[dict]) -> str:
         return "manual_review_reference_draws_global_rng"
     problems = independent.get("problems") or []
     if not problems:
+        # Returned values agree with float64, but input state is part of the task semantics too.
+        if _unreproduced_mutations(independent):
+            return "manual_review_reference_mutation_not_reproduced"
+        if _extra_candidate_mutations(independent):
+            return "manual_review_candidate_mutates_inputs_reference_does_not"
         return "consistent_with_float64_reference"
     outputs = independent.get("outputs") or []
     if problems == ["category"] and all(o.get("values_equal_ignoring_dtype", False) for o in outputs if o.get("problem")):

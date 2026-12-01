@@ -27,6 +27,9 @@ SUITE_PATHS = {
     "data_ood_v2": "benchmark/data_ood_v2/benchmark.json",
 }
 KNOWN_METHODS = ("oneshot", "geak", "alphaevolve", "leader")
+# Model label for ``<method>/<op>_code.py`` files directly under a root (no model directory).
+# Such candidates are kept for method-level analysis but excluded from model-keyed rankings.
+UNRECORDED_MODEL = "unrecorded"
 # Legacy spec files are byte-identical at the legacy and repaired commits; pin the repaired one.
 DEFAULT_SPEC_COMMIT = "40ccb2f693e10f138450a0df44618650fdd7d5da"
 
@@ -92,7 +95,7 @@ def discover_natural(root: Path) -> Tuple[List[dict], Dict[str, int]]:
             key = f"unknown_method_directory:{method}"
             excluded[key] = excluded.get(key, 0) + 1
             continue
-        model = "/".join(rel.parts[:-2]) or "unrecorded"
+        model = "/".join(rel.parts[:-2]) or UNRECORDED_MODEL
         found.append({"path": path, "relative_path": str(rel), "model": model, "method": method,
                       "task": path.name[: -len("_code.py")]})
     return found, excluded

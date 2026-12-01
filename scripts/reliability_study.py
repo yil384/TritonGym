@@ -127,7 +127,7 @@ def cmd_independent(args) -> int:
         pairs, err = _pairs(args, list(records))
         if err:
             return _fail(err)
-        rows = report_mod.load_revision_rows(out, manifest, records, args.device)
+        rows = report_mod.load_revision_rows(out, manifest, records, args.device, args.triton_interpret)
         ids = report_mod.disagreement_ids(manifest, rows, pairs)
     selected = _selected_ids(manifest, args.provenance)
     if selected is not None:
@@ -151,7 +151,8 @@ def cmd_report(args) -> int:
     pairs, err = _pairs(args, list(records))
     if err:
         return _fail(err)
-    report, err = report_mod.build_report(out, manifest, records, args.device, pairs, bootstrap=args.bootstrap)
+    report, err = report_mod.build_report(out, manifest, records, args.device, pairs, bootstrap=args.bootstrap,
+                                          triton_interpret=args.triton_interpret)
     if err:
         return _fail(err)
     print((out / "summary.md").read_text())
@@ -186,7 +187,8 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--timeout", type=float, default=120.0, help="seconds per candidate, including startup")
             p.add_argument("--threads", type=int, default=1, help="torch/BLAS threads per worker")
             p.add_argument("--triton-interpret", action="store_true",
-                           help="set TRITON_INTERPRET=1 (CPU execution of Triton candidates; not a GPU protocol)")
+                           help="set TRITON_INTERPRET=1 (CPU execution of Triton candidates; not a GPU protocol). "
+                                "Results and reports only use records made under the same setting")
             p.add_argument("--provenance", choices=["all", "probe", "natural"], default="all")
             p.add_argument("--limit", type=int, help="score only the first N candidates (smoke use)")
             p.add_argument("--pair", action="append", help="OLDER:NEWER revision pair (repeatable)")

@@ -1,4 +1,4 @@
-"""CPU checks for the old-versus-repaired evaluator reliability study (no GPU, no Triton, no network)."""
+"""CPU checks for the old-versus-repaired evaluator reliability study (no GPU, no network; Triton only via its CPU interpreter, skipped if absent)."""
 import csv
 import io
 import json
@@ -194,7 +194,13 @@ def test_independent_recomputation_and_disagreement_causes(scored_probes):
                                         rows["repaired"]["probe/adam_correct_out_of_place"],
                                         independent["probe/adam_correct_out_of_place"])
     assert cause[0] == "shared_input_aliasing"
-    assert analysis.auto_suggestion(independent["probe/adam_correct_out_of_place"]) == "consistent_with_float64_reference"
+    # The returned value matches float64, but the documented in-place update of p is missing, so
+    # the independent helper must not agree with the repaired evaluator (which checks no mutation).
+    out_of_place = independent["probe/adam_correct_out_of_place"]
+    assert out_of_place["problems"] == [] and out_of_place["candidate_mutated_args"] == []
+    assert [c["matches_reference_post_state"] for c in out_of_place["mutation_checks"]] == [False, True]
+    assert analysis.auto_suggestion(out_of_place) == "manual_review_reference_mutation_not_reproduced"
+    assert analysis.auto_suggestion(noop).startswith("inconsistent_with_float64_reference:tolerance")
 
     from benchmark.reliability.report import build_report
     report, err = build_report(out, manifest, records, "cpu", [("legacy", "repaired")], bootstrap=0)
@@ -212,6 +218,26 @@ def test_independent_recomputation_and_disagreement_causes(scored_probes):
     assert all(r["semantic_verdict"] == analysis.UNADJUDICATED for r in again[1:])
     header = next(csv.reader(io.StringIO((out / "adjudication.csv").read_text())))
     assert "semantic_verdict" in header and "legacy_accepted" in header
+
+
+@needs_history
+def test_dummy_triton_launch_probe_and_interpreter_separation(scored_probes):
+    """Runs last on the shared fixture: interpreter records must not leak into non-interpreter reports."""
+    pytest.importorskip("triton")
+    out, manifest, records = scored_probes
+    from benchmark.reliability.report import load_revision_rows
+    cid = "probe/add_dummy_triton_launch"
+    counts, err = study.score_corpus(out, manifest, records, "cpu", jobs=2, timeout=120, triton_interpret=True,
+                                     candidate_ids={cid, "probe/add_correct"})
+    assert err is None and all(c["ran"] == 2 for c in counts.values()), counts
+    interp = load_revision_rows(out, manifest, records, "cpu", triton_interpret=True)
+    plain = load_revision_rows(out, manifest, records, "cpu", triton_interpret=False)
+    for label in records:
+        # A kernel launch that does no task work is accepted: no revision checks eligibility.
+        assert analysis.accepted(interp[label][cid]), interp[label][cid].get("verifier_message")
+        assert interp[label][cid]["triton_interpret"] is True
+        assert cid not in plain[label] and plain[label]["probe/add_correct"]["triton_interpret"] is False
+        assert set(interp[label]) == {cid, "probe/add_correct"}
 
 
 # ----------------------------------------------------------------------------- category assignment
@@ -234,6 +260,9 @@ def _row(outcome, message="", notes=""):
     (_row("rejected", "output mismatch: 3 of 4 values are NaN or infinity where the reference is not, or the reverse"), "nonfinite"),
     (_row("rejected", "output mismatch: integer outputs require exact equality"), "integer_exactness"),
     (_row("rejected", "output mismatch: output and reference must have the same complex/real category"), "dtype_category"),
+    (_row("rejected", "output mismatch: expected a tensor, got int"), "non_tensor_output"),
+    (_row("rejected", "output mismatch: expected a tensor, got NoneType"), "non_tensor_output"),
+    (_row("rejected", "no metrics returned"), "evaluator_error"),
     (_row("rejected", "tolerance exceeded (max_abs=1.0)"), "tolerance"),
     (None, "missing"),
 ])
@@ -251,7 +280,22 @@ ACCEPT = _row("accepted")
     (_row("rejected", "output mismatch: integer outputs require exact equality"),
      {"status": "ok", "outputs": [{"ref_max_abs_value": 2 ** 53 + 5}]}, "integer_precision_above_2_53"),
     (_row("rejected", "output mismatch: integer outputs require exact equality"), None, "integer_exactness"),
-    (_row("rejected", "tolerance exceeded (max_abs=2)"), None, "tolerance_only"),
+    (_row("rejected", "output mismatch: expected a tensor, got int"), None, "non_tensor_output"),
+    (_row("rejected", "tolerance exceeded (max_abs=0.02)"), None, "tolerance_only"),
+    (_row("rejected", "tolerance exceeded (max_abs=2)"), None, "large_error"),
+    (_row("rejected", "tolerance exceeded (max_abs=0.05)"),
+     {"status": "ok", "reference_mutated_args": [], "candidate_mutated_args": [], "problems": [], "outputs": []},
+     "tolerance_only"),
+    # Huge legacy error that one fresh-input float64 run does not reproduce (natural rope/masked_select rows).
+    (_row("rejected", "tolerance exceeded (max_abs=2.761071363147931e+21)"),
+     {"status": "ok", "reference_mutated_args": [], "candidate_mutated_args": [], "problems": [], "outputs": []},
+     "large_error_not_reproduced"),
+    (_row("rejected", "tolerance exceeded (max_abs=2627006.75)"),
+     {"status": "ok", "reference_mutated_args": [], "candidate_mutated_args": [0, 1], "problems": [], "outputs": []},
+     "candidate_input_mutation"),
+    (_row("rejected", "tolerance exceeded (max_abs=5.0)"),
+     {"status": "ok", "reference_mutated_args": [], "candidate_mutated_args": [], "problems": ["tolerance"],
+      "outputs": [{"problem": "tolerance"}]}, "large_error"),
     (_row("rejected", "tolerance exceeded (max_abs=2)"),
      {"status": "ok", "reference_repeatable": False, "outputs": []}, "nondeterministic_reference"),
     (_row("rejected", "tolerance exceeded (max_abs=2)"),
@@ -271,6 +315,7 @@ ACCEPT = _row("accepted")
 def test_disagreement_causes(newer, independent, expected):
     cause, basis = analysis.disagreement_cause(ACCEPT, newer, independent)
     assert cause == expected and basis
+    assert cause in analysis.CAUSES
     assert analysis.disagreement_cause(ACCEPT, ACCEPT) == ("", "")
 
 
@@ -285,6 +330,76 @@ def test_resume_identity_is_the_mode_protocol():
              "outcome": "interrupted"}]
     assert study.latest_by_candidate(rows, None, {"c": "s"}, "independent")["c"]["status"] == "new"
     assert study.latest_by_candidate(rows[:1], None, {"c": "s"}, "independent") == {}
+
+
+def test_resume_and_report_respect_interpreter_and_timeout():
+    """Changing --triton-interpret or raising --timeout must make saved records pending again."""
+    cand = {"candidate_id": "c", "source_sha256": "s"}
+    saved = {"candidate_id": "c", "source_sha256": "s", "commit": "k", "protocol": study.SCORE_PROTOCOL,
+             "triton_interpret": False, "timeout_seconds": 5.0, "outcome": "timeout"}
+    extra = {"commit": "k", "protocol": study.SCORE_PROTOCOL, "triton_interpret": False, "timeout_seconds": 5.0}
+    assert study._pending([saved], [cand], extra, "score") == []
+    assert study._pending([saved], [cand], {**extra, "triton_interpret": True}, "score") == [cand]
+    assert study._pending([saved], [cand], {**extra, "timeout_seconds": 600}, "score") == [cand]
+    finished = {**saved, "outcome": "accepted"}
+    assert study._pending([finished], [cand], {**extra, "timeout_seconds": 600}, "score") == []  # not a timeout
+    assert study._pending([finished], [cand], {**extra, "triton_interpret": True}, "score") == [cand]
+    retried = {**saved, "triton_interpret": True, "timeout_seconds": 600, "outcome": "accepted"}
+    rows = [saved, retried]
+    assert study.latest_by_candidate(rows, "k", {"c": "s"}, triton_interpret=False)["c"]["outcome"] == "timeout"
+    assert study.latest_by_candidate(rows, "k", {"c": "s"}, triton_interpret=True)["c"]["outcome"] == "accepted"
+    assert study.latest_by_candidate([saved], "k", {"c": "s"}, triton_interpret=True) == {}
+
+
+def test_auto_suggestion_flags_input_state_differences():
+    base = {"status": "ok", "problems": [], "outputs": []}
+    missing = {**base, "reference_mutated_args": [0, 2], "candidate_mutated_args": [],
+               "mutation_checks": [{"arg": 0, "matches_reference_post_state": False},
+                                   {"arg": 2, "matches_reference_post_state": True}]}
+    assert analysis.auto_suggestion(missing) == "manual_review_reference_mutation_not_reproduced"
+    extra = {**base, "reference_mutated_args": [], "candidate_mutated_args": [0, 1], "mutation_checks": []}
+    assert analysis.auto_suggestion(extra) == "manual_review_candidate_mutates_inputs_reference_does_not"
+    same = {**base, "reference_mutated_args": [0], "candidate_mutated_args": [0],
+            "mutation_checks": [{"arg": 0, "matches_reference_post_state": True}]}
+    assert analysis.auto_suggestion(same) == "consistent_with_float64_reference"
+
+
+def test_unrecorded_model_is_not_ranked_as_a_model(tmp_path):
+    root = tmp_path / "generated_code"
+    for rel in ("m1/oneshot/add_code.py", "leader/add_code.py"):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text("def triton_add(input, other):\n    return input + other\n")
+    found, _ = corpus.discover_natural(root)
+    assert {f["model"] for f in found} == {"m1", corpus.UNRECORDED_MODEL}
+
+    from benchmark.reliability.report import natural_rankings
+    cands, old, new = [], {}, {}
+    for model, method, results in (("m1", "oneshot", (1, 1)), ("m2", "oneshot", (1, 0)),
+                                   (corpus.UNRECORDED_MODEL, "leader", (1, 1))):
+        for i, ok in enumerate(results):
+            cid = f"n/{model}/{method}/t{i}"
+            cands.append({"candidate_id": cid, "task": f"t{i}", "provenance": corpus.NATURAL,
+                          "labels": {"corpus": "lab", "model": model, "method": method}})
+            old[cid] = _row("accepted")
+            new[cid] = _row("accepted") if ok else _row("rejected", "tolerance exceeded (max_abs=1)")
+    res = natural_rankings(cands, {"a": old, "b": new}, [("a", "b")])["lab"]["a->b"]
+    assert set(res["model"]["systems"]) == {"m1", "m2"}
+    assert set(res["model_method"]["systems"]) == {"m1|oneshot", "m2|oneshot"}
+    assert res["model"]["excluded_unrecorded_model_candidates"] == 2
+    assert set(res["method"]["systems"]) == {"oneshot", "leader"}  # still counted for its method
+    assert res["method"]["systems"]["leader"]["older"]["accepted"] == 2
+    assert res["method"]["excluded_unrecorded_model_candidates"] == 0
+
+
+def test_probe_construction_labels():
+    by_id = {p["probe_id"]: p for p in PROBES}
+    # Out-of-place adam keeps the return value but skips the documented in-place update: undecided.
+    assert by_id["adam_correct_out_of_place"]["expected"]["semantics"] == "debatable"
+    dummy = by_id["add_dummy_triton_launch"]
+    assert dummy["expected"]["category"] == "eligibility_not_checked"
+    assert "@triton.jit" in dummy["source"] and "torch.add(input, other)" in dummy["source"]
+    compile(dummy["source"], "add_dummy_triton_launch", "exec")
+    assert {p["expected"]["semantics"] for p in PROBES} <= {"correct", "incorrect", "debatable"}
 
 
 def test_auto_suggestion_is_only_a_suggestion():

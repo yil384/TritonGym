@@ -132,9 +132,27 @@ def run_worker(out_dir: Path, mode: str, cand: dict, task_spec: Path, device: st
     return record
 
 
+def _same_execution(row: dict, triton_interpret: Optional[bool]) -> bool:
+    """Whether a saved record ran under the requested Triton interpreter setting (None: any)."""
+    return triton_interpret is None or bool(row.get("triton_interpret")) == bool(triton_interpret)
+
+
 def _pending(done_rows: Iterable[dict], candidates: List[dict], key_extra: dict, mode: str) -> List[dict]:
-    done = {(r.get("candidate_id"), r.get("source_sha256"), r.get("commit"), record_protocol(r, mode))
-            for r in done_rows if r.get("outcome") != "interrupted"}
+    """Candidates without a usable record for this commit, protocol and execution setting.
+
+    A record counts only under the same ``triton_interpret`` setting. A recorded timeout counts
+    only if its timeout was at least the requested one, so a larger ``--timeout`` retries it.
+    """
+    want_interp = bool(key_extra.get("triton_interpret"))
+    timeout = key_extra.get("timeout_seconds")
+    done = set()
+    for r in done_rows:
+        if r.get("outcome") == "interrupted" or not _same_execution(r, want_interp):
+            continue
+        if (r.get("outcome") == "timeout" and timeout is not None
+                and float(r.get("timeout_seconds") or 0) < float(timeout)):
+            continue
+        done.add((r.get("candidate_id"), r.get("source_sha256"), r.get("commit"), record_protocol(r, mode)))
     return [c for c in candidates
             if (c["candidate_id"], c["source_sha256"], key_extra.get("commit"), key_extra["protocol"]) not in done]
 
@@ -205,12 +223,17 @@ def run_independent(out_dir: Path, manifest: dict, candidate_ids: set, device: s
 
 
 def latest_by_candidate(rows: Iterable[dict], commit: Optional[str], source_by_id: Dict[str, str],
-                        mode: str = "score") -> Dict[str, dict]:
-    """Keep the last current-protocol record per candidate whose commit and source hash match."""
+                        mode: str = "score", triton_interpret: Optional[bool] = None) -> Dict[str, dict]:
+    """Keep the last current-protocol record per candidate whose commit and source hash match.
+
+    ``triton_interpret`` (when not None) keeps only records produced under that interpreter
+    setting, so CPU-interpreter and non-interpreter results are never mixed in one report.
+    """
     current = SCORE_PROTOCOL if mode == "score" else INDEPENDENT_PROTOCOL
     chosen: Dict[str, dict] = {}
     for row in rows:
-        if row.get("outcome") == "interrupted" or record_protocol(row, mode) != current:
+        if (row.get("outcome") == "interrupted" or record_protocol(row, mode) != current
+                or not _same_execution(row, triton_interpret)):
             continue
         cid = row.get("candidate_id")
         if cid in source_by_id and row.get("source_sha256") == source_by_id[cid] and row.get("commit") == commit:

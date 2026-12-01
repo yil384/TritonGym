@@ -6,19 +6,23 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import analysis
-from .corpus import NATURAL, PROBE
+from .corpus import NATURAL, PROBE, UNRECORDED_MODEL
 from .study import latest_by_candidate, read_jsonl, results_path
 
 
-def load_revision_rows(out_dir: Path, manifest: dict, revisions: Dict[str, dict], device: str) -> Dict[str, Dict[str, dict]]:
+def load_revision_rows(out_dir: Path, manifest: dict, revisions: Dict[str, dict], device: str,
+                       triton_interpret: Optional[bool] = None) -> Dict[str, Dict[str, dict]]:
     sources = {c["candidate_id"]: c["source_sha256"] for c in manifest["candidates"]}
-    return {label: latest_by_candidate(read_jsonl(results_path(out_dir, label, device)), rev["commit"], sources)
+    return {label: latest_by_candidate(read_jsonl(results_path(out_dir, label, device)), rev["commit"], sources,
+                                       triton_interpret=triton_interpret)
             for label, rev in revisions.items()}
 
 
-def load_independent(out_dir: Path, manifest: dict, device: str) -> Dict[str, dict]:
+def load_independent(out_dir: Path, manifest: dict, device: str,
+                     triton_interpret: Optional[bool] = None) -> Dict[str, dict]:
     sources = {c["candidate_id"]: c["source_sha256"] for c in manifest["candidates"]}
-    return latest_by_candidate(read_jsonl(results_path(out_dir, "independent", device)), None, sources, "independent")
+    return latest_by_candidate(read_jsonl(results_path(out_dir, "independent", device)), None, sources, "independent",
+                               triton_interpret=triton_interpret)
 
 
 def default_pairs(labels: Sequence[str]) -> List[Tuple[str, str]]:
@@ -38,15 +42,45 @@ def disagreement_ids(manifest: dict, rows: Dict[str, Dict[str, dict]], pairs: Se
     return ids
 
 
+def natural_rankings(natural: Sequence[dict], rows: Dict[str, Dict[str, dict]],
+                     pairs: Sequence[Tuple[str, str]], bootstrap: int = 0) -> dict:
+    """Ranking sensitivity per natural corpus and revision pair for model|method, method and model.
+
+    Candidates without a recorded model (``generated_code/<method>/`` files) count for the method
+    ranking only: an "unrecorded" bucket is not a model and is never ranked as one.
+    """
+    rankings = {}
+    primary = pairs[-1] if pairs else None
+    for corpus in sorted({c["labels"].get("corpus", "") for c in natural}):
+        subset = [c for c in natural if c["labels"].get("corpus", "") == corpus]
+        labelled = [c for c in subset if c["labels"].get("model") != UNRECORDED_MODEL]
+        excluded = len(subset) - len(labelled)
+        corpus_rank = {}
+        for older, newer in pairs:
+            per_key = {}
+            for key_name, key, cands in (
+                    ("model_method", lambda c: f"{c['labels']['model']}|{c['labels']['method']}", labelled),
+                    ("method", lambda c: c["labels"]["method"], subset),
+                    ("model", lambda c: c["labels"]["model"], labelled)):
+                result, err = analysis.ranking_sensitivity(cands, rows[older], rows[newer], key,
+                                                           bootstrap=bootstrap if (older, newer) == primary else 0)
+                per_key[key_name] = result if result else {"error": err}
+                per_key[key_name]["excluded_unrecorded_model_candidates"] = 0 if key_name == "method" else excluded
+            corpus_rank[f"{older}->{newer}"] = per_key
+        rankings[corpus] = corpus_rank
+    return rankings
+
+
 def _environment(rows: Dict[str, dict]) -> dict:
     envs = sorted({json.dumps(r.get("environment"), sort_keys=True) for r in rows.values() if r.get("environment")})
     return {"distinct_environments": [json.loads(e) for e in envs]}
 
 
 def build_report(out_dir: Path, manifest: dict, revisions: Dict[str, dict], device: str,
-                 pairs: Sequence[Tuple[str, str]], bootstrap: int = 0) -> Tuple[Optional[dict], Optional[str]]:
-    rows = load_revision_rows(out_dir, manifest, revisions, device)
-    independent = load_independent(out_dir, manifest, device)
+                 pairs: Sequence[Tuple[str, str]], bootstrap: int = 0,
+                 triton_interpret: Optional[bool] = None) -> Tuple[Optional[dict], Optional[str]]:
+    rows = load_revision_rows(out_dir, manifest, revisions, device, triton_interpret)
+    independent = load_independent(out_dir, manifest, device, triton_interpret)
     candidates = manifest["candidates"]
     by_prov = {prov: [c for c in candidates if c["provenance"] == prov] for prov in (PROBE, NATURAL)}
     pair_results = {}
@@ -73,27 +107,13 @@ def build_report(out_dir: Path, manifest: dict, revisions: Dict[str, dict], devi
         probes.append({"candidate_id": cid, "task": cand["task"], "constructed_as": cand.get("construction", {}),
                        "decisions": {label: analysis.outcome_category(r.get(cid)) for label, r in rows.items()}})
 
-    rankings = {}
-    natural = by_prov[NATURAL]
-    primary = pairs[-1] if pairs else None
-    for corpus in sorted({c["labels"].get("corpus", "") for c in natural}):
-        subset = [c for c in natural if c["labels"].get("corpus", "") == corpus]
-        corpus_rank = {}
-        for older, newer in pairs:
-            per_key = {}
-            for key_name, key in (("model_method", lambda c: f"{c['labels']['model']}|{c['labels']['method']}"),
-                                  ("method", lambda c: c["labels"]["method"]),
-                                  ("model", lambda c: c["labels"]["model"])):
-                result, err = analysis.ranking_sensitivity(subset, rows[older], rows[newer], key,
-                                                           bootstrap=bootstrap if (older, newer) == primary else 0)
-                per_key[key_name] = result if result else {"error": err}
-            corpus_rank[f"{older}->{newer}"] = per_key
-        rankings[corpus] = corpus_rank
+    rankings = natural_rankings(by_prov[NATURAL], rows, pairs, bootstrap)
 
     scored = {label: {"scored": len(r), "of": len(candidates)} for label, r in rows.items()}
     report = {
         "schema_version": 1,
         "device": device,
+        "execution": _execution(rows, independent, triton_interpret),
         "corpus_sha256": manifest["corpus_sha256"],
         "spec_file_sha256": manifest["spec_file"]["sha256"],
         "revisions": {label: {k: rev[k] for k in ("commit", "evaluator_files_sha256") if k in rev}
@@ -132,6 +152,16 @@ def build_report(out_dir: Path, manifest: dict, revisions: Dict[str, dict], devi
     usage["independent"] = {"wall_seconds_sum": round(sum(r.get("wall_seconds") or 0 for r in independent.values()), 1)}
     (out_dir / "usage.json").write_text(json.dumps(usage, indent=1, sort_keys=True) + "\n")
     return report, None
+
+
+def _execution(rows: Dict[str, Dict[str, dict]], independent: Dict[str, dict],
+               triton_interpret: Optional[bool]) -> dict:
+    """The execution settings of the records that entered this report."""
+    every = [r for rws in rows.values() for r in rws.values()] + list(independent.values())
+    return {"triton_interpret_filter": triton_interpret,
+            "triton_interpret_values": sorted({bool(r.get("triton_interpret")) for r in every}),
+            "timeout_seconds_values": sorted({r.get("timeout_seconds") for r in every
+                                              if r.get("timeout_seconds") is not None})}
 
 
 def _count(values) -> Dict[str, int]:
