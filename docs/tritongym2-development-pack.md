@@ -130,6 +130,8 @@ deterministic provider behavior.
 
 Family metadata keeps close variants together. `--validation-families` splits
 the entire public pack for development/selection, while `--operators` chooses
-jobs to schedule. This does not create a hidden final suite. Follow the
+jobs to schedule. This does not create a hidden final suite. A proposed
+(not yet frozen) family split manifest with leak checks is described in
+[the split proposal](tritongym2-splits.md). Follow the
 [research protocol](tritongym2-research-protocol.md) for matched-budget controls,
 outer-optimization cost, family-disjoint transfer, and process-scoring trials.
