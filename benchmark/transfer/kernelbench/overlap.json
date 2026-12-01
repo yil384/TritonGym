@@ -1,0 +1,1699 @@
+{
+  "schema_version": 1,
+  "meaning": "overlapping = same mathematical contract or close variant of a TritonGym development/performance task or legacy operator; such a problem is not independent transfer. disjoint = no reviewed match among the scanned catalog; this is not a pretraining-contamination claim.",
+  "family_meaning": "tritongym_family names the development-pack family of the same broad operator class; a problem without one is an unseen family relative to the development pack.",
+  "catalog_size": 197,
+  "summary": {
+    "overlapping": 17,
+    "disjoint": 4,
+    "with_same_contract_match": 11,
+    "close_variant_only": 6
+  },
+  "family_summary": {
+    "shares_development_family": 12,
+    "no_development_family": 9
+  },
+  "problems": [
+    {
+      "problem_file": "1_Square_matrix_multiplication_.py",
+      "task_id": "kb_l1_1_square_matrix_multiplication",
+      "strongest_relation": "same_contract",
+      "contract": "C = A @ B, square fp32 matrices",
+      "classification": "overlapping",
+      "tritongym_family": "matrix_multiplication",
+      "scan_patterns": [
+        "matmul|gemm|gemv|bmm|matrix_vector|vecmat|\\bmm\\b"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:blocksparse_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with block-sparse layout."
+        },
+        {
+          "tritongym": "development:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Same as pilot matmul."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:gluon_gemm",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "A @ B (Gluon DSL track)."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_gemm",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b) (TLX DSL track)."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:blocksparse_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with block-sparse layout."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:generative_affine_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with an affine epilogue."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:matmul_max_reduce",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul followed by a max reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:batched_vecmat_mult",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "einsum('mk,mnk->mn'): batched vector-matrix product."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_chunk_bwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Backward of a chunked batched matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_chunk_fwd",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Chunked batched matmul (SSM chunk scan)."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_optimized",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Batched matmul via per-batch torch.matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:dequantize_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Dequantize prologue then matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:iv_dependent_matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Canonicalised to development matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:lora_expand_gemv",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "LoRA indexed gather plus GEMV."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b) with optional transposes, fp16 output."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with a leaky-ReLU epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu_fp8",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "FP8 matmul with a leaky-ReLU epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_persistent",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b) in input dtype."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_tma",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b), fp32 or fp16 output."
+        },
+        {
+          "tritongym": "legacy_data_v2:matrix_vector_multip",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "torch.matmul(A, B) with B a vector (GEMV)."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_matmul_rbe",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_rbe_matmul",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "performance:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Same contract as development matmul at realistic sizes."
+        },
+        {
+          "tritongym": "pilot:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "A @ B with optional transposes; TritonGym output fp16, KernelBench fp32."
+        }
+      ]
+    },
+    {
+      "problem_file": "2_Standard_matrix_multiplication_.py",
+      "task_id": "kb_l1_2_standard_matrix_multiplication",
+      "strongest_relation": "same_contract",
+      "contract": "C = A @ B, (M, K) x (K, N) fp32",
+      "classification": "overlapping",
+      "tritongym_family": "matrix_multiplication",
+      "scan_patterns": [
+        "matmul|gemm|gemv|bmm|matrix_vector|vecmat|\\bmm\\b"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:blocksparse_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with block-sparse layout."
+        },
+        {
+          "tritongym": "development:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Same as pilot matmul."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:gluon_gemm",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "A @ B (Gluon DSL track)."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_gemm",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b) (TLX DSL track)."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:blocksparse_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with block-sparse layout."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:generative_affine_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with an affine epilogue."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:matmul_max_reduce",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul followed by a max reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:batched_vecmat_mult",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "einsum('mk,mnk->mn'): batched vector-matrix product."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_chunk_bwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Backward of a chunked batched matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_chunk_fwd",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Chunked batched matmul (SSM chunk scan)."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_optimized",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Batched matmul via per-batch torch.matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:dequantize_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Dequantize prologue then matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:iv_dependent_matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Canonicalised to development matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:lora_expand_gemv",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "LoRA indexed gather plus GEMV."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b) with optional transposes, fp16 output."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with a leaky-ReLU epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu_fp8",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "FP8 matmul with a leaky-ReLU epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_persistent",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b) in input dtype."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_tma",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.matmul(a, b), fp32 or fp16 output."
+        },
+        {
+          "tritongym": "legacy_data_v2:matrix_vector_multip",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "torch.matmul(A, B) with B a vector (GEMV)."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_matmul_rbe",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_rbe_matmul",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "performance:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Same contract as development matmul at realistic sizes."
+        },
+        {
+          "tritongym": "pilot:matmul",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "A @ B with optional transposes; TritonGym output fp16, KernelBench fp32."
+        }
+      ]
+    },
+    {
+      "problem_file": "3_Batched_matrix_multiplication.py",
+      "task_id": "kb_l1_3_batched_matrix_multiplication",
+      "strongest_relation": "same_contract",
+      "contract": "C = torch.bmm(A, B), fp32",
+      "classification": "overlapping",
+      "tritongym_family": "matrix_multiplication",
+      "scan_patterns": [
+        "matmul|gemm|gemv|bmm|matrix_vector|vecmat|\\bmm\\b"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:blocksparse_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with block-sparse layout."
+        },
+        {
+          "tritongym": "development:matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:gluon_gemm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_gemm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:blocksparse_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with block-sparse layout."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:generative_affine_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with an affine epilogue."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:matmul_max_reduce",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul followed by a max reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:batched_vecmat_mult",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "einsum('mk,mnk->mn'): batched vector-matrix product."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_chunk_bwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Backward of a chunked batched matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_chunk_fwd",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Chunked batched matmul (SSM chunk scan)."
+        },
+        {
+          "tritongym": "legacy_data_v2:bmm_optimized",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Batched matmul via per-batch torch.matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:dequantize_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Dequantize prologue then matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:iv_dependent_matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_v2:lora_expand_gemv",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "LoRA indexed gather plus GEMV."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Matmul with a leaky-ReLU epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu_fp8",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "FP8 matmul with a leaky-ReLU epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_persistent",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_tma",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "legacy_data_v2:matrix_vector_multip",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "torch.matmul(A, B) with B a vector (GEMV)."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_matmul_rbe",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_rbe_matmul",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "performance:matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        },
+        {
+          "tritongym": "pilot:matmul",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "2-D matmul; KernelBench 3 is the batched (bmm) form."
+        }
+      ]
+    },
+    {
+      "problem_file": "19_ReLU.py",
+      "task_id": "kb_l1_19_relu",
+      "strongest_relation": "same_contract",
+      "contract": "y = max(x, 0) elementwise",
+      "classification": "overlapping",
+      "tritongym_family": "activation",
+      "scan_patterns": [
+        "relu"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_ood_v2:attn_relu",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention with ReLU in place of softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:linear_activation",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Linear layer with a selectable activation epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is a matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu_fp8",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is an FP8 matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:relu",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.clamp(x, min=0)."
+        },
+        {
+          "tritongym": "legacy_data_v2:relu_strided_buffer",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "clamp(min=0) written into a provided output buffer."
+        }
+      ]
+    },
+    {
+      "problem_file": "20_LeakyReLU.py",
+      "task_id": "kb_l1_20_leakyrelu",
+      "strongest_relation": "close_variant",
+      "contract": "y = x if x >= 0 else 0.01 x, elementwise",
+      "classification": "overlapping",
+      "tritongym_family": "activation",
+      "scan_patterns": [
+        "leaky|relu"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_ood_v2:attn_relu",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention with ReLU in place of softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:linear_activation",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Linear layer with a selectable activation epilogue."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is a matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:matmul_leakyrelu_fp8",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is an FP8 matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:relu",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "ReLU is LeakyReLU with slope 0."
+        },
+        {
+          "tritongym": "legacy_data_v2:relu_strided_buffer",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "ReLU into an output buffer."
+        }
+      ]
+    },
+    {
+      "problem_file": "21_Sigmoid.py",
+      "task_id": "kb_l1_21_sigmoid",
+      "strongest_relation": "none",
+      "contract": "y = 1 / (1 + exp(-x)) elementwise",
+      "classification": "disjoint",
+      "tritongym_family": "activation",
+      "scan_patterns": [
+        "sigmoid|silu|swish|swiglu"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_v2:llama_ff",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "LLaMA feed-forward block (matmuls + SiLU)."
+        },
+        {
+          "tritongym": "legacy_data_v2:swiglu_backward",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SwiGLU backward."
+        },
+        {
+          "tritongym": "legacy_data_v2:swiglu_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SwiGLU: silu(a) * b on split inputs."
+        }
+      ]
+    },
+    {
+      "problem_file": "23_Softmax.py",
+      "task_id": "kb_l1_23_softmax",
+      "strongest_relation": "same_contract",
+      "contract": "softmax over dim=1 of a 2-D fp32 input",
+      "classification": "overlapping",
+      "tritongym_family": "normalization",
+      "scan_patterns": [
+        "softmax"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:log_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Log-softmax over the last dim."
+        },
+        {
+          "tritongym": "development:masked_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax with a keep mask."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:attn_without_softmax",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention without a softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:log_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Log-softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Row softmax over dim=1 of a 2-D input."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_flaggems",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.softmax over the last dim (dtype cast)."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_optimize",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.softmax(x, dim=-1)."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_reducev",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction with paged indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_bloom",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax over variable-length token segments."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_llama",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax over variable-length token segments."
+        },
+        {
+          "tritongym": "performance:log_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Log-softmax over the last dim at realistic sizes."
+        },
+        {
+          "tritongym": "pilot:log_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Log-softmax over the last dim."
+        },
+        {
+          "tritongym": "pilot:masked_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax with a keep mask."
+        }
+      ]
+    },
+    {
+      "problem_file": "24_LogSoftmax.py",
+      "task_id": "kb_l1_24_logsoftmax",
+      "strongest_relation": "same_contract",
+      "contract": "log_softmax over dim=1 of a 2-D fp32 input",
+      "classification": "overlapping",
+      "tritongym_family": "normalization",
+      "scan_patterns": [
+        "softmax",
+        "logsumexp|cross_entropy|ce_loss"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:cross_entropy_loss",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Per-row loss gathered at target indices."
+        },
+        {
+          "tritongym": "development:fast_ce_loss",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Per-row loss gathered at target indices."
+        },
+        {
+          "tritongym": "development:log_softmax",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Same as pilot log_softmax."
+        },
+        {
+          "tritongym": "development:masked_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax with a keep mask."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:attn_without_softmax",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention without a softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:cross_entropy_loss",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Per-row loss gathered at target indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:cross_entropy_ops",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Cross-entropy forward/backward helpers."
+        },
+        {
+          "tritongym": "legacy_data_v2:fast_ce_loss",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Per-row loss gathered at target indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:log_softmax",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "F.log_softmax over dim."
+        },
+        {
+          "tritongym": "legacy_data_v2:logsumexp_fwd",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Row logsumexp, the normaliser of log-softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax (exponent of log-softmax)."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_flaggems",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_optimize",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_reducev",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction with paged indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_bloom",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax over variable-length token segments."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_llama",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax over variable-length token segments."
+        },
+        {
+          "tritongym": "performance:log_softmax",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "Same contract at realistic sizes."
+        },
+        {
+          "tritongym": "pilot:log_softmax",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "F.log_softmax over dim (TritonGym last dim; KernelBench dim=1 of 2-D)."
+        },
+        {
+          "tritongym": "pilot:masked_softmax",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Softmax with a keep mask."
+        }
+      ]
+    },
+    {
+      "problem_file": "36_RMSNorm_.py",
+      "task_id": "kb_l1_36_rmsnorm",
+      "strongest_relation": "close_variant",
+      "contract": "x / sqrt(mean(x^2, dim=1) + eps), no weight, 4-D",
+      "classification": "overlapping",
+      "tritongym_family": "normalization",
+      "scan_patterns": [
+        "rms"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_v2:fast_rms_layernorm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Row RMSNorm with weight."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_matmul_rbe",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_norm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "x / rms * weight over trailing dims; KernelBench: over dim=1, no weight."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_rbe_matmul",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Fused RMSNorm + rotary + matmul."
+        },
+        {
+          "tritongym": "legacy_data_v2:rmsnorm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Row RMSNorm with weight over the last dim."
+        },
+        {
+          "tritongym": "legacy_data_v2:rmsnorm_fused_llama",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Row RMSNorm with weight."
+        }
+      ]
+    },
+    {
+      "problem_file": "37_FrobeniusNorm_.py",
+      "task_id": "kb_l1_37_frobeniusnorm",
+      "strongest_relation": "close_variant",
+      "contract": "x / ||x||_F (one global norm)",
+      "classification": "overlapping",
+      "tritongym_family": "normalization",
+      "scan_patterns": [
+        "frobenius|l2_norm|_norm\\b|normalize"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_ood_v2:bitwise_chaos_norm",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Synthetic mean/variance norm with bit-selected weights."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:l4_norm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "x / ||x||_4 * weight per row."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:quantum_fluctuation_norm",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Synthetic perturbed normalisation with tanh."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:wormhole_connect_norm",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Synthetic row-coupled normalisation."
+        },
+        {
+          "tritongym": "legacy_data_v2:l2_norm_bwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Backward of row L2 normalisation."
+        },
+        {
+          "tritongym": "legacy_data_v2:l2_norm_fwd",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "x / ||x||_2 per row; KernelBench 37 uses one global Frobenius norm."
+        },
+        {
+          "tritongym": "legacy_data_v2:layer_norm",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Mean/variance normalisation."
+        },
+        {
+          "tritongym": "legacy_data_v2:rms_norm",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "RMS statistic with weight."
+        }
+      ]
+    },
+    {
+      "problem_file": "38_L1Norm_.py",
+      "task_id": "kb_l1_38_l1norm",
+      "strongest_relation": "close_variant",
+      "contract": "x / mean(|x|, dim=1)",
+      "classification": "overlapping",
+      "tritongym_family": "normalization",
+      "scan_patterns": [
+        "l1|l2_norm|l4_norm|abs"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_ood_v2:l4_norm",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Row normalisation by the L4 statistic, with weight."
+        },
+        {
+          "tritongym": "legacy_data_v2:l2_norm_bwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Backward of row L2 normalisation."
+        },
+        {
+          "tritongym": "legacy_data_v2:l2_norm_fwd",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Row normalisation by the L2 statistic."
+        }
+      ]
+    },
+    {
+      "problem_file": "41_Max_Pooling_1D.py",
+      "task_id": "kb_l1_41_max_pooling_1d",
+      "strongest_relation": "none",
+      "contract": "MaxPool1d(k=8, s=1, p=4, d=3)",
+      "classification": "disjoint",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "pool|window"
+      ],
+      "matches": []
+    },
+    {
+      "problem_file": "42_Max_Pooling_2D.py",
+      "task_id": "kb_l1_42_max_pooling_2d",
+      "strongest_relation": "none",
+      "contract": "MaxPool2d(k=4, s=1, p=1, d=1)",
+      "classification": "disjoint",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "pool|window"
+      ],
+      "matches": []
+    },
+    {
+      "problem_file": "43_Max_Pooling_3D.py",
+      "task_id": "kb_l1_43_max_pooling_3d",
+      "strongest_relation": "none",
+      "contract": "MaxPool3d(k=3, s=2, p=1, d=3)",
+      "classification": "disjoint",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "pool|window"
+      ],
+      "matches": []
+    },
+    {
+      "problem_file": "47_Sum_reduction_over_a_dimension.py",
+      "task_id": "kb_l1_47_sum_reduction_over_a_dimension",
+      "strongest_relation": "close_variant",
+      "contract": "sum over dim=1, keepdim=True, 3-D",
+      "classification": "overlapping",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "reduc|_sum\\b|sum_|mean|_max\\b|max_|amax"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:segmented_sum",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Sum over index-defined segments (indexed reduction)."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:matmul_max_reduce",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is a matmul."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:mean_choice",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Row means and half-row sums select a scaled output."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_kernel",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_vector",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunked_cumsum_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SSM dt chunk cumsum with softplus."
+        },
+        {
+          "tritongym": "legacy_data_v2:matrix_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "matrix.max(dim=1)[0] on a 2-D input."
+        },
+        {
+          "tritongym": "legacy_data_v2:max_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "torch.max over a dim returning values and indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:mean_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Mean over dims [1, 2] by default."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum_scalar",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Reverse prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_flaggems",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_optimize",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_reducev",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:spinning_lock_reduction",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Split-K style accumulation with locks."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_attn_reduceV",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_bloom",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Segmented softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_llama",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Segmented softmax."
+        },
+        {
+          "tritongym": "pilot:segmented_sum",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Sum over index-defined segments (indexed reduction)."
+        }
+      ]
+    },
+    {
+      "problem_file": "48_Mean_reduction_over_a_dimension.py",
+      "task_id": "kb_l1_48_mean_reduction_over_a_dimension",
+      "strongest_relation": "same_contract",
+      "contract": "mean over dim=1, 3-D",
+      "classification": "overlapping",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "reduc|_sum\\b|sum_|mean|_max\\b|max_|amax"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:segmented_sum",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Sum over index-defined segments (indexed reduction)."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:matmul_max_reduce",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is a matmul."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:mean_choice",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Row means and half-row sums select a scaled output."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_kernel",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_vector",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunked_cumsum_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SSM dt chunk cumsum with softplus."
+        },
+        {
+          "tritongym": "legacy_data_v2:matrix_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "matrix.max(dim=1)[0] on a 2-D input."
+        },
+        {
+          "tritongym": "legacy_data_v2:max_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "torch.max over a dim returning values and indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:mean_reduction",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "x.mean(dim=...) with a dim argument."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum_scalar",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Reverse prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_flaggems",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_optimize",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_reducev",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:spinning_lock_reduction",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Split-K style accumulation with locks."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_attn_reduceV",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_bloom",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Segmented softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_llama",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Segmented softmax."
+        },
+        {
+          "tritongym": "pilot:segmented_sum",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Sum over index-defined segments (indexed reduction)."
+        }
+      ]
+    },
+    {
+      "problem_file": "49_Max_reduction_over_a_dimension.py",
+      "task_id": "kb_l1_49_max_reduction_over_a_dimension",
+      "strongest_relation": "same_contract",
+      "contract": "max values over dim=1, 3-D",
+      "classification": "overlapping",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "reduc|_sum\\b|sum_|mean|_max\\b|max_|amax"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:segmented_sum",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Sum over index-defined segments (indexed reduction)."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:matmul_max_reduce",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Main computation is a matmul."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:mean_choice",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Row means and half-row sums select a scaled output."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_kernel",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_vector",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunked_cumsum_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SSM dt chunk cumsum with softplus."
+        },
+        {
+          "tritongym": "legacy_data_v2:matrix_reduction",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "matrix.max(dim=1)[0] on 2-D input."
+        },
+        {
+          "tritongym": "legacy_data_v2:max_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "torch.max over a dim returning values and indices."
+        },
+        {
+          "tritongym": "legacy_data_v2:mean_reduction",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Mean over dims [1, 2] by default."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum_scalar",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Reverse prefix sum, not a reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_flaggems",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_optimize",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:softmax_reducev",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:spinning_lock_reduction",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Split-K style accumulation with locks."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_attn_reduceV",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Attention probability x V reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_bloom",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Segmented softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_softmax_llama",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Segmented softmax."
+        },
+        {
+          "tritongym": "pilot:segmented_sum",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Sum over index-defined segments (indexed reduction)."
+        }
+      ]
+    },
+    {
+      "problem_file": "89_cumsum.py",
+      "task_id": "kb_l1_89_cumsum",
+      "strongest_relation": "same_contract",
+      "contract": "inclusive cumsum over dim=1",
+      "classification": "overlapping",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "cum|scan|prefix"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_kernel",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.cumsum along the last dim of (B, H, T)."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_vector",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "torch.cumsum along T of (B, H, T, S)."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunked_cumsum_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SSM dt chunk cumsum with bias and softplus."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "flip/cumsum/flip along dim -2."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum_scalar",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "flip/cumsum/flip along the last dim."
+        }
+      ]
+    },
+    {
+      "problem_file": "90_cumprod.py",
+      "task_id": "kb_l1_90_cumprod",
+      "strongest_relation": "close_variant",
+      "contract": "inclusive cumprod over dim=1",
+      "classification": "overlapping",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "cum|scan|prefix"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_kernel",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Prefix scan with + instead of *."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_vector",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Prefix scan with + instead of *."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunked_cumsum_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SSM dt chunk cumsum with bias and softplus."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Reverse prefix sum."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum_scalar",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Reverse prefix sum."
+        }
+      ]
+    },
+    {
+      "problem_file": "91_cumsum_reverse.py",
+      "task_id": "kb_l1_91_cumsum_reverse",
+      "strongest_relation": "same_contract",
+      "contract": "reverse cumsum over dim=1 (flip, cumsum, flip)",
+      "classification": "overlapping",
+      "tritongym_family": null,
+      "scan_patterns": [
+        "cum|scan|prefix"
+      ],
+      "matches": [
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_kernel",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Forward prefix sum."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_cumsum_vector",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Forward prefix sum."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunked_cumsum_fwd",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "SSM dt chunk cumsum with bias and softplus."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "flip/cumsum/flip along dim -2."
+        },
+        {
+          "tritongym": "legacy_data_v2:reversed_cumsum_scalar",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "flip/cumsum/flip along the last dim."
+        }
+      ]
+    },
+    {
+      "problem_file": "97_ScaledDotProductAttention.py",
+      "task_id": "kb_l1_97_scaleddotproductattention",
+      "strongest_relation": "same_contract",
+      "contract": "softmax(Q K^T / sqrt(d)) V, non-causal, fp32, 4-D",
+      "classification": "overlapping",
+      "tritongym_family": "attention",
+      "scan_patterns": [
+        "attn|attention|flash|sdpa|decode"
+      ],
+      "matches": [
+        {
+          "tritongym": "development:flash_decode2",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Split-KV decode attention reduction."
+        },
+        {
+          "tritongym": "development:token_attn_llama2",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Decode-time attention scores over a KV cache."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_attention",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "softmax(QK^T * sm_scale) V, fp16 output."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_hstu_attention",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "HSTU pointwise attention (SiLU, no softmax)."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_simplicial_attention",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "2-simplicial (trilinear) attention."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_simplicial_attention_pingpong",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "2-simplicial attention."
+        },
+        {
+          "tritongym": "legacy_data_dsl_v2:tlx_simplicial_attention_pipelined",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "2-simplicial attention."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:attn_gelu",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "GELU in place of softmax."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:attn_relu",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "ReLU in place of softmax."
+        },
+        {
+          "tritongym": "legacy_data_ood_v2:attn_without_softmax",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "No softmax."
+        },
+        {
+          "tritongym": "legacy_data_v2:attention_forward",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "softmax(QK^T) V without the 1/sqrt(d) scale."
+        },
+        {
+          "tritongym": "legacy_data_v2:attention_kernel",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Attention with relative-position bias."
+        },
+        {
+          "tritongym": "legacy_data_v2:attention_kernel_aligned",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Attention with relative-position bias."
+        },
+        {
+          "tritongym": "legacy_data_v2:attention_llama",
+          "scan_hit": true,
+          "relation": "same_contract",
+          "note": "softmax(QK^T / sqrt(d)) V, non-causal by default."
+        },
+        {
+          "tritongym": "legacy_data_v2:attention_score",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Attention probabilities with optional sliding window."
+        },
+        {
+          "tritongym": "legacy_data_v2:attn_fwd_causal",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Causal attention with per-token scales."
+        },
+        {
+          "tritongym": "legacy_data_v2:block_sparse_attn",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Block-sparse grouped-query attention."
+        },
+        {
+          "tritongym": "legacy_data_v2:chunk_linear_attn",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Chunked linear attention."
+        },
+        {
+          "tritongym": "legacy_data_v2:context_attn_bloom",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Prefill attention over packed sequences (ALiBi model)."
+        },
+        {
+          "tritongym": "legacy_data_v2:context_attn_llama",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Prefill attention over packed variable-length sequences."
+        },
+        {
+          "tritongym": "legacy_data_v2:flash_attn",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Scaled attention, causal by default, sm_scale parameter."
+        },
+        {
+          "tritongym": "legacy_data_v2:flash_decode2_llama",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Split-KV decode attention reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:flash_decode2_phi",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Split-KV decode attention reduction."
+        },
+        {
+          "tritongym": "legacy_data_v2:lightning_attention",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Linear attention with decay."
+        },
+        {
+          "tritongym": "legacy_data_v2:mixed_sparse_attention",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Block-sparse attention."
+        },
+        {
+          "tritongym": "legacy_data_v2:parallel_attention",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Squared-score causal linear-style attention."
+        },
+        {
+          "tritongym": "legacy_data_v2:parallel_retention_attention",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Retention (decayed linear attention)."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_attn_llama2",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Decode-time attention scores over a KV cache."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_attn_mistral",
+          "scan_hit": true,
+          "relation": "close_variant",
+          "note": "Decode-time attention scores over a KV cache."
+        },
+        {
+          "tritongym": "legacy_data_v2:token_attn_reduceV",
+          "scan_hit": true,
+          "relation": "reviewed_distinct",
+          "note": "Probability x V step only."
+        }
+      ]
+    }
+  ]
+}
