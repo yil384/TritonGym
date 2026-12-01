@@ -1,0 +1,2669 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/ScalingIntelligence/KernelBench",
+    "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+    "commit_date": "2026-03-05T00:38:15-08:00",
+    "license": "MIT License",
+    "license_sha256": "fb5917dd8e4476fa75e89ef6f03dccf07d4859636bc23c7db50e6c0413887b9e",
+    "level1_problem_count": 100
+  },
+  "selection_rule": "benchmark/transfer/kernelbench_selection_rule.json",
+  "selection_rule_sha256": "9a47f08d89a733a319540969e3fbc65d91875266fb89aa00a44240811e662ddc",
+  "kernelbench_protocol": {
+    "reference_mode": {
+      "value": "pytorch_eager",
+      "detail": "Model(*get_init_inputs()) called eagerly in fp32; torch.compile baselines exist upstream but are not used here.",
+      "source": "src/kernelbench/timing.py measure_ref_program_time(use_torch_compile=False)"
+    },
+    "precision": {
+      "value": "fp32",
+      "source": "scripts/eval_from_generations.py EvalConfig.precision"
+    },
+    "math_mode": {
+      "value": "not configured",
+      "detail": "No TF32 or float32 matmul-precision setting in eval.py/timing.py; PyTorch defaults apply. Reference and candidate run under torch.no_grad().",
+      "source": "src/kernelbench/eval.py, src/kernelbench/timing.py (searched for allow_tf32 / set_float32_matmul_precision)"
+    },
+    "correctness": {
+      "num_correct_trials": 5,
+      "rule": "every trial: identical output shape and torch.allclose(reference_output, candidate_output, atol=tol, rtol=tol)",
+      "trial_inputs": "torch.manual_seed(seed) then get_inputs(); trial seeds drawn from torch.randint after torch.manual_seed(42)",
+      "source": "src/kernelbench/eval.py run_and_check_correctness; scripts/eval_from_generations.py"
+    },
+    "tolerance": {
+      "fp32": 0.0001,
+      "fp16": 0.01,
+      "bf16": 0.01,
+      "historical_v0_and_v0.1_fp32": 0.01,
+      "note": "atol = rtol = tol. torch.allclose(input=reference, other=candidate) scales rtol by |candidate|.",
+      "source": "src/kernelbench/eval.py get_tolerance_for_precision and the comment at the allclose call"
+    },
+    "timing": {
+      "method": "cuda_event",
+      "num_perf_trials": 100,
+      "num_warmup": 3,
+      "discard_first": 1,
+      "l2_cache": "cleared before every timed trial (cold cache)",
+      "statistic": "mean of trials",
+      "source": "src/kernelbench/timing.py time_execution_with_cuda_event; scripts/eval_from_generations.py"
+    },
+    "timeout_seconds": {
+      "value": 180,
+      "scope": "per evaluation job, including compilation",
+      "source": "scripts/eval_from_generations.py EvalConfig.timeout"
+    },
+    "excessive_speedup_flag": {
+      "threshold": 10,
+      "source": "src/kernelbench/eval.py eval_kernel_against_ref"
+    },
+    "fast_p": {
+      "definition": "count(correct and reference_time / candidate_time > p) / n, n = all scheduled problems",
+      "speedup": "PyTorch eager reference time / generated kernel time (same timing method)",
+      "source": "src/kernelbench/score.py fastp; README.md 'Overall Benchmark Metric'"
+    }
+  },
+  "tritongym_protocol": {
+    "checker": "benchmark.taskpacks.core.check_candidate (unchanged semantics)",
+    "check_timeout_seconds": 30,
+    "max_input_elements": 8388608,
+    "tolerance": "atol = rtol = KernelBench fp32 tolerance 1e-4; TritonGym compares |out-ref| <= atol + rtol*|ref|",
+    "stricter_than_kernelbench": [
+      "output dtype and device must match the reference exactly",
+      "non-finite outputs fail",
+      "undeclared input mutation fails (modified_readonly_input)",
+      "integer outputs compare exactly"
+    ],
+    "speedup_metric_name": "tritongym_speedup_vs_torch_eager",
+    "threshold_metric_name": "tritongym_correct_and_faster_p",
+    "oracle": "none: KernelBench supplies no Triton oracle, so no Perf@1 or speedup_vs_oracle exists for these tasks",
+    "allowed_tools": "the frozen policy's TritonGym tool set (public check, shared profiler when enabled) under identical caps; the agent sees the upstream problem source through public_task; no KernelBench scripts, prompts, baselines, or web access"
+  },
+  "counts": {
+    "total": 100,
+    "selected": 21,
+    "eligible_not_selected_by_cap": 30,
+    "excluded": 49,
+    "exclusion_rule_hits": {
+      "E2_parameter_free": 41,
+      "E3_inputs_expressible": 12,
+      "E5_tensor_input": 2
+    }
+  },
+  "status_fields": {
+    "specified": "pack builds and loads; references match pinned upstream bytes",
+    "cpu_checked_reduced": "CPU reference health on the reduced pack (CI test)",
+    "cpu_checked_actual_size": false,
+    "gpu_reference_checked": false,
+    "gpu_oracle_checked": "not_applicable (no oracle)",
+    "timing_qualified": false,
+    "frozen_policy_run": false
+  },
+  "problems": [
+    {
+      "problem_file": "1_Square_matrix_multiplication_.py",
+      "problem_id": 1,
+      "sha256": "7626d611b8f2c97a71ae40d731da8cb7ba067dc43cc2f3e8185ad85c68533f30",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          4096
+        ],
+        [
+          4096,
+          4096
+        ]
+      ],
+      "actual_input_elements": 33554432,
+      "reduced_input_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          256
+        ]
+      ],
+      "reduced_input_elements": 131072,
+      "scaled_symbols": {
+        "N": {
+          "actual": 4096,
+          "reduced": 256
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_1_square_matrix_multiplication"
+    },
+    {
+      "problem_file": "2_Standard_matrix_multiplication_.py",
+      "problem_id": 2,
+      "sha256": "136a33c4d598d07cd7931ef8c0eff4e683c221af6fc43c2d89b6632d3f9902a0",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          2048,
+          8192
+        ],
+        [
+          8192,
+          4096
+        ]
+      ],
+      "actual_input_elements": 50331648,
+      "reduced_input_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          512
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "M": {
+          "actual": 2048,
+          "reduced": 256
+        },
+        "K": {
+          "actual": 8192,
+          "reduced": 256
+        },
+        "N": {
+          "actual": 4096,
+          "reduced": 512
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_2_standard_matrix_multiplication"
+    },
+    {
+      "problem_file": "3_Batched_matrix_multiplication.py",
+      "problem_id": 3,
+      "sha256": "310fb3bdf4f69ea178a5b5868bf204e83196cba71e4750be3fbbcb68b78d37f7",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          512,
+          1024
+        ],
+        [
+          128,
+          1024,
+          2048
+        ]
+      ],
+      "actual_input_elements": 335544320,
+      "reduced_input_shapes": [
+        [
+          32,
+          64,
+          64
+        ],
+        [
+          32,
+          64,
+          64
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 32
+        },
+        "m": {
+          "actual": 512,
+          "reduced": 64
+        },
+        "k": {
+          "actual": 1024,
+          "reduced": 64
+        },
+        "n": {
+          "actual": 2048,
+          "reduced": 64
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_3_batched_matrix_multiplication"
+    },
+    {
+      "problem_file": "4_Matrix_vector_multiplication_.py",
+      "problem_id": 4,
+      "sha256": "5f1476dfcbd291f393d469a2645ff628f1e393bd720c2fe36d5fa4f9181dd8a1",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          2048,
+          1048576
+        ],
+        [
+          1048576,
+          1
+        ]
+      ],
+      "actual_input_elements": 2148532224,
+      "reduced_input_shapes": [
+        [
+          256,
+          512
+        ],
+        [
+          512,
+          1
+        ]
+      ],
+      "reduced_input_elements": 131584,
+      "scaled_symbols": {
+        "M": {
+          "actual": 2048,
+          "reduced": 256
+        },
+        "K": {
+          "actual": 1048576,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "5_Matrix_scalar_multiplication.py",
+      "problem_id": 5,
+      "sha256": "f4d52425a8f72b4b22375494064f2ab1675e2caf29376c47a102211ce66d6987",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          65536,
+          16384
+        ]
+      ],
+      "actual_input_elements": 1073741824,
+      "reduced_input_shapes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "M": {
+          "actual": 65536,
+          "reduced": 512
+        },
+        "N": {
+          "actual": 16384,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "6_Matmul_with_large_K_dimension_.py",
+      "problem_id": 6,
+      "sha256": "18287323c43d000af0eaf384d8e142424182fb48e17cc317fc7009bb345bd7b0",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          256,
+          524288
+        ],
+        [
+          524288,
+          256
+        ]
+      ],
+      "actual_input_elements": 268435456,
+      "reduced_input_shapes": [
+        [
+          256,
+          512
+        ],
+        [
+          512,
+          256
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "K": {
+          "actual": 524288,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "7_Matmul_with_small_K_dimension_.py",
+      "problem_id": 7,
+      "sha256": "66b12b830db873ab706900ffb52abd9fa43321829eee40a27d395441db2f2966",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          64
+        ],
+        [
+          64,
+          32768
+        ]
+      ],
+      "actual_input_elements": 4194304,
+      "reduced_input_shapes": [
+        [
+          2048,
+          64
+        ],
+        [
+          64,
+          2048
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "M": {
+          "actual": 32768,
+          "reduced": 2048
+        },
+        "N": {
+          "actual": 32768,
+          "reduced": 2048
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "8_Matmul_with_irregular_shapes_.py",
+      "problem_id": 8,
+      "sha256": "717f98e135d8c11b5005bd869b36843960de2c06151beb3d7dd6a760a987223c",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          8205,
+          2949
+        ],
+        [
+          2949,
+          5921
+        ]
+      ],
+      "actual_input_elements": 41657574,
+      "reduced_input_shapes": [
+        [
+          257,
+          369
+        ],
+        [
+          369,
+          371
+        ]
+      ],
+      "reduced_input_elements": 231732,
+      "scaled_symbols": {
+        "M": {
+          "actual": 8205,
+          "reduced": 257
+        },
+        "K": {
+          "actual": 2949,
+          "reduced": 369
+        },
+        "N": {
+          "actual": 5921,
+          "reduced": 371
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "9_Tall_skinny_matrix_multiplication_.py",
+      "problem_id": 9,
+      "sha256": "06a133f60f0d704b70014b210031e3937d7a183c90ea11800357ce6b55c89c18",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          32
+        ],
+        [
+          32,
+          32768
+        ]
+      ],
+      "actual_input_elements": 2097152,
+      "reduced_input_shapes": [
+        [
+          4096,
+          32
+        ],
+        [
+          32,
+          4096
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "M": {
+          "actual": 32768,
+          "reduced": 4096
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "10_3D_tensor_matrix_multiplication.py",
+      "problem_id": 10,
+      "sha256": "bd4013a4d5563e3a0a7da6c055dd9c83fbedb5fdd2842e8610a84a510f75e0af",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          16,
+          1024,
+          2048
+        ],
+        [
+          2048,
+          768
+        ]
+      ],
+      "actual_input_elements": 35127296,
+      "reduced_input_shapes": [
+        [
+          16,
+          64,
+          128
+        ],
+        [
+          128,
+          96
+        ]
+      ],
+      "reduced_input_elements": 143360,
+      "scaled_symbols": {
+        "M": {
+          "actual": 1024,
+          "reduced": 64
+        },
+        "K": {
+          "actual": 2048,
+          "reduced": 128
+        },
+        "L": {
+          "actual": 768,
+          "reduced": 96
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "11_4D_tensor_matrix_multiplication.py",
+      "problem_id": 11,
+      "sha256": "f4e0b2e7721b68c8cf3d7109ae24690b0761eb01c79601f4330bbeffe8471bc8",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          8,
+          256,
+          512,
+          256
+        ],
+        [
+          256,
+          768
+        ]
+      ],
+      "actual_input_elements": 268632064,
+      "reduced_input_shapes": [
+        [
+          8,
+          16,
+          32,
+          32
+        ],
+        [
+          32,
+          24
+        ]
+      ],
+      "reduced_input_elements": 131840,
+      "scaled_symbols": {
+        "i": {
+          "actual": 256,
+          "reduced": 16
+        },
+        "j": {
+          "actual": 512,
+          "reduced": 32
+        },
+        "l": {
+          "actual": 256,
+          "reduced": 32
+        },
+        "k": {
+          "actual": 768,
+          "reduced": 24
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "12_Matmul_with_diagonal_matrices_.py",
+      "problem_id": 12,
+      "sha256": "868bc16b165dd00232690d06ff7f50578ee64769b16b9c53b7069b2df1b36cf3",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096
+        ],
+        [
+          4096,
+          4096
+        ]
+      ],
+      "actual_input_elements": 16781312,
+      "reduced_input_shapes": [
+        [
+          512
+        ],
+        [
+          512,
+          256
+        ]
+      ],
+      "reduced_input_elements": 131584,
+      "scaled_symbols": {
+        "M": {
+          "actual": 4096,
+          "reduced": 256
+        },
+        "N": {
+          "actual": 4096,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "13_Matmul_for_symmetric_matrices.py",
+      "problem_id": 13,
+      "sha256": "5ee7c49134f3ed1d0af9a54ddcb3c00f57c91e1e3d28f1c1c9bbeb79e448c9cb",
+      "category": "matmul",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:unsupported_statement_in_get_inputs"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "14_Matmul_for_upper_triangular_matrices.py",
+      "problem_id": 14,
+      "sha256": "b661589687579a277b660c781f6f1e65921f7005e5fe85fb3de87e4cf9ea73aa",
+      "category": "matmul",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_0:A",
+        "E3_inputs_expressible:input_1:B",
+        "E5_tensor_input:no_tensor_input"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "15_Matmul_for_lower_triangular_matrices.py",
+      "problem_id": 15,
+      "sha256": "eb1491ef5450d332f680c390e23fb6bed47bb09702f0027168ce5b121b6077d3",
+      "category": "matmul",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:unsupported_statement_in_get_inputs"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "16_Matmul_with_transposed_A.py",
+      "problem_id": 16,
+      "sha256": "d3b2abe010f0732a889c8ccf21ac56885e7e013957a421c197de3681d56b4be9",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          8192,
+          2048
+        ],
+        [
+          8192,
+          4096
+        ]
+      ],
+      "actual_input_elements": 50331648,
+      "reduced_input_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          512
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "M": {
+          "actual": 2048,
+          "reduced": 256
+        },
+        "K": {
+          "actual": 8192,
+          "reduced": 256
+        },
+        "N": {
+          "actual": 4096,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "17_Matmul_with_transposed_B.py",
+      "problem_id": 17,
+      "sha256": "00ef34b7e76d97b7cc95599fd2ff93d4d90f53c348fcc3c4cb657c2126f026b1",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          2048,
+          8192
+        ],
+        [
+          4096,
+          8192
+        ]
+      ],
+      "actual_input_elements": 50331648,
+      "reduced_input_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          512,
+          256
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "M": {
+          "actual": 2048,
+          "reduced": 256
+        },
+        "K": {
+          "actual": 8192,
+          "reduced": 256
+        },
+        "N": {
+          "actual": 4096,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "18_Matmul_with_transposed_both.py",
+      "problem_id": 18,
+      "sha256": "58f61b728890855d009329dbdbd0da4ac7d9390e46f7199b27dc353dd512ad19",
+      "category": "matmul",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          8192,
+          2048
+        ],
+        [
+          4096,
+          8192
+        ]
+      ],
+      "actual_input_elements": 50331648,
+      "reduced_input_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          512,
+          256
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "M": {
+          "actual": 2048,
+          "reduced": 256
+        },
+        "K": {
+          "actual": 8192,
+          "reduced": 256
+        },
+        "N": {
+          "actual": 4096,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "19_ReLU.py",
+      "problem_id": 19,
+      "sha256": "cbbfc9409662168ee7a5d3e7f7a59bf56e0faf9d763197e7f6a41fb5942dd63a",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_19_relu"
+    },
+    {
+      "problem_file": "20_LeakyReLU.py",
+      "problem_id": 20,
+      "sha256": "5dea58d2392f446e0139e6cfb58bec3a1ac23cee90bb5c3e8a6ddab2909b7fbf",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_20_leakyrelu"
+    },
+    {
+      "problem_file": "21_Sigmoid.py",
+      "problem_id": 21,
+      "sha256": "8f3ae78284ddd70b5c2fff66e066e967780245dee262fbf8cd2432498833796a",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_21_sigmoid"
+    },
+    {
+      "problem_file": "22_Tanh.py",
+      "problem_id": 22,
+      "sha256": "8d47a07cbd045c944bb0bbd613e9375ca8032f7062e36f7a5d3c427c30e88490",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "23_Softmax.py",
+      "problem_id": 23,
+      "sha256": "c9fa418447f2d64d5aeb4763d817137c1cb5a6b411a580f0b6291a7b29301d75",
+      "category": "softmax",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_23_softmax"
+    },
+    {
+      "problem_file": "24_LogSoftmax.py",
+      "problem_id": 24,
+      "sha256": "2aa5cac0c12474ed17fad018fee6ccbb09ca7d200ece7981bb8a608200b81fb8",
+      "category": "softmax",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_24_logsoftmax"
+    },
+    {
+      "problem_file": "25_Swish.py",
+      "problem_id": 25,
+      "sha256": "dbc25cc89be043065594c2882809b129a442af34ecdc280b9be2bc04597d653a",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "26_GELU_.py",
+      "problem_id": 26,
+      "sha256": "6c08367ffb8a4153714fb8390ece47d8f0294f9e2152245840f3a9764ac8b69b",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "27_SELU_.py",
+      "problem_id": 27,
+      "sha256": "21aad8c91144bee2c507d134ffc9c365d555a6035dfea71e3044a9cdad8adf99",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "28_HardSigmoid.py",
+      "problem_id": 28,
+      "sha256": "fc773884c6c52af0fd6d41c610ca5bd15f66c4c47f0d4e9fad24564afea4c50a",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "29_Softplus.py",
+      "problem_id": 29,
+      "sha256": "dadaed23e8f0194fc4840b5af4d10d397f96f2034eca0e36653078b270ce8539",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "30_Softsign.py",
+      "problem_id": 30,
+      "sha256": "1c7b8e7dd71284dbfbcc33bf87b94c962b3cca6da90bbd2b5c5e8900b1354a75",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "31_ELU.py",
+      "problem_id": 31,
+      "sha256": "295e84c51758555d26571f14353c8c4a02a1c7eb213406129e6ea601385e6fd8",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "32_HardTanh.py",
+      "problem_id": 32,
+      "sha256": "b73a2ed250f2d9fec69a5899ddae3a15f41a9225b73a20ef6de5b8f8ef05fcf5",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          4096,
+          393216
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          512,
+          384
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 4096,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 393216,
+          "reduced": 384
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "33_BatchNorm.py",
+      "problem_id": 33,
+      "sha256": "0b7f5ca58d6ec76a6faef2f583fa84ab2c14c0bfd09e7faf8c6289187a56cfc4",
+      "category": "normalization",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.BatchNorm2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "34_InstanceNorm.py",
+      "problem_id": 34,
+      "sha256": "2e0d8b3c14a731ba9051a7487949e6bcb52e36eee6b707499cdc670332aedcad",
+      "category": "normalization",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.InstanceNorm2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "35_GroupNorm_.py",
+      "problem_id": 35,
+      "sha256": "e4462f85b3eaadd05bdce8655305f5bcddc49dd31ef0a3bba1b85a1cbb2d19bb",
+      "category": "normalization",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.GroupNorm"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "36_RMSNorm_.py",
+      "problem_id": 36,
+      "sha256": "8f6ee1b9ee212f3cee1069eff2b7935482713c99596b1024801868065e5a2b1d",
+      "category": "normalization",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          112,
+          64,
+          512,
+          512
+        ]
+      ],
+      "actual_input_elements": 1879048192,
+      "reduced_input_shapes": [
+        [
+          14,
+          64,
+          16,
+          16
+        ]
+      ],
+      "reduced_input_elements": 229376,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 112,
+          "reduced": 14
+        },
+        "dim1": {
+          "actual": 512,
+          "reduced": 16
+        },
+        "dim2": {
+          "actual": 512,
+          "reduced": 16
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_36_rmsnorm"
+    },
+    {
+      "problem_file": "37_FrobeniusNorm_.py",
+      "problem_id": 37,
+      "sha256": "cf45f93a2a75102fdcc78a77833cbf6a2f40080fec5c7437ff1471b4092360ba",
+      "category": "normalization",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          112,
+          64,
+          512,
+          512
+        ]
+      ],
+      "actual_input_elements": 1879048192,
+      "reduced_input_shapes": [
+        [
+          28,
+          16,
+          16,
+          32
+        ]
+      ],
+      "reduced_input_elements": 229376,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 112,
+          "reduced": 28
+        },
+        "features": {
+          "actual": 64,
+          "reduced": 16
+        },
+        "dim1": {
+          "actual": 512,
+          "reduced": 16
+        },
+        "dim2": {
+          "actual": 512,
+          "reduced": 32
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_37_frobeniusnorm"
+    },
+    {
+      "problem_file": "38_L1Norm_.py",
+      "problem_id": 38,
+      "sha256": "02d29f98ba28001a4274fe713bf0b985ffc088aef1e83581ad11e4dbe239dfda",
+      "category": "normalization",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          65535
+        ]
+      ],
+      "actual_input_elements": 2147450880,
+      "reduced_input_shapes": [
+        [
+          512,
+          511
+        ]
+      ],
+      "reduced_input_elements": 261632,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32768,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 65535,
+          "reduced": 511
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_38_l1norm"
+    },
+    {
+      "problem_file": "39_L2Norm_.py",
+      "problem_id": 39,
+      "sha256": "fb8153fbe2a50679fcbbc3114f46c4157547138679fb6ecbabec0497e90a55c3",
+      "category": "normalization",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          65535
+        ]
+      ],
+      "actual_input_elements": 2147450880,
+      "reduced_input_shapes": [
+        [
+          512,
+          511
+        ]
+      ],
+      "reduced_input_elements": 261632,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32768,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 65535,
+          "reduced": 511
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "40_LayerNorm.py",
+      "problem_id": 40,
+      "sha256": "8d975d7cee6946513dcfb6ba84c971e53a890f9d9c6f0a4fb828904941f25975",
+      "category": "normalization",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.LayerNorm"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "41_Max_Pooling_1D.py",
+      "problem_id": 41,
+      "sha256": "65bbc7b4b8c999990dacd9be04823886fecfec981a5d7484ddcf53302b04584d",
+      "category": "pooling",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          64,
+          192,
+          65536
+        ]
+      ],
+      "actual_input_elements": 805306368,
+      "reduced_input_shapes": [
+        [
+          64,
+          48,
+          64
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "features": {
+          "actual": 192,
+          "reduced": 48
+        },
+        "sequence_length": {
+          "actual": 65536,
+          "reduced": 64
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_41_max_pooling_1d"
+    },
+    {
+      "problem_file": "42_Max_Pooling_2D.py",
+      "problem_id": 42,
+      "sha256": "615a5a6d6baa0d13774cc17b305dd0588625e13a829bdef16395f5cd101e06bc",
+      "category": "pooling",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32,
+          64,
+          512,
+          512
+        ]
+      ],
+      "actual_input_elements": 536870912,
+      "reduced_input_shapes": [
+        [
+          16,
+          16,
+          32,
+          32
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32,
+          "reduced": 16
+        },
+        "channels": {
+          "actual": 64,
+          "reduced": 16
+        },
+        "height": {
+          "actual": 512,
+          "reduced": 32
+        },
+        "width": {
+          "actual": 512,
+          "reduced": 32
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_42_max_pooling_2d"
+    },
+    {
+      "problem_file": "43_Max_Pooling_3D.py",
+      "problem_id": 43,
+      "sha256": "c684de6a8afdb3e555952e692f07744531394f2ccd8ea5f34b68793f7f71b709",
+      "category": "pooling",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          16,
+          32,
+          128,
+          128,
+          128
+        ]
+      ],
+      "actual_input_elements": 1073741824,
+      "reduced_input_shapes": [
+        [
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 16,
+          "reduced": 8
+        },
+        "channels": {
+          "actual": 32,
+          "reduced": 8
+        },
+        "dim1": {
+          "actual": 128,
+          "reduced": 16
+        },
+        "dim2": {
+          "actual": 128,
+          "reduced": 16
+        },
+        "dim3": {
+          "actual": 128,
+          "reduced": 16
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_43_max_pooling_3d"
+    },
+    {
+      "problem_file": "44_Average_Pooling_1D.py",
+      "problem_id": 44,
+      "sha256": "2c55c057fff2439d7bf30ad1cd33b9e72da6b9996cfc2f2bbde981e114a5b774",
+      "category": "pooling",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          64,
+          128,
+          65536
+        ]
+      ],
+      "actual_input_elements": 536870912,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          64
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "in_channels": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "input_length": {
+          "actual": 65536,
+          "reduced": 64
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "45_Average_Pooling_2D.py",
+      "problem_id": 45,
+      "sha256": "3abae4a4776630cc55e066f3878c268e9338b4a936d50a38d8bd62d3bdefe1ba",
+      "category": "pooling",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          16,
+          64,
+          2048,
+          2048
+        ]
+      ],
+      "actual_input_elements": 4294967296,
+      "reduced_input_shapes": [
+        [
+          16,
+          16,
+          32,
+          32
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "channels": {
+          "actual": 64,
+          "reduced": 16
+        },
+        "height": {
+          "actual": 2048,
+          "reduced": 32
+        },
+        "width": {
+          "actual": 2048,
+          "reduced": 32
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "46_Average_Pooling_3D.py",
+      "problem_id": 46,
+      "sha256": "bb683a01c421e1e289b7cd765a7c199317984f4fccad885e69acf32fa97ce3d3",
+      "category": "pooling",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          16,
+          32,
+          128,
+          128,
+          256
+        ]
+      ],
+      "actual_input_elements": 2147483648,
+      "reduced_input_shapes": [
+        [
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 16,
+          "reduced": 8
+        },
+        "channels": {
+          "actual": 32,
+          "reduced": 8
+        },
+        "depth": {
+          "actual": 128,
+          "reduced": 16
+        },
+        "height": {
+          "actual": 128,
+          "reduced": 16
+        },
+        "width": {
+          "actual": 256,
+          "reduced": 16
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "47_Sum_reduction_over_a_dimension.py",
+      "problem_id": 47,
+      "sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+      "category": "reduction",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          4096,
+          4095
+        ]
+      ],
+      "actual_input_elements": 2146959360,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          63
+        ]
+      ],
+      "reduced_input_elements": 258048,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "dim1": {
+          "actual": 4096,
+          "reduced": 64
+        },
+        "dim2": {
+          "actual": 4095,
+          "reduced": 63
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_47_sum_reduction_over_a_dimension"
+    },
+    {
+      "problem_file": "48_Mean_reduction_over_a_dimension.py",
+      "problem_id": 48,
+      "sha256": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35",
+      "category": "reduction",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          4096,
+          4095
+        ]
+      ],
+      "actual_input_elements": 2146959360,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          63
+        ]
+      ],
+      "reduced_input_elements": 258048,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "dim1": {
+          "actual": 4096,
+          "reduced": 64
+        },
+        "dim2": {
+          "actual": 4095,
+          "reduced": 63
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_48_mean_reduction_over_a_dimension"
+    },
+    {
+      "problem_file": "49_Max_reduction_over_a_dimension.py",
+      "problem_id": 49,
+      "sha256": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f",
+      "category": "reduction",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          4096,
+          4095
+        ]
+      ],
+      "actual_input_elements": 2146959360,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          63
+        ]
+      ],
+      "reduced_input_elements": 258048,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "dim1": {
+          "actual": 4096,
+          "reduced": 64
+        },
+        "dim2": {
+          "actual": 4095,
+          "reduced": 63
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_49_max_reduction_over_a_dimension"
+    },
+    {
+      "problem_file": "50_conv_standard_2D__square_input__square_kernel.py",
+      "problem_id": 50,
+      "sha256": "86ecad0e77b2c9f81d6c171f1325e85f4f23ae9ad4410bbfd096fca62e84d673",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "51_Argmax_over_a_dimension.py",
+      "problem_id": 51,
+      "sha256": "d6a2057c4c95a9737985b2b8ffda23595f812557c26a2263fec8edd594c61fbe",
+      "category": "reduction",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          4096,
+          4095
+        ]
+      ],
+      "actual_input_elements": 2146959360,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          63
+        ]
+      ],
+      "reduced_input_elements": 258048,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "dim1": {
+          "actual": 4096,
+          "reduced": 64
+        },
+        "dim2": {
+          "actual": 4095,
+          "reduced": 63
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "52_Argmin_over_a_dimension.py",
+      "problem_id": 52,
+      "sha256": "e1764caddce33679126f225b4da455a95978be85ccf79a372e3ef549ee35ba8f",
+      "category": "reduction",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          4096,
+          4095
+        ]
+      ],
+      "actual_input_elements": 2146959360,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          63
+        ]
+      ],
+      "reduced_input_elements": 258048,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "dim1": {
+          "actual": 4096,
+          "reduced": 64
+        },
+        "dim2": {
+          "actual": 4095,
+          "reduced": 63
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "53_Min_reduction_over_a_dimension.py",
+      "problem_id": 53,
+      "sha256": "db0c4b3f62e99ffc3a2cacd10c919db886f49c6ec9d97b9fc1ce14ff1e0925a7",
+      "category": "reduction",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          128,
+          4096,
+          4095
+        ]
+      ],
+      "actual_input_elements": 2146959360,
+      "reduced_input_shapes": [
+        [
+          64,
+          64,
+          63
+        ]
+      ],
+      "reduced_input_elements": 258048,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 128,
+          "reduced": 64
+        },
+        "dim1": {
+          "actual": 4096,
+          "reduced": 64
+        },
+        "dim2": {
+          "actual": 4095,
+          "reduced": 63
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "54_conv_standard_3D__square_input__square_kernel.py",
+      "problem_id": 54,
+      "sha256": "98b074edf89802ed79b9b99c37d94eb1d781ab46037614390046ebf92a1f2f0d",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "55_conv_standard_2D__asymmetric_input__square_kernel.py",
+      "problem_id": 55,
+      "sha256": "47145a97c980da1d78d88da5b63d2c6aab9a4b172509f3b3663137865b9485ee",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "56_conv_standard_2D__asymmetric_input__asymmetric_kernel.py",
+      "problem_id": 56,
+      "sha256": "c04ef3c4088981e9d3547eed0a0620e8ede3d0af4bff935e4a3e7ba9ba9aa652",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "57_conv_transposed_2D__square_input__square_kernel.py",
+      "problem_id": 57,
+      "sha256": "9e84df45806e4fa36bef9b8ef98f255d86470ff81735e9ee98d2c721634fde52",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "58_conv_transposed_3D__asymmetric_input__asymmetric_kernel.py",
+      "problem_id": 58,
+      "sha256": "1673075fe1a9d3fa00f625f0059011c9aa7aa864d8030311673dab91fb9b3564",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "59_conv_standard_3D__asymmetric_input__square_kernel.py",
+      "problem_id": 59,
+      "sha256": "fc6c48ace0b1c31d0eedd3c9ff5eca70dd5c84c0b50b9ce01a27eb8df51ca684",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "60_conv_standard_3D__square_input__asymmetric_kernel.py",
+      "problem_id": 60,
+      "sha256": "3f7204c138ec6d09c25c38f39be1d5b7f43f4fa5270d68fe0323ad9b3149ffb9",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "61_conv_transposed_3D__square_input__square_kernel.py",
+      "problem_id": 61,
+      "sha256": "e60fffd91a6a43eeefb5069f4dd0f2316c7114f5bd3ca5264723b5d0531e9c76",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "62_conv_standard_2D__square_input__asymmetric_kernel.py",
+      "problem_id": 62,
+      "sha256": "033e91bf69225f07e61484d14450903e3d67e7cee1a119abd8b19d3e73a0c849",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "63_conv_standard_2D__square_input__square_kernel.py",
+      "problem_id": 63,
+      "sha256": "18b1d4ea7b3a52714f3607268b8a38b7457b2adcce2dc918bcdbf33cc267b463",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "64_conv_transposed_1D.py",
+      "problem_id": 64,
+      "sha256": "0ad1a7811c8916691ae516c366a1ac888b011cf5699dd8b2e2a569cbef697c75",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose1d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "65_conv_transposed_2D__square_input__asymmetric_kernel.py",
+      "problem_id": 65,
+      "sha256": "5a2f6a47e83931e2c3d1e78cff3f6793415f963308ba0c2eb5c1a27596c3cfde",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "66_conv_standard_3D__asymmetric_input__asymmetric_kernel.py",
+      "problem_id": 66,
+      "sha256": "649fc141b68b3cd3fa83cdd3dda9a0e02f0367eb0a8307fe7fbe8b5968a305eb",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "67_conv_standard_1D.py",
+      "problem_id": 67,
+      "sha256": "d0ddb9f06cbe48f3930a31062b12514fb23eb9bb23500160f1085f795044b205",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv1d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "68_conv_transposed_3D__square_input__asymmetric_kernel.py",
+      "problem_id": 68,
+      "sha256": "eb318ee386ec2d3581938f4099366a8872936949104eabe312ec325ffdc0abbc",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "69_conv_transposed_2D__asymmetric_input__asymmetric_kernel.py",
+      "problem_id": 69,
+      "sha256": "6014891f7ba7a66ef05c012ab98e086b042fc10ec8a2d6af4f89b00f95861095",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "70_conv_transposed_3D__asymmetric_input__square_kernel.py",
+      "problem_id": 70,
+      "sha256": "8b56475485149dc43e7475f12434b687dbd9f05fa10738cf7595337aff7adff3",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "71_conv_transposed_2D__asymmetric_input__square_kernel.py",
+      "problem_id": 71,
+      "sha256": "02bb0b2e7744eb4c7d6576e135400b03da21efa4b999cef2ab4e5a44f49fd295",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_.py",
+      "problem_id": 72,
+      "sha256": "e157db716a0915aa5ce7a23dc4c4b249e856cba1980cfd21c335630577382dc1",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped.py",
+      "problem_id": 73,
+      "sha256": "4622db3c59f819c43af8ac286c1e5b52d5464d0a502745688fe07c5cac087a9a",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "74_conv_transposed_1D_dilated.py",
+      "problem_id": 74,
+      "sha256": "25c5106ef9f520916e0d8e778aad984fc6e88008951f0c9458f90dec80976e5e",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose1d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "75_conv_transposed_2D_asymmetric_input_asymmetric_kernel_strided__grouped____padded____dilated__.py",
+      "problem_id": 75,
+      "sha256": "1926419776cf1be2030acb76de1e4a78d3cb8b8f172ffa74786bf3947a4c2bca",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "76_conv_standard_1D_dilated_strided__.py",
+      "problem_id": 76,
+      "sha256": "83736e4c38632e0f72bcba6b3b74065b2dba668913e1b1161f9b5ad8b37e64e3",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv1d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__.py",
+      "problem_id": 77,
+      "sha256": "a16f0026c2249c9f6e3a151fbf3b42db29dd17640a0ef9f001cbd1d09d5f9444",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose3d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "78_conv_transposed_2D_asymmetric_input_asymmetric_kernel___padded__.py",
+      "problem_id": 78,
+      "sha256": "0044003d489f732f5679fe7ea162d4a8a10a647503d097826b53fc3e255a8a51",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__.py",
+      "problem_id": 79,
+      "sha256": "9e1baebd13c14f9b6883023e6ca7881f8d95aa529f01b4c95e54ad713295cc89",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose1d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__.py",
+      "problem_id": 80,
+      "sha256": "4706128a7dfef02da3d2ebb72874eb81db833c6b6369b5413d40985e8ad0ea39",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "81_conv_transposed_2D_asymmetric_input_square_kernel___dilated____padded____strided__.py",
+      "problem_id": 81,
+      "sha256": "8f292796522673552a00abd3f89843964ea9e60b06770c4554c9cba602c3499e",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.ConvTranspose2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "82_conv_depthwise_2D_square_input_square_kernel.py",
+      "problem_id": 82,
+      "sha256": "23578d4c1257ee9c2b86ab8969eb91292aca2b9699ab15b2b72ea7e8d438078f",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "83_conv_depthwise_2D_square_input_asymmetric_kernel.py",
+      "problem_id": 83,
+      "sha256": "09f5690aceba6d92769440e5a2698a76aec7b1f45d63e3198af5884c4d40ea10",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "84_conv_depthwise_2D_asymmetric_input_square_kernel.py",
+      "problem_id": 84,
+      "sha256": "1af31dab803ef4f4e5b94f7bbe54260ef23930715610d1cbd8e7cdcd88e5c45c",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "85_conv_depthwise_2D_asymmetric_input_asymmetric_kernel.py",
+      "problem_id": 85,
+      "sha256": "5538e14c57c791611e5e6a663cbed1051af510257a603100a25cbebc78b7a8aa",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "86_conv_depthwise_separable_2D.py",
+      "problem_id": 86,
+      "sha256": "cee48ffdb13900385835c6390154a3886bd9ad8b84154ae1d37f0148cd8feabe",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d",
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "87_conv_pointwise_2D.py",
+      "problem_id": 87,
+      "sha256": "5608fbde926998ce10992790b9c1b09a15481cbd005472b0ad54d70db41eb1d8",
+      "category": "conv",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:nn.Conv2d"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "88_MinGPTNewGelu.py",
+      "problem_id": 88,
+      "sha256": "4c715023579e2edc7d7af2a6799ea6cb9ef1b9278670cfbe2d0e61d111003c4f",
+      "category": "activation",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          8192,
+          8192
+        ]
+      ],
+      "actual_input_elements": 67108864,
+      "reduced_input_shapes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 8192,
+          "reduced": 512
+        },
+        "dim": {
+          "actual": 8192,
+          "reduced": 512
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "89_cumsum.py",
+      "problem_id": 89,
+      "sha256": "24eea19436dc41aa36ae3364b422d784c4f20175903f894e06beeb9cff15c02d",
+      "category": "scan",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          32768
+        ]
+      ],
+      "actual_input_elements": 1073741824,
+      "reduced_input_shapes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32768,
+          "reduced": 512
+        },
+        "input_shape": {
+          "actual": [
+            32768
+          ],
+          "reduced": [
+            512
+          ]
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_89_cumsum"
+    },
+    {
+      "problem_file": "90_cumprod.py",
+      "problem_id": 90,
+      "sha256": "17408793b4846d75bef22fff5c2a16c7d836409eabc0476c8060f75183a64665",
+      "category": "scan",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          32768
+        ]
+      ],
+      "actual_input_elements": 1073741824,
+      "reduced_input_shapes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32768,
+          "reduced": 512
+        },
+        "input_shape": {
+          "actual": [
+            32768
+          ],
+          "reduced": [
+            512
+          ]
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_90_cumprod"
+    },
+    {
+      "problem_file": "91_cumsum_reverse.py",
+      "problem_id": 91,
+      "sha256": "170f4bb30f01abdec9b149d78a816e66bdc93967253ade8244dca1b8372038fd",
+      "category": "scan",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          32768
+        ]
+      ],
+      "actual_input_elements": 1073741824,
+      "reduced_input_shapes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32768,
+          "reduced": 512
+        },
+        "input_shape": {
+          "actual": [
+            32768
+          ],
+          "reduced": [
+            512
+          ]
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_91_cumsum_reverse"
+    },
+    {
+      "problem_file": "92_cumsum_exclusive.py",
+      "problem_id": 92,
+      "sha256": "ec1551c196130f5d7fae707f0750016c35b988e76aa3f1657da4347f463ced86",
+      "category": "scan",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32768,
+          32768
+        ]
+      ],
+      "actual_input_elements": 1073741824,
+      "reduced_input_shapes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "reduced_input_elements": 262144,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32768,
+          "reduced": 512
+        },
+        "input_shape": {
+          "actual": [
+            32768
+          ],
+          "reduced": [
+            512
+          ]
+        }
+      },
+      "status": "eligible_not_selected_by_cap"
+    },
+    {
+      "problem_file": "93_masked_cumsum.py",
+      "problem_id": 93,
+      "sha256": "8b1591c5c8242968acc0677a4a1308b7a704534724782c3858b4cb0b10828769",
+      "category": "scan",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_1:mask"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "94_MSELoss.py",
+      "problem_id": 94,
+      "sha256": "1bc23c8534d817cd5acff184eb8d3849f43b96b6dffcde6ab78a1c71a8fe64f3",
+      "category": "loss",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_0:torch.rand(batch_size, *input_shape) * scale"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "95_CrossEntropyLoss.py",
+      "problem_id": 95,
+      "sha256": "4cdfaaf1c2118369987c7a0c24b4487fee4bb90fdce50f592bded59cf61ae9bd",
+      "category": "loss",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_1:torch.randint(0, num_classes, (batch_size,))"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "96_HuberLoss.py",
+      "problem_id": 96,
+      "sha256": "51a7c78a527206ba8da2b24cbbfd3c8a043146a9d690d4304c5e95a199425747",
+      "category": "loss",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_0:torch.rand(batch_size, *input_shape) * scale"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "97_ScaledDotProductAttention.py",
+      "problem_id": 97,
+      "sha256": "a07ca5135657c2ea29f7b7a66ec1815560858ad69fa88221bfc0f82bd5648091",
+      "category": "attention",
+      "eligible": true,
+      "reasons": [],
+      "actual_input_shapes": [
+        [
+          32,
+          32,
+          512,
+          1024
+        ],
+        [
+          32,
+          32,
+          512,
+          1024
+        ],
+        [
+          32,
+          32,
+          512,
+          1024
+        ]
+      ],
+      "actual_input_elements": 1610612736,
+      "reduced_input_shapes": [
+        [
+          16,
+          16,
+          16,
+          16
+        ],
+        [
+          16,
+          16,
+          16,
+          16
+        ],
+        [
+          16,
+          16,
+          16,
+          16
+        ]
+      ],
+      "reduced_input_elements": 196608,
+      "scaled_symbols": {
+        "batch_size": {
+          "actual": 32,
+          "reduced": 16
+        },
+        "num_heads": {
+          "actual": 32,
+          "reduced": 16
+        },
+        "sequence_length": {
+          "actual": 512,
+          "reduced": 16
+        },
+        "embedding_dimension": {
+          "actual": 1024,
+          "reduced": 16
+        }
+      },
+      "status": "selected",
+      "task_id": "kb_l1_97_scaleddotproductattention"
+    },
+    {
+      "problem_file": "98_KLDivLoss.py",
+      "problem_id": 98,
+      "sha256": "ff13e10c26851cc7262cd993dd289ad21b18dbb1dd65bb2159d7052582b1ccd5",
+      "category": "loss",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_0:(torch.rand(batch_size, *input_shape) * scale).softmax(dim=-1)",
+        "E3_inputs_expressible:input_1:torch.rand(batch_size, *input_shape).softmax(dim=-1)",
+        "E5_tensor_input:no_tensor_input"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "99_TripletMarginLoss.py",
+      "problem_id": 99,
+      "sha256": "07fce40303b9ba5fdc3e5b6ae61c35ed47ac291e9e0f4e62c21a8ba2763cea0c",
+      "category": "loss",
+      "eligible": false,
+      "reasons": [
+        "E2_parameter_free:init_call:torch.nn.TripletMarginLoss",
+        "E3_inputs_expressible:input_0:torch.rand(batch_size, *input_shape) * scale"
+      ],
+      "status": "excluded"
+    },
+    {
+      "problem_file": "100_HingeLoss.py",
+      "problem_id": 100,
+      "sha256": "8e7ab261247e266e1b765957db04ea6972ac5dc9544607c059848d2417d5d3a1",
+      "category": "loss",
+      "eligible": false,
+      "reasons": [
+        "E3_inputs_expressible:input_1:torch.randint(0, 2, (batch_size,)).float() * 2 - 1"
+      ],
+      "status": "excluded"
+    }
+  ]
+}
