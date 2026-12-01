@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "purpose": "offline_outer_smoke",
+  "description": "Scripted outer-model responses for the offline optimizer smoke: one valid proposal, one that tries to change a budget, one failed call, and one invalid JSON response.",
+  "responses": [
+    {
+      "text": "```json\n{\"motivation\": \"Development traces show a wrong first evaluation before a correct one; ask for an explicit edge-case check before evaluating.\", \"prompts\": {\"dynamic_guidance\": \"Before each evaluate action, check boundary masking and the output contract against every public case.\"}, \"controller\": {\"recent_history_window\": 2}}\n```"
+    },
+    {
+      "text": "{\"motivation\": \"More attempts would help.\", \"controller\": {\"max_model_calls\": 20}}"
+    },
+    {
+      "error": "scripted_transport_failure"
+    },
+    {
+      "text": "{not json"
+    }
+  ]
+}

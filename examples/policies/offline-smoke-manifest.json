@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "tritongym_policy_optimizer_manifest",
+  "name": "offline-smoke",
+  "description": "Offline wiring smoke: scripted inner and outer models. Outputs are not model evidence. Pinned to the plan from: plan_harness_experiments.py --model scripted-smoke --methods dynamic --repeats 1 --max-model-calls 2 --max-evaluations 2 --validation-families normalization",
+  "method": "dynamic",
+  "plan_id": "7e9d54879a307701cd19",
+  "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+  "anchors": {
+    "initial": {
+      "path": "initial.json",
+      "policy_sha256": "6e42776bd2ca1dcb885c220278d15b9b2372c086e76cca1f25bc0769705a95df"
+    },
+    "manual": {
+      "path": "manual.json",
+      "policy_sha256": "6400afa851f1e52fe3d57b69b5911c0c9808fa6eb6fa3f468fb03c4c372fd532"
+    }
+  },
+  "search": {
+    "rounds": 2,
+    "proposals_per_round": 2,
+    "finalists": 1
+  },
+  "screening_run_ids": [
+    "7e9d54879a307701cd19-add-dynamic-r001",
+    "7e9d54879a307701cd19-matmul-dynamic-r001"
+  ],
+  "selection_run_ids": [
+    "7e9d54879a307701cd19-log_softmax-dynamic-r001"
+  ],
+  "objective": {
+    "name": "public_all_case_correct_task_rate"
+  },
+  "correctness_constraint": "no_public_correctness_regression_vs_incumbent",
+  "tie_rule": "keep_incumbent",
+  "budgets": {
+    "screening": {
+      "max_model_calls": 24,
+      "max_evaluation_batches": 24,
+      "max_individual_case_checks": 96,
+      "max_profile_calls": 0
+    },
+    "selection_validation": {
+      "max_model_calls": 4,
+      "max_evaluation_batches": 4,
+      "max_individual_case_checks": 16,
+      "max_profile_calls": 0
+    },
+    "outer": {
+      "max_outer_model_calls": 4
+    }
+  },
+  "profiling": null,
+  "trace_context": {
+    "max_runs": 4,
+    "max_characters_per_run": 4000
+  }
+}
