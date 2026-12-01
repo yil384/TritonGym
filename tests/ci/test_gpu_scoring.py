@@ -420,12 +420,7 @@ def test_worker_deadline_returns_unknown_counts_and_terminates(task, monkeypatch
     assert "terminate" in calls and "kill" in calls
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="real CUDA scorer admission requires a GPU")
-def test_real_cuda_profile_admission(task):
-    # Real runtime/CUPTI admission, not a substitute for large-shape experiments.
-    # Once CUDA is present, missing Triton/CUPTI or mismatched launch evidence
-    # must fail this test rather than silently skip it.
-    source = """
+_ADMISSION_ADD_SOURCE = """
 import torch
 import triton
 import triton.language as tl
@@ -441,13 +436,50 @@ def triton_add(a, b):
     _profile_add_kernel[(triton.cdiv(a.numel(), 256),)](a, b, out, a.numel(), 256)
     return out
 """
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="real CUDA scorer admission requires a GPU")
+def test_real_cuda_profile_admission(task):
+    # Real runtime/CUPTI admission, not a substitute for large-shape experiments.
+    # Once CUDA is present, missing Triton/CUPTI or mismatched launch evidence
+    # must fail this test rather than silently skip it.
+    source = _ADMISSION_ADD_SOURCE
     report = scoring.profile_candidate(task, source, source, protocol_version="cuda-admission-v1",
                                        settings={"max_relative_iqr": 1.0}, timeout=120)
-    assert report["status"] == "profiled", report
-    assert report["qualified"] is True and report["candidate_correctness"] is True
-    assert report["speedup_vs_oracle"] > 0
+    # Timing stability is gated separately (test_real_cuda_profile_timing_qualification):
+    # on a CPU-saturated shared host the synchronized interval includes host
+    # scheduling gaps. Correctness, eligibility, and finite samples stay required,
+    # and an unstable result must withhold every speedup.
+    assert report["status"] in {"profiled", "timing_unstable"}, report
+    assert report["candidate_correctness"] is True
+    assert report["triton_eligibility"] == "eligible_under_runtime_policy_v1"
+    row = report["cases"][0]
+    for role in ("candidate", "oracle"):
+        samples = row[role + "_timing"]["samples_ms"]
+        assert len(samples) == report["settings"]["measured_iterations"]
+        assert all(math.isfinite(value) and value > 0 for value in samples)
+    if report["status"] == "profiled":
+        assert report["qualified"] is True and report["speedup_vs_oracle"] > 0
+    else:
+        assert report["qualified"] is False and report["speedup_vs_oracle"] is None
+        assert row["speedup_vs_oracle"] is None
     assert report["cases"][0]["eligibility"]["eligible"] is True
+    assert report["cases"][0]["eligibility"]["cuda_kernel_events"]
     assert report["host_completion_gap_in_timing"] is True
     assert report["start_event_synchronized_before_invocation"] is True
     assert report["gpu"]["name"]
     assert report["execution_defaults"] == {"dtype": "torch.float32", "device": "cpu"}
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="real CUDA timing gate requires a GPU")
+def test_real_cuda_profile_timing_qualification(task):
+    """Stable timing under the permissive smoke threshold on a controlled host.
+
+    Fails (never skips) on a CUDA host whose synchronized timing is unstable;
+    record that as environment evidence instead of loosening the threshold.
+    """
+    source = _ADMISSION_ADD_SOURCE
+    report = scoring.profile_candidate(task, source, source, protocol_version="cuda-admission-v1",
+                                       settings={"max_relative_iqr": 1.0}, timeout=120)
+    assert report["status"] == "profiled" and report["qualified"] is True, report
+    assert report["speedup_vs_oracle"] > 0
