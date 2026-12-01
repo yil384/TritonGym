@@ -143,6 +143,8 @@ def test_task_entries_must_match_the_pack(inventory, change):
 
 def test_status_cannot_skip_an_earlier_false_status(inventory):
     status = _task(inventory, "performance", "add")["status"]
+    for name in ("cpu_checked", "gpu_oracle_checked", "timing_qualified", "final_evaluation_ready"):
+        status[name] = {"value": False, "evidence": None, "note": "test precondition"}
     status["gpu_reference_checked"] = {"value": True, "evidence": "benchmark/taskpacks/performance.json"}
     _, error = admission.validate_inventory(inventory)
     assert "gpu_reference_checked: cannot be true while cpu_checked is false" in error
