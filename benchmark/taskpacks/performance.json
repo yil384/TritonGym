@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "protocol_version": "tritongym-2-performance-v1",
+  "pack_kind": "public_performance",
+  "purpose": "Public representative and awkward workloads for GPU correctness and diagnostic timing of the same add/log_softmax/matmul contracts as the development pack. Not a private final test; admission status is tracked separately.",
+  "parent_pack": {
+    "path": "benchmark/taskpacks/development.json",
+    "protocol_version": "tritongym-2-development-v2",
+    "sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1"
+  },
+  "source_contracts": {
+    "add": {
+      "task_definition_sha256": "97294de4a2ec06223c39bce0daa2fa31e47660dcf5d7472af2e82e4151abd2f9",
+      "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+    },
+    "log_softmax": {
+      "task_definition_sha256": "ae5c7485af30d1d30fe83cc4ac3caf47b20e62f5f4e206d2b052e9a3acb12ace",
+      "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+    },
+    "matmul": {
+      "task_definition_sha256": "3b1ea358524c1f095ce2ad17f5b2b324b5414ea49462ec94a5c4b39aea9f5419",
+      "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b"
+    }
+  },
+  "inherited_fields": [
+    "id",
+    "description",
+    "reference",
+    "entry_point",
+    "atol",
+    "rtol",
+    "observe_args",
+    "family",
+    "contract_changes"
+  ],
+  "status_inventory": "benchmark/taskpacks/admission.json",
+  "limits": {
+    "max_input_elements": 8388608,
+    "rationale": "Equal to the scorer, session correctness-check, and profile-config default, so existing runners need no larger limit. It bounds square matmul at 2048 and excludes [2048, 32000]-style vocabulary rows; those require a separately reviewed limit and an oracle supporting rows wider than 16384."
+  },
+  "dtype_policy": "FP32, FP16, and BF16 only: supported by each reference contract and by the example oracles. No FP8/INT8 or mixed-dtype operand cases.",
+  "layout_policy": "Contiguous plus 'transposed' (noncontiguous last-two-axes) storage, which every inherited contract and example oracle accepts.",
+  "cpu_ci_policy": "Each dimension d becomes max(1, ceil(d / f)), plus one when that would turn an odd d even; f is the smallest integer giving at most the budget's total input elements. Equal dimensions stay equal (a function of d only), so matrix inner dimensions stay compatible. Seed, dtype, distribution, layout, and kwargs are unchanged. A downscaled pass is semantic evidence for the case definition only; it never validates the full-size case.",
+  "tasks": [
+    {
+      "id": "add",
+      "description": "triton_add(a, b): same-shape elementwise addition. Return the input shape and dtype, including non-contiguous inputs.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_add"
+      },
+      "entry_point": "triton_add",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [],
+      "family": "elementwise",
+      "precision_notes": {
+        "accumulation": "Compute each sum in at least FP32 and cast once to the input dtype.",
+        "tolerance_rationale": "atol=rtol=0 is inherited. For FP32 inputs an FP32 add is correctly rounded. For FP16/BF16 the exact sum of two inputs is representable in FP32 unless the exponent gap exceeds the spare mantissa bits; then the smaller addend is below half an output ulp, so a single cast still yields the correctly rounded result. Exact equality is therefore attainable by a correct kernel."
+      },
+      "case_rationale": {
+        "flat_4m_fp32": "Bandwidth-bound baseline: 2 x 4M FP32 elements, power-of-two length.",
+        "activation_1024x4096_bf16": "LLM residual add: 1024 tokens x 4096 hidden in BF16.",
+        "activation_512x8192_fp16": "LLM residual add: 512 tokens x 8192 hidden in FP16.",
+        "prime_tail_fp16": "Awkward 1-D length; leaves a partial final block for any power-of-two tile.",
+        "odd_rows_2047x2049_fp32": "Non-power-of-two rows and columns, contiguous.",
+        "transposed_lhs_2049x2047_fp32": "Mixed layouts: transposed (noncontiguous) left input, contiguous right input.",
+        "transposed_both_1531x2731_bf16": "Both inputs noncontiguous with odd extents; output must keep the logical shape.",
+        "batched_7x1025x583_fp16": "Rank-3 batch with odd inner extents and a transposed last two axes."
+      },
+      "cases": [
+        {
+          "id": "flat_4m_fp32",
+          "seed": 1001,
+          "args": [
+            {
+              "shape": [
+                4194304
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                4194304
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "activation_1024x4096_bf16",
+          "seed": 1002,
+          "args": [
+            {
+              "shape": [
+                1024,
+                4096
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1024,
+                4096
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "activation_512x8192_fp16",
+          "seed": 1003,
+          "args": [
+            {
+              "shape": [
+                512,
+                8192
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                512,
+                8192
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "prime_tail_fp16",
+          "seed": 1004,
+          "args": [
+            {
+              "shape": [
+                4194301
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                4194301
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "odd_rows_2047x2049_fp32",
+          "seed": 1005,
+          "args": [
+            {
+              "shape": [
+                2047,
+                2049
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2047,
+                2049
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transposed_lhs_2049x2047_fp32",
+          "seed": 1006,
+          "args": [
+            {
+              "shape": [
+                2049,
+                2047
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                2049,
+                2047
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transposed_both_1531x2731_bf16",
+          "seed": 1007,
+          "args": [
+            {
+              "shape": [
+                1531,
+                2731
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                1531,
+                2731
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "batched_7x1025x583_fp16",
+          "seed": 1008,
+          "args": [
+            {
+              "shape": [
+                7,
+                1025,
+                583
+              ],
+              "dtype": "float16",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                7,
+                1025,
+                583
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "log_softmax",
+      "description": "triton_log_softmax(x, dim=-1): log-softmax along dim, returning the same shape and dtype.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_log_softmax"
+      },
+      "entry_point": "triton_log_softmax",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "family": "normalization",
+      "precision_notes": {
+        "accumulation": "Max and sum-of-exponentials in FP32; one cast to the input dtype.",
+        "tolerance_rationale": "atol=1e-3, rtol=1e-2 are inherited. Outputs are about -log(width) +/- a few units. One BF16 ulp is at most 2^-7 (< 1e-2) relative, and one FP16 ulp at most 2^-10, so a final-rounding difference fits; FP32 reduction-order effects are far smaller."
+      },
+      "case_rationale": {
+        "attention_rows_2048x4096_fp16": "Attention-score-like rows of length 4096 in FP16.",
+        "hidden_rows_1024x8192_fp32": "Wide FP32 rows (8192), typical LLM hidden width.",
+        "vocab_slice_512x16384_bf16": "Widest row the example oracle supports (16384); full LLM vocabularies are excluded.",
+        "odd_width_2731x3071_fp32": "Odd row count and odd, non-power-of-two width.",
+        "near_limit_width_601x13001_fp16": "Odd width just above 2^13; a power-of-two tile leaves a large masked tail.",
+        "many_short_rows_131071x63_fp32": "Many short odd rows; stresses launch/grid overhead rather than bandwidth per row.",
+        "column_axis_4096x2047_fp32": "Reduction over dim=0 of contiguous storage: strided reduction axis.",
+        "transposed_storage_dim0_8191x1023_fp16": "Noncontiguous input; dim=0 is contiguous in storage, output stays contiguous.",
+        "middle_axis_32x1999x131_fp32": "Rank-3 reduction over the middle axis with odd extents.",
+        "batched_16x255x2049_bf16": "Rank-3 batch, last-axis reduction with an odd width just above 2^11."
+      },
+      "cases": [
+        {
+          "id": "attention_rows_2048x4096_fp16",
+          "seed": 2001,
+          "args": [
+            {
+              "shape": [
+                2048,
+                4096
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "hidden_rows_1024x8192_fp32",
+          "seed": 2002,
+          "args": [
+            {
+              "shape": [
+                1024,
+                8192
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "vocab_slice_512x16384_bf16",
+          "seed": 2003,
+          "args": [
+            {
+              "shape": [
+                512,
+                16384
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "odd_width_2731x3071_fp32",
+          "seed": 2004,
+          "args": [
+            {
+              "shape": [
+                2731,
+                3071
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "near_limit_width_601x13001_fp16",
+          "seed": 2005,
+          "args": [
+            {
+              "shape": [
+                601,
+                13001
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "many_short_rows_131071x63_fp32",
+          "seed": 2006,
+          "args": [
+            {
+              "shape": [
+                131071,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "column_axis_4096x2047_fp32",
+          "seed": 2007,
+          "args": [
+            {
+              "shape": [
+                4096,
+                2047
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "dim": 0
+          }
+        },
+        {
+          "id": "transposed_storage_dim0_8191x1023_fp16",
+          "seed": 2008,
+          "args": [
+            {
+              "shape": [
+                8191,
+                1023
+              ],
+              "dtype": "float16",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {
+            "dim": 0
+          }
+        },
+        {
+          "id": "middle_axis_32x1999x131_fp32",
+          "seed": 2009,
+          "args": [
+            {
+              "shape": [
+                32,
+                1999,
+                131
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "dim": 1
+          }
+        },
+        {
+          "id": "batched_16x255x2049_bf16",
+          "seed": 2010,
+          "args": [
+            {
+              "shape": [
+                16,
+                255,
+                2049
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ]
+    },
+    {
+      "id": "matmul",
+      "description": "triton_matmul(a, b, transpose_a=False, transpose_b=False): matrix multiplication with float32 accumulation and float16 output. Transpose flags change the mathematical operands; non-contiguous storage is also supported.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_matmul"
+      },
+      "entry_point": "triton_matmul",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "family": "matrix_multiplication",
+      "contract_changes": "Use the supplied matrices. The iv_dependent_matmul wrapper's internal re-randomization is removed by mapping it to this existing product task.",
+      "precision_notes": {
+        "accumulation": "FP32 accumulation (IEEE, not TF32) and one cast to FP16 output.",
+        "tolerance_rationale": "atol=1e-3, rtol=1e-2 are inherited. The output standard deviation is sqrt(K) (64 at K=4096). FP32 reduction-order error is ~1e-4 absolute at K=4096, and a single FP16 output rounding is at most 2^-11 relative. TF32 inputs (10-bit mantissa) would add errors comparable to the tolerance and are outside this contract.",
+        "device_settings": "Reference requires torch.backends.cuda.matmul.allow_tf32=False and float32_matmul_precision='highest' (PyTorch defaults; the shared scorer pins them in profile workers)."
+      },
+      "case_rationale": {
+        "square_1024_fp16": "Square FP16 inputs, FP32 accumulation, FP16 output.",
+        "square_2048_fp16": "Largest square product within the default 8,388,608-element input limit.",
+        "square_2048_fp32": "FP32 inputs with IEEE FP32 accumulation (TF32 is not allowed by the contract).",
+        "square_1536_bf16": "BF16 inputs, a multiple of 512 but not a power of two.",
+        "linear_512x4096_by_weight_1024x4096_fp16": "LLM linear layer: activations times an [out, in] weight with transpose_b=True.",
+        "decode_m16_k4096_n2032_fp16": "Decode-like skinny product (M=16); N is not a power of two.",
+        "k_tail_3000x1100x4000_bf16": "K=1100 leaves a partial reduction tile for 32/64/128-wide tiles.",
+        "odd_strided_1531x1023x2047_fp32": "Odd M/K/N with noncontiguous storage for both operands.",
+        "transpose_flags_2051x1027x1999_fp16": "Both transpose flags with odd M/K/N; flags change the mathematical operands."
+      },
+      "cases": [
+        {
+          "id": "square_1024_fp16",
+          "seed": 3001,
+          "args": [
+            {
+              "shape": [
+                1024,
+                1024
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1024,
+                1024
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "square_2048_fp16",
+          "seed": 3002,
+          "args": [
+            {
+              "shape": [
+                2048,
+                2048
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2048,
+                2048
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "square_2048_fp32",
+          "seed": 3003,
+          "args": [
+            {
+              "shape": [
+                2048,
+                2048
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                2048,
+                2048
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "square_1536_bf16",
+          "seed": 3004,
+          "args": [
+            {
+              "shape": [
+                1536,
+                1536
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1536,
+                1536
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "linear_512x4096_by_weight_1024x4096_fp16",
+          "seed": 3005,
+          "args": [
+            {
+              "shape": [
+                512,
+                4096
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1024,
+                4096
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "transpose_b": true
+          }
+        },
+        {
+          "id": "decode_m16_k4096_n2032_fp16",
+          "seed": 3006,
+          "args": [
+            {
+              "shape": [
+                16,
+                4096
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                4096,
+                2032
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "k_tail_3000x1100x4000_bf16",
+          "seed": 3007,
+          "args": [
+            {
+              "shape": [
+                3000,
+                1100
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1100,
+                4000
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "odd_strided_1531x1023x2047_fp32",
+          "seed": 3008,
+          "args": [
+            {
+              "shape": [
+                1531,
+                1023
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                1023,
+                2047
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transpose_flags_2051x1027x1999_fp16",
+          "seed": 3009,
+          "args": [
+            {
+              "shape": [
+                1027,
+                2051
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                1999,
+                1027
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "transpose_a": true,
+            "transpose_b": true
+          }
+        }
+      ]
+    }
+  ]
+}
