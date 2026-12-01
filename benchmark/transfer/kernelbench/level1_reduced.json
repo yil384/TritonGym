@@ -1,0 +1,3472 @@
+{
+  "protocol_version": "tritongym-2-kernelbench-l1-reduced-v1",
+  "schema_version": 1,
+  "pack_kind": "external_transfer",
+  "source": {
+    "repository": "https://github.com/ScalingIntelligence/KernelBench",
+    "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+    "commit_date": "2026-03-05T00:38:15-08:00",
+    "license": "MIT License",
+    "license_sha256": "fb5917dd8e4476fa75e89ef6f03dccf07d4859636bc23c7db50e6c0413887b9e",
+    "level1_problem_count": 100
+  },
+  "selection_rule_sha256": "9a47f08d89a733a319540969e3fbc65d91875266fb89aa00a44240811e662ddc",
+  "kernelbench_protocol": {
+    "reference_mode": {
+      "value": "pytorch_eager",
+      "detail": "Model(*get_init_inputs()) called eagerly in fp32; torch.compile baselines exist upstream but are not used here.",
+      "source": "src/kernelbench/timing.py measure_ref_program_time(use_torch_compile=False)"
+    },
+    "precision": {
+      "value": "fp32",
+      "source": "scripts/eval_from_generations.py EvalConfig.precision"
+    },
+    "math_mode": {
+      "value": "not configured",
+      "detail": "No TF32 or float32 matmul-precision setting in eval.py/timing.py; PyTorch defaults apply. Reference and candidate run under torch.no_grad().",
+      "source": "src/kernelbench/eval.py, src/kernelbench/timing.py (searched for allow_tf32 / set_float32_matmul_precision)"
+    },
+    "correctness": {
+      "num_correct_trials": 5,
+      "rule": "every trial: identical output shape and torch.allclose(reference_output, candidate_output, atol=tol, rtol=tol)",
+      "trial_inputs": "torch.manual_seed(seed) then get_inputs(); trial seeds drawn from torch.randint after torch.manual_seed(42)",
+      "source": "src/kernelbench/eval.py run_and_check_correctness; scripts/eval_from_generations.py"
+    },
+    "tolerance": {
+      "fp32": 0.0001,
+      "fp16": 0.01,
+      "bf16": 0.01,
+      "historical_v0_and_v0.1_fp32": 0.01,
+      "note": "atol = rtol = tol. torch.allclose(input=reference, other=candidate) scales rtol by |candidate|.",
+      "source": "src/kernelbench/eval.py get_tolerance_for_precision and the comment at the allclose call"
+    },
+    "timing": {
+      "method": "cuda_event",
+      "num_perf_trials": 100,
+      "num_warmup": 3,
+      "discard_first": 1,
+      "l2_cache": "cleared before every timed trial (cold cache)",
+      "statistic": "mean of trials",
+      "source": "src/kernelbench/timing.py time_execution_with_cuda_event; scripts/eval_from_generations.py"
+    },
+    "timeout_seconds": {
+      "value": 180,
+      "scope": "per evaluation job, including compilation",
+      "source": "scripts/eval_from_generations.py EvalConfig.timeout"
+    },
+    "excessive_speedup_flag": {
+      "threshold": 10,
+      "source": "src/kernelbench/eval.py eval_kernel_against_ref"
+    },
+    "fast_p": {
+      "definition": "count(correct and reference_time / candidate_time > p) / n, n = all scheduled problems",
+      "speedup": "PyTorch eager reference time / generated kernel time (same timing method)",
+      "source": "src/kernelbench/score.py fastp; README.md 'Overall Benchmark Metric'"
+    }
+  },
+  "tritongym_protocol": {
+    "checker": "benchmark.taskpacks.core.check_candidate (unchanged semantics)",
+    "check_timeout_seconds": 30,
+    "max_input_elements": 8388608,
+    "tolerance": "atol = rtol = KernelBench fp32 tolerance 1e-4; TritonGym compares |out-ref| <= atol + rtol*|ref|",
+    "stricter_than_kernelbench": [
+      "output dtype and device must match the reference exactly",
+      "non-finite outputs fail",
+      "undeclared input mutation fails (modified_readonly_input)",
+      "integer outputs compare exactly"
+    ],
+    "speedup_metric_name": "tritongym_speedup_vs_torch_eager",
+    "threshold_metric_name": "tritongym_correct_and_faster_p",
+    "oracle": "none: KernelBench supplies no Triton oracle, so no Perf@1 or speedup_vs_oracle exists for these tasks",
+    "allowed_tools": "the frozen policy's TritonGym tool set (public check, shared profiler when enabled) under identical caps; the agent sees the upstream problem source through public_task; no KernelBench scripts, prompts, baselines, or web access"
+  },
+  "family_policy": "Families are KernelBench categories; overlap with TritonGym tasks is in overlap.json.",
+  "purpose": "CPU-checkable reduced-size transfer cases. Not KernelBench's workload; no timing claims.",
+  "tasks": [
+    {
+      "id": "kb_l1_1_square_matrix_multiplication",
+      "description": "kernelbench_forward(A, B): reproduce Model(*get_init_inputs()).forward(A, B) from KernelBench level 1 problem 1 (Square_matrix_multiplication_); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_1_square_matrix_multiplication.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_matmul",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 6343053447733387008,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 9180409353811368774,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 1036298173725361634,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 4500304167680837852,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 8813146545483572617,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 1,
+        "problem_file": "KernelBench/level1/1_Square_matrix_multiplication_.py",
+        "upstream_sha256": "7626d611b8f2c97a71ae40d731da8cb7ba067dc43cc2f3e8185ad85c68533f30",
+        "category": "matmul",
+        "init_inputs": [],
+        "forward_parameters": [
+          "A",
+          "B"
+        ],
+        "input_constructors": [
+          "torch.rand",
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            4096,
+            4096
+          ],
+          [
+            4096,
+            4096
+          ]
+        ],
+        "actual_input_elements": 33554432,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "N": {
+            "actual": 4096,
+            "reduced": 256
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_2_standard_matrix_multiplication",
+      "description": "kernelbench_forward(A, B): reproduce Model(*get_init_inputs()).forward(A, B) from KernelBench level 1 problem 2 (Standard_matrix_multiplication_); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_2_standard_matrix_multiplication.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_matmul",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 8779384887420268312,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 2278037208000354856,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 6123225021706499421,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 5561838792690875083,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 2340949196238091189,
+          "args": [
+            {
+              "shape": [
+                256,
+                256
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                256,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 2,
+        "problem_file": "KernelBench/level1/2_Standard_matrix_multiplication_.py",
+        "upstream_sha256": "136a33c4d598d07cd7931ef8c0eff4e683c221af6fc43c2d89b6632d3f9902a0",
+        "category": "matmul",
+        "init_inputs": [],
+        "forward_parameters": [
+          "A",
+          "B"
+        ],
+        "input_constructors": [
+          "torch.rand",
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            2048,
+            8192
+          ],
+          [
+            8192,
+            4096
+          ]
+        ],
+        "actual_input_elements": 50331648,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "M": {
+            "actual": 2048,
+            "reduced": 256
+          },
+          "K": {
+            "actual": 8192,
+            "reduced": 256
+          },
+          "N": {
+            "actual": 4096,
+            "reduced": 512
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_3_batched_matrix_multiplication",
+      "description": "kernelbench_forward(A, B): reproduce Model(*get_init_inputs()).forward(A, B) from KernelBench level 1 problem 3 (Batched_matrix_multiplication); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_3_batched_matrix_multiplication.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_matmul",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 6514074926189698288,
+          "args": [
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 1344281040881033332,
+          "args": [
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 5197374299424193033,
+          "args": [
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 8292897896591039037,
+          "args": [
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 760916664150447697,
+          "args": [
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                32,
+                64,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 3,
+        "problem_file": "KernelBench/level1/3_Batched_matrix_multiplication.py",
+        "upstream_sha256": "310fb3bdf4f69ea178a5b5868bf204e83196cba71e4750be3fbbcb68b78d37f7",
+        "category": "matmul",
+        "init_inputs": [],
+        "forward_parameters": [
+          "A",
+          "B"
+        ],
+        "input_constructors": [
+          "torch.rand",
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            128,
+            512,
+            1024
+          ],
+          [
+            128,
+            1024,
+            2048
+          ]
+        ],
+        "actual_input_elements": 335544320,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 128,
+            "reduced": 32
+          },
+          "m": {
+            "actual": 512,
+            "reduced": 64
+          },
+          "k": {
+            "actual": 1024,
+            "reduced": 64
+          },
+          "n": {
+            "actual": 2048,
+            "reduced": 64
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_19_relu",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 19 (ReLU); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_19_relu.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_activation",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 4570796408115734169,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 975889384089608264,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 7557291809352184643,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 39723409835666445,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 7933892092855199356,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 19,
+        "problem_file": "KernelBench/level1/19_ReLU.py",
+        "upstream_sha256": "cbbfc9409662168ee7a5d3e7f7a59bf56e0faf9d763197e7f6a41fb5942dd63a",
+        "category": "activation",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            4096,
+            393216
+          ]
+        ],
+        "actual_input_elements": 1610612736,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 4096,
+            "reduced": 512
+          },
+          "dim": {
+            "actual": 393216,
+            "reduced": 384
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_20_leakyrelu",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 20 (LeakyReLU); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_20_leakyrelu.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_activation",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 4800506918030868947,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 2385216125912341904,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 8508564852273281543,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 5479998341618597637,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 5186746414701278271,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 20,
+        "problem_file": "KernelBench/level1/20_LeakyReLU.py",
+        "upstream_sha256": "5dea58d2392f446e0139e6cfb58bec3a1ac23cee90bb5c3e8a6ddab2909b7fbf",
+        "category": "activation",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            4096,
+            393216
+          ]
+        ],
+        "actual_input_elements": 1610612736,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 4096,
+            "reduced": 512
+          },
+          "dim": {
+            "actual": 393216,
+            "reduced": 384
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_21_sigmoid",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 21 (Sigmoid); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_21_sigmoid.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_activation",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 7550957870181261526,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 3037565380384887612,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 4471662934444082103,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 1617698536430618272,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 3638222552408213894,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 21,
+        "problem_file": "KernelBench/level1/21_Sigmoid.py",
+        "upstream_sha256": "8f3ae78284ddd70b5c2fff66e066e967780245dee262fbf8cd2432498833796a",
+        "category": "activation",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            4096,
+            393216
+          ]
+        ],
+        "actual_input_elements": 1610612736,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 4096,
+            "reduced": 512
+          },
+          "dim": {
+            "actual": 393216,
+            "reduced": 384
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_23_softmax",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 23 (Softmax); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_23_softmax.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_softmax",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 773336054664801167,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 6617969218940271523,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 69242255912575846,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 3990704465984037949,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 1229371602456825836,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 23,
+        "problem_file": "KernelBench/level1/23_Softmax.py",
+        "upstream_sha256": "c9fa418447f2d64d5aeb4763d817137c1cb5a6b411a580f0b6291a7b29301d75",
+        "category": "softmax",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            4096,
+            393216
+          ]
+        ],
+        "actual_input_elements": 1610612736,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 4096,
+            "reduced": 512
+          },
+          "dim": {
+            "actual": 393216,
+            "reduced": 384
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_24_logsoftmax",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 24 (LogSoftmax); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_24_logsoftmax.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_softmax",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 4070902542620233834,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 9031164927092745727,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 7498718265382993287,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 3465599183323182016,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 7920617466844938907,
+          "args": [
+            {
+              "shape": [
+                512,
+                384
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 24,
+        "problem_file": "KernelBench/level1/24_LogSoftmax.py",
+        "upstream_sha256": "2aa5cac0c12474ed17fad018fee6ccbb09ca7d200ece7981bb8a608200b81fb8",
+        "category": "softmax",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            4096,
+            393216
+          ]
+        ],
+        "actual_input_elements": 1610612736,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 4096,
+            "reduced": 512
+          },
+          "dim": {
+            "actual": 393216,
+            "reduced": 384
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_36_rmsnorm",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 36 (RMSNorm_); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_36_rmsnorm.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_normalization",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 2334823295394958108,
+          "args": [
+            {
+              "shape": [
+                14,
+                64,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 3036503096794558743,
+          "args": [
+            {
+              "shape": [
+                14,
+                64,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 5546746265535011010,
+          "args": [
+            {
+              "shape": [
+                14,
+                64,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 8014818337342487795,
+          "args": [
+            {
+              "shape": [
+                14,
+                64,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 4907715053310769820,
+          "args": [
+            {
+              "shape": [
+                14,
+                64,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 36,
+        "problem_file": "KernelBench/level1/36_RMSNorm_.py",
+        "upstream_sha256": "8f6ee1b9ee212f3cee1069eff2b7935482713c99596b1024801868065e5a2b1d",
+        "category": "normalization",
+        "init_inputs": [
+          64
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            112,
+            64,
+            512,
+            512
+          ]
+        ],
+        "actual_input_elements": 1879048192,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 112,
+            "reduced": 14
+          },
+          "dim1": {
+            "actual": 512,
+            "reduced": 16
+          },
+          "dim2": {
+            "actual": 512,
+            "reduced": 16
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_37_frobeniusnorm",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 37 (FrobeniusNorm_); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_37_frobeniusnorm.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_normalization",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 1580894549941639359,
+          "args": [
+            {
+              "shape": [
+                28,
+                16,
+                16,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 7391371100935837544,
+          "args": [
+            {
+              "shape": [
+                28,
+                16,
+                16,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 7857267358514817518,
+          "args": [
+            {
+              "shape": [
+                28,
+                16,
+                16,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 5871901221870756488,
+          "args": [
+            {
+              "shape": [
+                28,
+                16,
+                16,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 573992758447245237,
+          "args": [
+            {
+              "shape": [
+                28,
+                16,
+                16,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 37,
+        "problem_file": "KernelBench/level1/37_FrobeniusNorm_.py",
+        "upstream_sha256": "cf45f93a2a75102fdcc78a77833cbf6a2f40080fec5c7437ff1471b4092360ba",
+        "category": "normalization",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            112,
+            64,
+            512,
+            512
+          ]
+        ],
+        "actual_input_elements": 1879048192,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 112,
+            "reduced": 28
+          },
+          "features": {
+            "actual": 64,
+            "reduced": 16
+          },
+          "dim1": {
+            "actual": 512,
+            "reduced": 16
+          },
+          "dim2": {
+            "actual": 512,
+            "reduced": 32
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_38_l1norm",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 38 (L1Norm_); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_38_l1norm.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_normalization",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 5708076202747183531,
+          "args": [
+            {
+              "shape": [
+                512,
+                511
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 26269809816740648,
+          "args": [
+            {
+              "shape": [
+                512,
+                511
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 6115256491535386991,
+          "args": [
+            {
+              "shape": [
+                512,
+                511
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 9058091645765224954,
+          "args": [
+            {
+              "shape": [
+                512,
+                511
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 2455787156576800924,
+          "args": [
+            {
+              "shape": [
+                512,
+                511
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 38,
+        "problem_file": "KernelBench/level1/38_L1Norm_.py",
+        "upstream_sha256": "02d29f98ba28001a4274fe713bf0b985ffc088aef1e83581ad11e4dbe239dfda",
+        "category": "normalization",
+        "init_inputs": [],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            32768,
+            65535
+          ]
+        ],
+        "actual_input_elements": 2147450880,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 32768,
+            "reduced": 512
+          },
+          "dim": {
+            "actual": 65535,
+            "reduced": 511
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_41_max_pooling_1d",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 41 (Max_Pooling_1D); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_41_max_pooling_1d.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_pooling",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 2350923964886976505,
+          "args": [
+            {
+              "shape": [
+                64,
+                48,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 1489561653088386895,
+          "args": [
+            {
+              "shape": [
+                64,
+                48,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 6461636444925537126,
+          "args": [
+            {
+              "shape": [
+                64,
+                48,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 4925390865578471889,
+          "args": [
+            {
+              "shape": [
+                64,
+                48,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 3294340157619335573,
+          "args": [
+            {
+              "shape": [
+                64,
+                48,
+                64
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 41,
+        "problem_file": "KernelBench/level1/41_Max_Pooling_1D.py",
+        "upstream_sha256": "65bbc7b4b8c999990dacd9be04823886fecfec981a5d7484ddcf53302b04584d",
+        "category": "pooling",
+        "init_inputs": [
+          8,
+          1,
+          4,
+          3,
+          false
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            64,
+            192,
+            65536
+          ]
+        ],
+        "actual_input_elements": 805306368,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "features": {
+            "actual": 192,
+            "reduced": 48
+          },
+          "sequence_length": {
+            "actual": 65536,
+            "reduced": 64
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_42_max_pooling_2d",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 42 (Max_Pooling_2D); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_42_max_pooling_2d.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_pooling",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 8797991823928417861,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                32,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 8440945151840540288,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                32,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 3417819017415200728,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                32,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 3723540672362819221,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                32,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 649816790844138073,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                32,
+                32
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 42,
+        "problem_file": "KernelBench/level1/42_Max_Pooling_2D.py",
+        "upstream_sha256": "615a5a6d6baa0d13774cc17b305dd0588625e13a829bdef16395f5cd101e06bc",
+        "category": "pooling",
+        "init_inputs": [
+          4,
+          1,
+          1,
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            32,
+            64,
+            512,
+            512
+          ]
+        ],
+        "actual_input_elements": 536870912,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 32,
+            "reduced": 16
+          },
+          "channels": {
+            "actual": 64,
+            "reduced": 16
+          },
+          "height": {
+            "actual": 512,
+            "reduced": 32
+          },
+          "width": {
+            "actual": 512,
+            "reduced": 32
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_43_max_pooling_3d",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 43 (Max_Pooling_3D); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_43_max_pooling_3d.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_pooling",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 3094196967713109820,
+          "args": [
+            {
+              "shape": [
+                8,
+                8,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 3019602731995888190,
+          "args": [
+            {
+              "shape": [
+                8,
+                8,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 4575916302549009338,
+          "args": [
+            {
+              "shape": [
+                8,
+                8,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 8051813673714873199,
+          "args": [
+            {
+              "shape": [
+                8,
+                8,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 532335942507800594,
+          "args": [
+            {
+              "shape": [
+                8,
+                8,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 43,
+        "problem_file": "KernelBench/level1/43_Max_Pooling_3D.py",
+        "upstream_sha256": "c684de6a8afdb3e555952e692f07744531394f2ccd8ea5f34b68793f7f71b709",
+        "category": "pooling",
+        "init_inputs": [
+          3,
+          2,
+          1,
+          3
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            16,
+            32,
+            128,
+            128,
+            128
+          ]
+        ],
+        "actual_input_elements": 1073741824,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 16,
+            "reduced": 8
+          },
+          "channels": {
+            "actual": 32,
+            "reduced": 8
+          },
+          "dim1": {
+            "actual": 128,
+            "reduced": 16
+          },
+          "dim2": {
+            "actual": 128,
+            "reduced": 16
+          },
+          "dim3": {
+            "actual": 128,
+            "reduced": 16
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_47_sum_reduction_over_a_dimension",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 47 (Sum_reduction_over_a_dimension); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_47_sum_reduction_over_a_dimension.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_reduction",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 3728630924380231622,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 4124373793155794165,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 1643881089289233300,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 172724948108788486,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 5687717749286534933,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 47,
+        "problem_file": "KernelBench/level1/47_Sum_reduction_over_a_dimension.py",
+        "upstream_sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+        "category": "reduction",
+        "init_inputs": [
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            128,
+            4096,
+            4095
+          ]
+        ],
+        "actual_input_elements": 2146959360,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 128,
+            "reduced": 64
+          },
+          "dim1": {
+            "actual": 4096,
+            "reduced": 64
+          },
+          "dim2": {
+            "actual": 4095,
+            "reduced": 63
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_48_mean_reduction_over_a_dimension",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 48 (Mean_reduction_over_a_dimension); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_48_mean_reduction_over_a_dimension.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_reduction",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 2221762523716351142,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 5534757892696763531,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 3310756196186078367,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 4095130403564968414,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 8450228735637323341,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 48,
+        "problem_file": "KernelBench/level1/48_Mean_reduction_over_a_dimension.py",
+        "upstream_sha256": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35",
+        "category": "reduction",
+        "init_inputs": [
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            128,
+            4096,
+            4095
+          ]
+        ],
+        "actual_input_elements": 2146959360,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 128,
+            "reduced": 64
+          },
+          "dim1": {
+            "actual": 4096,
+            "reduced": 64
+          },
+          "dim2": {
+            "actual": 4095,
+            "reduced": 63
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_49_max_reduction_over_a_dimension",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 49 (Max_reduction_over_a_dimension); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_49_max_reduction_over_a_dimension.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_reduction",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 755562179943349667,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 6195812534605289640,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 3147462278164319616,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 2372516402117970095,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 5996946245054196381,
+          "args": [
+            {
+              "shape": [
+                64,
+                64,
+                63
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 49,
+        "problem_file": "KernelBench/level1/49_Max_reduction_over_a_dimension.py",
+        "upstream_sha256": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f",
+        "category": "reduction",
+        "init_inputs": [
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            128,
+            4096,
+            4095
+          ]
+        ],
+        "actual_input_elements": 2146959360,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 128,
+            "reduced": 64
+          },
+          "dim1": {
+            "actual": 4096,
+            "reduced": 64
+          },
+          "dim2": {
+            "actual": 4095,
+            "reduced": 63
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_89_cumsum",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 89 (cumsum); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_89_cumsum.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_scan",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 7634845807279235563,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 4514990837837786935,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 527824455585919183,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 4607539232752109286,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 1720469848254508534,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 89,
+        "problem_file": "KernelBench/level1/89_cumsum.py",
+        "upstream_sha256": "24eea19436dc41aa36ae3364b422d784c4f20175903f894e06beeb9cff15c02d",
+        "category": "scan",
+        "init_inputs": [
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            32768,
+            32768
+          ]
+        ],
+        "actual_input_elements": 1073741824,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 32768,
+            "reduced": 512
+          },
+          "input_shape": {
+            "actual": [
+              32768
+            ],
+            "reduced": [
+              512
+            ]
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_90_cumprod",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 90 (cumprod); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_90_cumprod.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_scan",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 6289284298972033863,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 5587131877145927064,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 6173414471909314393,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 1548652039971366453,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 305106560288578363,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 90,
+        "problem_file": "KernelBench/level1/90_cumprod.py",
+        "upstream_sha256": "17408793b4846d75bef22fff5c2a16c7d836409eabc0476c8060f75183a64665",
+        "category": "scan",
+        "init_inputs": [
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            32768,
+            32768
+          ]
+        ],
+        "actual_input_elements": 1073741824,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 32768,
+            "reduced": 512
+          },
+          "input_shape": {
+            "actual": [
+              32768
+            ],
+            "reduced": [
+              512
+            ]
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_91_cumsum_reverse",
+      "description": "kernelbench_forward(x): reproduce Model(*get_init_inputs()).forward(x) from KernelBench level 1 problem 91 (cumsum_reverse); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_91_cumsum_reverse.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_scan",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 6721128333458003476,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 5141704506625359008,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 7157015556380148038,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 6338782529516218632,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 4009873725377625792,
+          "args": [
+            {
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 91,
+        "problem_file": "KernelBench/level1/91_cumsum_reverse.py",
+        "upstream_sha256": "170f4bb30f01abdec9b149d78a816e66bdc93967253ade8244dca1b8372038fd",
+        "category": "scan",
+        "init_inputs": [
+          1
+        ],
+        "forward_parameters": [
+          "x"
+        ],
+        "input_constructors": [
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            32768,
+            32768
+          ]
+        ],
+        "actual_input_elements": 1073741824,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 32768,
+            "reduced": 512
+          },
+          "input_shape": {
+            "actual": [
+              32768
+            ],
+            "reduced": [
+              512
+            ]
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    },
+    {
+      "id": "kb_l1_97_scaleddotproductattention",
+      "description": "kernelbench_forward(Q, K, V): reproduce Model(*get_init_inputs()).forward(Q, K, V) from KernelBench level 1 problem 97 (ScaledDotProductAttention); the full upstream program is the reference source. Inputs are float32; cases use reduced input shapes (predeclared halving rule; KernelBench's shapes are in kernelbench.actual_input_shapes). Return the same structure, shape, dtype and device as the reference and do not modify inputs.",
+      "reference": {
+        "path": "benchmark/transfer/kernelbench/level1/kb_l1_97_scaleddotproductattention.py",
+        "symbol": "kernelbench_reference"
+      },
+      "entry_point": "kernelbench_forward",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "observe_args": [],
+      "family": "kernelbench_attention",
+      "cases": [
+        {
+          "id": "reduced_trial0",
+          "seed": 8493401095018744769,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial1",
+          "seed": 4315696695058157598,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial2",
+          "seed": 6993045809744706437,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial3",
+          "seed": 8121891230144125647,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "reduced_trial4",
+          "seed": 8133106842385470994,
+          "args": [
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            },
+            {
+              "shape": [
+                16,
+                16,
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "uniform",
+              "low": 0,
+              "high": 1
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "kernelbench": {
+        "repository": "https://github.com/ScalingIntelligence/KernelBench",
+        "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+        "level": 1,
+        "problem_id": 97,
+        "problem_file": "KernelBench/level1/97_ScaledDotProductAttention.py",
+        "upstream_sha256": "a07ca5135657c2ea29f7b7a66ec1815560858ad69fa88221bfc0f82bd5648091",
+        "category": "attention",
+        "init_inputs": [],
+        "forward_parameters": [
+          "Q",
+          "K",
+          "V"
+        ],
+        "input_constructors": [
+          "torch.rand",
+          "torch.rand",
+          "torch.rand"
+        ],
+        "actual_input_shapes": [
+          [
+            32,
+            32,
+            512,
+            1024
+          ],
+          [
+            32,
+            32,
+            512,
+            1024
+          ],
+          [
+            32,
+            32,
+            512,
+            1024
+          ]
+        ],
+        "actual_input_elements": 1610612736,
+        "case_size": "reduced",
+        "scaled_symbols": {
+          "batch_size": {
+            "actual": 32,
+            "reduced": 16
+          },
+          "num_heads": {
+            "actual": 32,
+            "reduced": 16
+          },
+          "sequence_length": {
+            "actual": 512,
+            "reduced": 16
+          },
+          "embedding_dimension": {
+            "actual": 1024,
+            "reduced": 16
+          }
+        },
+        "reference_mode": "pytorch_eager",
+        "precision": "fp32",
+        "input_values_note": "Same distributions as get_inputs, generated by the TritonGym case seed; values differ from KernelBench's torch.manual_seed stream."
+      }
+    }
+  ]
+}
