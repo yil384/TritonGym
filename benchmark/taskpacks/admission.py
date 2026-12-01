@@ -7,6 +7,14 @@ with an evidence pointer, and only if every earlier status is true. Recorded
 pack and task-definition hashes make an entry stale (invalid) as soon as the
 pack or task it describes changes.
 
+Evidence is a ``;``-separated list of pointers. The first token of each pointer
+(before any whitespace or ``::``) must be either an ``https://`` URL (for
+example a CI run or artifact) or a repository-relative path that exists and is
+not under a gitignored output directory such as ``reports/``. Commit reviewed
+reports under ``benchmark/taskpacks/evidence/`` before pointing at them. A
+pointer of the form ``<file> step '<name>'`` must name an existing workflow
+step. The same rule applies on a developer machine and on a clean CI checkout.
+
 Helpers return ``(result, None)`` on success and ``(None, "message")`` on failure.
 """
 from __future__ import annotations
@@ -14,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 from typing import Any
@@ -25,6 +34,8 @@ INVENTORY = core.REPO_ROOT / "benchmark/taskpacks/admission.json"
 STATUS_FIELDS = ("specified", "cpu_checked", "gpu_reference_checked",
                  "gpu_oracle_checked", "timing_qualified", "final_evaluation_ready")
 ENTRY_FIELDS = {"value", "evidence", "note"}
+UNTRACKED_OUTPUT_DIRS = ("reports/",)  # gitignored; absent on a clean checkout
+_STEP = re.compile(r"\bstep '([^']+)'")
 
 
 def _reject_duplicate_keys(pairs):
@@ -42,7 +53,32 @@ def load_inventory(path: str | Path = INVENTORY):
         return None, f"cannot load admission inventory: {exc}"
 
 
-def _validate_status(prefix, status):
+def check_evidence_pointers(evidence: str, root: str | Path = core.REPO_ROOT):
+    """Return (pointers, None) if every pointer resolves on a clean checkout, else (None, message)."""
+    root = Path(root).resolve()
+    pointers = [part.strip() for part in evidence.split(";")]
+    for pointer in pointers:
+        if not pointer:
+            return None, "evidence has an empty pointer"
+        first = pointer.split()[0].split("::")[0]
+        if first.startswith("https://"):
+            continue
+        if first.startswith(UNTRACKED_OUTPUT_DIRS):
+            return None, (f"evidence {first!r} is under a gitignored output directory; commit the "
+                          "reviewed report under benchmark/taskpacks/evidence/ or cite an https:// URL")
+        path = (root / first).resolve()
+        if Path(first).is_absolute() or not path.is_relative_to(root) or not path.exists():
+            return None, f"evidence {first!r} is neither an https:// URL nor an existing repository path"
+        step = _STEP.search(pointer)
+        if step and not path.is_file():
+            return None, f"evidence {first!r} cites a step but is not a file"
+        if step and not re.search(rf"^\s*- name: {re.escape(step.group(1))}\s*$",
+                                  path.read_text(), re.MULTILINE):
+            return None, f"evidence cites step {step.group(1)!r}, which {first} does not define"
+    return pointers, None
+
+
+def _validate_status(prefix, status, root=core.REPO_ROOT):
     errors = []
     if not isinstance(status, dict) or tuple(status) != STATUS_FIELDS:
         return [f"{prefix}: status must list exactly {list(STATUS_FIELDS)} in order"]
@@ -63,6 +99,10 @@ def _validate_status(prefix, status):
             errors.append(f"{where}: note must be a nonempty string")
         if value and evidence is None:
             errors.append(f"{where}: a true status requires an evidence pointer")
+        if isinstance(evidence, str) and evidence.strip():
+            _, pointer_error = check_evidence_pointers(evidence, root)
+            if pointer_error:
+                errors.append(f"{where}: {pointer_error}")
         if value and earlier_false is not None:
             errors.append(f"{where}: cannot be true while {earlier_false} is false")
         if not value and earlier_false is None:
@@ -126,7 +166,7 @@ def validate_inventory(inventory: dict[str, Any], root: str | Path = core.REPO_R
             expected = core.task_fingerprints(pack_tasks[task_id])["task_definition_sha256"]
             if entry.get("task_definition_sha256") != expected:
                 errors.append(f"{prefix}: task_definition_sha256 is stale")
-            status_errors = _validate_status(prefix, entry.get("status"))
+            status_errors = _validate_status(prefix, entry.get("status"), root)
             errors.extend(status_errors)
             if not status_errors:
                 for field in STATUS_FIELDS:

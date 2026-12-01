@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import re
 
 import pytest
 
@@ -33,23 +34,89 @@ def test_committed_inventory_is_valid_and_covers_both_packs(inventory):
         assert entry["pack_sha256"] == hashlib.sha256((core.REPO_ROOT / entry["path"]).read_bytes()).hexdigest()
 
 
-def test_true_statuses_point_at_existing_repository_evidence(inventory):
+def test_unproven_statuses_explain_why(inventory):
+    # Pointer resolution for true statuses is enforced by validate_inventory
+    # itself, so the CLI step in CI and this suite apply the same rule.
     for pack in inventory["packs"]:
         for task in pack["tasks"].values():
             for field, entry in task["status"].items():
-                if entry["value"]:
-                    first = entry["evidence"].split(";")[0].split("::")[0].split()[0]
-                    assert (core.REPO_ROOT / first).exists(), (field, entry["evidence"])
-                elif entry["evidence"] is None:
+                if not entry["value"] and entry["evidence"] is None:
                     assert entry.get("note"), field
 
 
-def test_cpu_check_claims_match_what_ci_runs(inventory):
-    # CI validates the development pack references on their actual cases; the
-    # pytest suite checks only a downscaled derivation of the performance pack.
+CI_WORKFLOW = core.REPO_ROOT / ".github/workflows/ci.yml"
+
+
+def _ci_step_body(name):
+    lines = CI_WORKFLOW.read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line.strip() == f"- name: {name}")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("- name:")
+                or lines[i].lstrip().startswith("- uses:")), len(lines))
+    return "\n".join(lines[start:end])
+
+
+def test_cpu_checked_only_where_a_ci_step_validates_the_actual_cases(inventory):
+    # Invariant, not a snapshot: cpu_checked may be true only when its evidence
+    # cites a ci.yml step that validates that pack on CPU without downscaling.
     for pack in inventory["packs"]:
-        expected = pack["name"] == "development"
-        assert all(task["status"]["cpu_checked"]["value"] is expected for task in pack["tasks"].values())
+        for task_id, task in pack["tasks"].items():
+            entry = task["status"]["cpu_checked"]
+            if not entry["value"]:
+                assert entry.get("note"), (pack["name"], task_id)
+                continue
+            steps = re.findall(r"\.github/workflows/ci\.yml step '([^']+)'", entry["evidence"])
+            assert steps, (pack["name"], task_id, entry["evidence"])
+            body = "\n".join(_ci_step_body(step) for step in steps)
+            assert "benchmark.taskpacks.cli validate" in body and pack["path"] in body, (pack["name"], steps)
+            assert "--device cpu" in body
+
+
+def test_both_packs_have_a_full_size_ci_cpu_step():
+    for name, path in [("Check and validate expanded development cases", "development.json"),
+                       ("Check and validate public performance cases", "performance.json")]:
+        body = _ci_step_body(name)
+        assert f"benchmark/taskpacks/{path}" in body and "--device cpu" in body
+
+
+def test_documented_performance_promotion_is_accepted(inventory):
+    # The documented next update must pass both the validator and the invariant.
+    step = ".github/workflows/ci.yml step 'Check and validate public performance cases'"
+    for task in next(p for p in inventory["packs"] if p["name"] == "performance")["tasks"].values():
+        task["status"]["cpu_checked"] = {
+            "value": True,
+            "evidence": f"{step}; https://github.com/yil384/TritonGym/actions/runs/1 (commit 0123abc)"}
+    _, error = admission.validate_inventory(inventory)
+    assert error is None, error
+    test_cpu_checked_only_where_a_ci_step_validates_the_actual_cases(inventory)
+
+
+@pytest.mark.parametrize("evidence, message", [
+    ("reports/handoff/performance-gpu-reference.json (commit c83d514)", "gitignored output directory"),
+    ("benchmark/taskpacks/evidence/missing.json", "neither an https:// URL nor an existing"),
+    ("/etc/passwd", "neither an https:// URL nor an existing"),
+    ("../outside.json", "neither an https:// URL nor an existing"),
+    (".github/workflows/ci.yml step 'No such step'", "does not define"),
+    ("benchmark/taskpacks/development.json;", "empty pointer"),
+])
+def test_validator_rejects_pointers_absent_on_a_clean_checkout(inventory, evidence, message):
+    _task(inventory, "development", "add")["status"]["gpu_reference_checked"] = {
+        "value": True, "evidence": evidence}
+    _, error = admission.validate_inventory(inventory)
+    assert error and "development/add.gpu_reference_checked" in error and message in error
+
+
+def test_reports_dir_is_really_gitignored():
+    # UNTRACKED_OUTPUT_DIRS must track .gitignore; reports there never reach CI.
+    ignored = {line.strip().lstrip("/") for line in (core.REPO_ROOT / ".gitignore").read_text().splitlines()}
+    assert set(admission.UNTRACKED_OUTPUT_DIRS) <= ignored
+
+
+def test_committed_or_url_evidence_is_accepted(inventory):
+    _task(inventory, "development", "add")["status"]["gpu_reference_checked"] = {
+        "value": True,
+        "evidence": "benchmark/taskpacks/admission.json; https://github.com/yil384/TritonGym/actions/runs/1"}
+    _, error = admission.validate_inventory(inventory)
+    assert error is None, error
 
 
 def test_duplicate_task_entries_are_rejected(tmp_path, inventory):
@@ -76,7 +143,7 @@ def test_task_entries_must_match_the_pack(inventory, change):
 
 def test_status_cannot_skip_an_earlier_false_status(inventory):
     status = _task(inventory, "performance", "add")["status"]
-    status["gpu_reference_checked"] = {"value": True, "evidence": "reports/gpu.json"}
+    status["gpu_reference_checked"] = {"value": True, "evidence": "benchmark/taskpacks/performance.json"}
     _, error = admission.validate_inventory(inventory)
     assert "gpu_reference_checked: cannot be true while cpu_checked is false" in error
 

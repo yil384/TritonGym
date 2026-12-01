@@ -7,7 +7,11 @@ It is a separate, versioned pack. The small development pack and every CI
 behavior that uses it are unchanged.
 
 **What is established:** the pack definition, its source-contract links, its
-case-size accounting, deterministic inputs, and CPU reference checks.
+case-size accounting, and deterministic inputs. The full-size CPU reference
+checks passed in local runs (reports under
+`/nvme2n1/yichen/tritongym-evidence/scratch/performance-pack/`), but
+`cpu_checked` in `admission.json` stays false until GitHub CI runs the
+full-size step.
 **What is not established:** any GPU result. No reference, oracle, eligibility,
 or timing has been run on a GPU for this pack. It is not a private final test.
 
@@ -77,7 +81,11 @@ Each status has a `value`, an `evidence` pointer or `null`, and an optional
 Rules enforced by `python -m benchmark.taskpacks.admission` (exit 1 on error)
 and `tests/ci/test_admission_inventory.py`:
 
-- a true status needs evidence;
+- a true status needs evidence: `;`-separated pointers, each starting with an
+  `https://` URL (a CI run or artifact) or a repository path that exists on a
+  clean checkout. Paths under the gitignored `reports/` are rejected; commit a
+  reviewed report under `benchmark/taskpacks/evidence/` instead. A pointer
+  `<file> step '<name>'` must name an existing workflow step;
 - statuses are monotone: none may be true after an earlier false one;
 - the recorded pack hash and each task-definition hash must match the current
   files. A changed pack invalidates its inventory until someone reviews it again;
@@ -91,7 +99,10 @@ Current state:
 | performance | 3 | 0 | 0, pending lab GPU |
 
 Performance `cpu_checked` stays false until GitHub CI runs the new full-size
-step, "Check and validate public performance cases". That step takes about 45
+step, "Check and validate public performance cases". To promote it, cite that
+step and the passing run URL. A test enforces the rule, not the current
+snapshot: `cpu_checked` may be true only when its evidence names a `ci.yml`
+step that runs `cli validate --device cpu` on that pack. That step takes about 45
 seconds single-threaded on a local CPU. The pytest suite checks only a
 downscaled derivation, which never counts for the full-size cases. A paper count
 must name the status it uses.
@@ -163,8 +174,10 @@ runtime-guard overhead on each shape, and the relative IQRs measure stability.
 Quantify that bias before making any publication timing claim. Do not remove
 candidate checks to improve a number.
 
-Mark a status true in `admission.json` only after reviewing its report. Point to
-the report and the exact commit. Keep failing rows: a failed oracle case is
+Mark a status true in `admission.json` only after reviewing its report. Copy
+the reviewed report from `reports/handoff/` (gitignored) to
+`benchmark/taskpacks/evidence/`, commit it, and point to that path and the exact
+commit that produced it. Keep failing rows: a failed oracle case is
 evidence, not a reason to drop the case.
 
 ### Harness runs on this pack
