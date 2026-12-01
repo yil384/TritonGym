@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "protocol_version": "tritongym-2-development-v2",
+  "purpose": "GPU admission gate for the three starting example oracles in examples/experiments/oracles. Exact copies of the parent task definitions; this selection conceals no missing oracle of the full development pack.",
+  "derived_from": {
+    "derivation_schema": "tritongym.derived-pack.v1",
+    "parent_pack": "benchmark/taskpacks/development.json",
+    "parent_pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+    "parent_protocol_version": "tritongym-2-development-v2",
+    "selected_task_ids": [
+      "add",
+      "log_softmax",
+      "matmul"
+    ],
+    "task_definition_sha256": {
+      "add": "97294de4a2ec06223c39bce0daa2fa31e47660dcf5d7472af2e82e4151abd2f9",
+      "log_softmax": "ae5c7485af30d1d30fe83cc4ac3caf47b20e62f5f4e206d2b052e9a3acb12ace",
+      "matmul": "3b1ea358524c1f095ce2ad17f5b2b324b5414ea49462ec94a5c4b39aea9f5419"
+    },
+    "selection_rule": "exact_parent_task_definitions_no_edits",
+    "tool": "scripts/derive_task_pack.py"
+  },
+  "tasks": [
+    {
+      "id": "add",
+      "description": "triton_add(a, b): same-shape elementwise addition. Return the input shape and dtype, including non-contiguous inputs.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_add"
+      },
+      "entry_point": "triton_add",
+      "atol": 0,
+      "rtol": 0,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "small_square",
+          "seed": 101,
+          "args": [
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "irregular_half",
+          "seed": 102,
+          "args": [
+            {
+              "shape": [
+                7,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                7,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transposed_float",
+          "seed": 103,
+          "args": [
+            {
+              "shape": [
+                13,
+                29
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                13,
+                29
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "vector_bfloat16",
+          "seed": 104,
+          "args": [
+            {
+              "shape": [
+                257
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                257
+              ],
+              "dtype": "bfloat16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "elementwise",
+      "legacy_sources": [
+        "standard/add"
+      ]
+    },
+    {
+      "id": "log_softmax",
+      "description": "triton_log_softmax(x, dim=-1): log-softmax along dim, returning the same shape and dtype.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_log_softmax"
+      },
+      "entry_point": "triton_log_softmax",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "odd_width",
+          "seed": 201,
+          "args": [
+            {
+              "shape": [
+                5,
+                37
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "half_width",
+          "seed": 202,
+          "args": [
+            {
+              "shape": [
+                3,
+                129
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transposed_middle_axis",
+          "seed": 203,
+          "args": [
+            {
+              "shape": [
+                11,
+                17
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {
+            "dim": 0
+          }
+        },
+        {
+          "id": "batched_last_axis",
+          "seed": 204,
+          "args": [
+            {
+              "shape": [
+                2,
+                3,
+                65
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        }
+      ],
+      "family": "normalization",
+      "legacy_sources": [
+        "standard/log_softmax"
+      ]
+    },
+    {
+      "id": "matmul",
+      "description": "triton_matmul(a, b, transpose_a=False, transpose_b=False): matrix multiplication with float32 accumulation and float16 output. Transpose flags change the mathematical operands; non-contiguous storage is also supported.",
+      "reference": {
+        "path": "benchmark/taskpacks/references.py",
+        "symbol": "torch_matmul"
+      },
+      "entry_point": "triton_matmul",
+      "atol": 0.001,
+      "rtol": 0.01,
+      "observe_args": [],
+      "cases": [
+        {
+          "id": "square",
+          "seed": 301,
+          "args": [
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                16,
+                16
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "rectangular_half",
+          "seed": 302,
+          "args": [
+            {
+              "shape": [
+                17,
+                31
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                31,
+                9
+              ],
+              "dtype": "float16",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "strided_inputs",
+          "seed": 303,
+          "args": [
+            {
+              "shape": [
+                13,
+                7
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            },
+            {
+              "shape": [
+                7,
+                19
+              ],
+              "dtype": "float32",
+              "distribution": "normal",
+              "layout": "transposed"
+            }
+          ],
+          "kwargs": {}
+        },
+        {
+          "id": "transpose_flags",
+          "seed": 304,
+          "args": [
+            {
+              "shape": [
+                9,
+                11
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            },
+            {
+              "shape": [
+                8,
+                9
+              ],
+              "dtype": "float32",
+              "distribution": "normal"
+            }
+          ],
+          "kwargs": {
+            "transpose_a": true,
+            "transpose_b": true
+          }
+        }
+      ],
+      "family": "matrix_multiplication",
+      "legacy_sources": [
+        "standard/matmul",
+        "standard/iv_dependent_matmul"
+      ],
+      "contract_changes": "Use the supplied matrices. The iv_dependent_matmul wrapper's internal re-randomization is removed by mapping it to this existing product task."
+    }
+  ]
+}
