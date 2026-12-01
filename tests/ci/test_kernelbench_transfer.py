@@ -243,6 +243,76 @@ def test_pinning_rejects_wrong_commit_and_reads_packed_refs(tmp_path):
     assert kb.read_git_head(root)[0] is None
 
 
+_E6_TEMPLATE = (b"import torch\nimport torch.nn as nn\n"
+                b"class Model(nn.Module):\n    def __init__(self):\n        super().__init__()\n"
+                b"    def forward(self, x):\n        return %s\n"
+                b"batch_size = 4096\ndim = 4096\n%s"
+                b"def get_inputs():\n    return [torch.rand(batch_size, dim)]\n"
+                b"def get_init_inputs():\n    return []\n")
+
+
+@pytest.mark.parametrize("forward,extra,eligible", [
+    (b"x.sum(dim=1) / total", b"total = batch_size * dim\n", False),      # derived constant
+    (b"x.sum(dim=1) / helper()", b"def helper():\n    return batch_size\n", False),  # helper function
+    (b"x.sum(dim=1) / outer()", b"def inner():\n    return dim\ndef outer():\n    return inner()\n", False),
+    (b"x.sum(dim=1) / scale()", b"scale = lambda: batch_size\n", False),  # lambda constant
+    (b"x.sum(dim=1) / Helper().n", b"class Helper:\n    n = batch_size\n", False),
+    (b"x.sum(dim=1) / helper()", b"def helper(n=batch_size):\n    return n\n", False),  # default read at module scope
+    (b"x.sum(dim=1) / helper(3)", b"def helper(batch_size):\n    return batch_size\n", True),  # parameter shadows
+    (b"x.sum(dim=1) / eps", b"eps = 4.0\n", True),                        # unrelated constant
+])
+def test_e6_follows_derived_constants_and_module_helpers(forward, extra, eligible):
+    rule = kb.load_rule()[0]["rule"]
+    problem, error = kb.parse_problem("9_Fixture_e6.py", _E6_TEMPLATE % (forward, extra))
+    assert error is None
+    row = kb.assess(problem, rule)
+    assert row["eligible"] is eligible, row
+    if not eligible:
+        assert row["reasons"][0].startswith("E6_shape_constants_private_to_inputs:")
+
+
+def test_pinned_file_table_matches_committed_outputs():
+    files, error = kb.load_pinned_files()
+    assert error is None
+    level1 = {rel: v for rel, v in files.items() if rel.startswith("KernelBench/level1/")}
+    assert len(level1) == 100 and "LICENSE" in files
+    manifest = json.loads(MANIFEST.read_text())
+    for row in manifest["problems"]:
+        assert level1[f"KernelBench/level1/{row['problem_file']}"]["sha256"] == row["sha256"]
+    assert files["LICENSE"]["sha256"] == manifest["source"]["license_sha256"]
+    for task in core.load_pack(REDUCED)["tasks"]:
+        prefix = kb.upstream_prefix((core.REPO_ROOT / task["reference"]["path"]).read_text())
+        assert kb.git_blob_sha1(prefix) == files[task["kernelbench"]["problem_file"]]["git_blob_sha1"]
+    assert kb.load_pinned_files(commit=FAKE_COMMIT)[0] is None
+
+
+def test_pinned_build_rejects_locally_modified_added_or_missing_files(tmp_path):
+    root = _fake_checkout(tmp_path)
+    table = {f"KernelBench/level1/{p.name}": {"git_blob_sha1": kb.git_blob_sha1(p.read_bytes()),
+                                              "sha256": kb.sha256_bytes(p.read_bytes())}
+             for p in (root / "KernelBench/level1").glob("*.py")}
+    lic = (root / "LICENSE").read_bytes()
+    table["LICENSE"] = {"git_blob_sha1": kb.git_blob_sha1(lic), "sha256": kb.sha256_bytes(lic)}
+    bundle, error = kb.build_bundle(root, expected_commit=FAKE_COMMIT, pinned_files=table)
+    assert error is None and bundle
+    target = root / "KernelBench/level1/2_Fixture_scaled_ReLU.py"
+    original = target.read_bytes()
+    target.write_bytes(original.replace(b"torch.relu(x)", b"torch.relu(x) * 2"))
+    assert target.read_bytes() != original
+    bundle, error = kb.build_bundle(root, expected_commit=FAKE_COMMIT, pinned_files=table)
+    assert bundle is None and "2_Fixture_scaled_ReLU.py" in error
+    target.write_bytes(original)
+    (root / "KernelBench/level1/9_Extra.py").write_bytes(original)
+    assert "extra" in kb.build_bundle(root, expected_commit=FAKE_COMMIT, pinned_files=table)[1]
+    (root / "KernelBench/level1/9_Extra.py").unlink()
+    (root / "LICENSE").write_text("edited\n")
+    assert "LICENSE" in kb.build_bundle(root, expected_commit=FAKE_COMMIT, pinned_files=table)[1]
+    # At the real pinned commit the committed table is applied by default.
+    (root / ".git/refs/heads/main").write_text(kb.PINNED_COMMIT + "\n")
+    bundle, error = kb.build_bundle(root)
+    assert bundle is None and "level-1 file set differs" in error
+
+
 def test_parsing_never_executes_problem_code():
     source = b"raise SystemExit('executed')\nimport torch\nimport torch.nn as nn\n" \
              b"class Model(nn.Module):\n    def __init__(self):\n        super().__init__()\n" \
@@ -291,6 +361,23 @@ def test_identity_shortcut_probe_documents_weak_upstream_inputs():
                for args, kwargs in (core.materialize_case(case) for case in task["cases"])):
             passing.add(task["id"])
     assert passing == {"kb_l1_19_relu", "kb_l1_20_leakyrelu"}
+
+
+def test_cumprod_prefix_shortcut_probe_documents_weak_task():
+    """torch.rand inputs make cumprod underflow: a 32-column prefix plus zeros passes.
+
+    Recorded in docs/tritongym2-kernelbench-transfer.md as weak correctness
+    evidence whose timing cannot be trusted; fails if the weakness changes.
+    """
+    pack = core.load_pack(REDUCED)
+    task = core.load_task(pack, "kb_l1_90_cumprod")
+    template = ("import torch\n\ndef kernelbench_forward(x):\n    out = torch.zeros_like(x)\n"
+                "    out[:, :{k}] = torch.cumprod(x[:, :{k}], dim=1)\n    return out\n")
+    shortcut = core.check_candidate(task, template.format(k=32), protocol_version=pack["protocol_version"], timeout=120)
+    assert shortcut["all_correct"] and shortcut["status"] == "correct", shortcut
+    too_short = core.check_candidate(task, template.format(k=8), protocol_version=pack["protocol_version"], timeout=120)
+    assert not too_short["all_correct"]
+    assert task["cases"][0]["args"][0]["shape"][1] == 512
 
 
 def test_kernelbench_modelnew_candidate_runs_through_core():
@@ -387,13 +474,54 @@ def test_committed_files_match_a_rebuild_from_the_pinned_checkout():
     assert build_kernelbench_pack.check(bundle) == []
 
 
-def test_existing_planner_and_runner_accept_the_reduced_pack(tmp_path):
-    from benchmark.experiments import runner
+def test_transfer_pack_is_refused_for_development_and_selection_planning(tmp_path):
+    """The existing planner labels every task 'development'; the guard refuses that plan."""
+    from benchmark.transfer import guard
     from scripts.plan_harness_experiments import build_plan
     ids = [task["id"] for task in core.load_pack(REDUCED)["tasks"]]
-    plan = build_plan(REDUCED, model="frozen-model-placeholder", operators=ids, repeats=1)
+    for pack_path in (REDUCED, ACTUAL):
+        assert guard.is_external_transfer(pack_path) == (True, None)
+    tuning = build_plan(REDUCED, model="frozen-model-placeholder", operators=ids, repeats=1)
+    assert {job["split"] for job in tuning["jobs"]} == {"development"}
+    ok, error = guard.check_plan_not_tuning_on_transfer(tuning, REDUCED)
+    assert ok is None and "external transfer pack" in error
+    selection = build_plan(REDUCED, model="m", operators=ids[:1], repeats=1,
+                           validation_families=["kernelbench_pooling"])
+    assert guard.check_plan_not_tuning_on_transfer(selection, REDUCED)[0] is None
+    # A development pack is unaffected.
+    dev_pack = core.REPO_ROOT / "benchmark/taskpacks/development.json"
+    dev_plan = build_plan(dev_pack, model="m", operators=["add"], repeats=1)
+    assert guard.check_plan_not_tuning_on_transfer(dev_plan, dev_pack) == (True, None)
+    assert guard.check_plan_not_tuning_on_transfer(tuning, tmp_path / "missing.json")[0] is None
+
+
+def test_transfer_plan_requires_frozen_policy_and_full_task_set(tmp_path):
+    from benchmark.experiments import runner
+    from benchmark.transfer import guard
+    ids = [task["id"] for task in core.load_pack(REDUCED)["tasks"]]
+    policy = tmp_path / "policy.json"
+    assert guard.build_transfer_plan(REDUCED, policy_path=policy, model="m")[0] is None  # no policy file
+    policy.write_text("{}")
+    assert guard.build_transfer_plan(REDUCED, policy_path=policy, model="m")[0] is None  # empty policy
+    policy.write_text(json.dumps({"method": "dynamic", "name": "frozen-v1"}))
+    assert guard.build_transfer_plan(REDUCED, policy_path=policy, model="m", operators=ids[:3])[0] is None
+    dev_pack = core.REPO_ROOT / "benchmark/taskpacks/development.json"
+    assert guard.build_transfer_plan(dev_pack, policy_path=policy, model="m")[0] is None
+    plan, error = guard.build_transfer_plan(REDUCED, policy_path=policy, model="m")
+    assert error is None
+    assert len(plan["jobs"]) == 3 * len(ids)
+    assert {job["split"] for job in plan["jobs"]} == {guard.TRANSFER_SPLIT}
+    assert plan["partitions"]["tuning_allowed"] is False
+    assert "development" not in plan["partitions"] and "selection_validation" not in plan["partitions"]
+    assert plan["frozen_policy"]["sha256"] == kb.sha256_bytes(policy.read_bytes())
+    assert {job["frozen_policy_sha256"] for job in plan["jobs"]} == {plan["frozen_policy"]["sha256"]}
+    assert guard.check_plan_not_tuning_on_transfer(plan, REDUCED) == (True, None)
+    # The optimizer's runner accepts only development/selection plans, so it cannot consume this one.
     path = tmp_path / "plan.json"
     path.write_text(json.dumps(plan))
-    loaded = runner.load_plan(path, REDUCED)
-    assert len(loaded["jobs"]) == 3 * len(ids)
-    assert loaded["pack_sha256"] == kb.sha256_bytes(REDUCED.read_bytes())
+    with pytest.raises(ValueError, match="development/selection"):
+        runner.load_plan(path, REDUCED)
+    # A different frozen policy gives a different plan identity.
+    policy.write_text(json.dumps({"method": "dynamic", "name": "frozen-v2"}))
+    other, _ = guard.build_transfer_plan(REDUCED, policy_path=policy, model="m")
+    assert other["plan_id"] != plan["plan_id"]

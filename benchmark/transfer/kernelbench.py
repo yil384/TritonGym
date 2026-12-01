@@ -33,6 +33,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RULE_PATH = REPO_ROOT / "benchmark/transfer/kernelbench_selection_rule.json"
+PINNED_FILES_PATH = REPO_ROOT / "benchmark/transfer/kernelbench_pinned_files.json"
 OUTPUT_DIR = REPO_ROOT / "benchmark/transfer/kernelbench"
 REFERENCE_DIR_REL = "benchmark/transfer/kernelbench/level1"
 KERNELBENCH_URL = "https://github.com/ScalingIntelligence/KernelBench"
@@ -159,20 +160,26 @@ def _names(node) -> set[str]:
     return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
 
 
+def _function_free_names(stmt) -> set[str]:
+    """Names a function reads from its enclosing scope (parameters and locals shadow them)."""
+    args = stmt.args
+    local = {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs}
+    local |= {a.arg for a in (args.vararg, args.kwarg) if a is not None}
+    local |= {n.id for n in ast.walk(stmt) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    # Defaults and decorators are evaluated in the enclosing scope.
+    outer = list(args.defaults) + [d for d in args.kw_defaults if d is not None] + list(stmt.decorator_list)
+    free = {n for node in outer for n in _names(node)}
+    free |= {n.id for n in ast.walk(stmt) if isinstance(n, ast.Name)
+             and isinstance(n.ctx, ast.Load) and n.id not in local}
+    return free
+
+
 def _free_names(model) -> set[str]:
     """Names a class body reads from module scope (method parameters and locals shadow them)."""
     free = set()
     for stmt in model.body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            args = stmt.args
-            local = {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs}
-            local |= {a.arg for a in (args.vararg, args.kwarg) if a is not None}
-            local |= {n.id for n in ast.walk(stmt) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
-            # Defaults and decorators are evaluated in the enclosing scope.
-            outer = list(args.defaults) + [d for d in args.kw_defaults if d is not None] + list(stmt.decorator_list)
-            free |= {n for node in outer for n in _names(node)}
-            free |= {n.id for n in ast.walk(stmt) if isinstance(n, ast.Name)
-                     and isinstance(n.ctx, ast.Load) and n.id not in local}
+            free |= _function_free_names(stmt)
         else:
             free |= {n.id for n in ast.walk(stmt) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
     return free
@@ -206,6 +213,48 @@ def load_rule(path: str | Path = RULE_PATH):
     if rule.get("schema_version") != 1 or "categories" not in rule or "reduced_size" not in rule:
         return None, "selection rule has an unsupported schema"
     return {"rule": rule, "sha256": sha256_bytes(raw), "path": str(path)}, None
+
+
+def git_blob_sha1(data: bytes) -> str:
+    """The object id git gives these bytes as a blob (independent of the working tree)."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def load_pinned_files(path: str | Path = PINNED_FILES_PATH, commit: str = PINNED_COMMIT):
+    """Committed table of the pinned commit's LICENSE and level-1 file hashes."""
+    try:
+        table = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as exc:
+        return None, f"cannot read pinned file table: {exc}"
+    if (not isinstance(table, dict) or table.get("schema_version") != 1 or table.get("commit") != commit
+            or not isinstance(table.get("files"), dict) or not table["files"]):
+        return None, f"pinned file table does not describe commit {commit}"
+    return table["files"], None
+
+
+def verify_pinned_files(root: str | Path, files: dict):
+    """Fail unless the checkout's LICENSE and level-1 files are byte-identical to ``files``.
+
+    ``files`` maps repo-relative paths to {"git_blob_sha1", "sha256"}. A HEAD that
+    names the pinned commit says nothing about local edits; this does.
+    """
+    root = Path(root)
+    expected_level1 = {rel for rel in files if rel.startswith("KernelBench/level1/")}
+    present = {f"KernelBench/level1/{p.name}" for p in (root / "KernelBench/level1").glob("*.py")}
+    if present != expected_level1:
+        extra, missing = sorted(present - expected_level1), sorted(expected_level1 - present)
+        return None, f"level-1 file set differs from the pinned table (extra {extra}, missing {missing})"
+    mismatched = []
+    for rel, want in sorted(files.items()):
+        try:
+            data = (root / rel).read_bytes()
+        except OSError as exc:
+            return None, f"cannot read pinned file {rel}: {exc}"
+        if git_blob_sha1(data) != want.get("git_blob_sha1") or sha256_bytes(data) != want.get("sha256"):
+            mismatched.append(rel)
+    if mismatched:
+        return None, "files differ from the pinned commit's blobs: " + ", ".join(mismatched)
+    return len(files), None
 
 
 def read_git_head(root: str | Path):
@@ -253,6 +302,8 @@ class Problem:
         self.init_nodes: list[ast.AST] = []
         self.forward_params: list[str] = []
         self.class_names: set[str] = set()
+        # Module-level functions/classes other than Model -> names they read from module scope.
+        self.module_defs: dict[str, set[str]] = {}
         self.init_calls: list[str] = []
 
 
@@ -275,8 +326,12 @@ def parse_problem(filename: str, source: bytes):
             problem.constant_order.append(name)
         elif isinstance(stmt, ast.FunctionDef):
             functions[stmt.name] = stmt
+            problem.module_defs[stmt.name] = _function_free_names(stmt)
         elif isinstance(stmt, ast.ClassDef) and stmt.name == "Model":
             model = stmt
+        elif isinstance(stmt, ast.ClassDef):
+            problem.module_defs[stmt.name] = _free_names(stmt) | {
+                n for base in stmt.bases + stmt.decorator_list for n in _names(base)}
     missing = [n for n in ("get_inputs", "get_init_inputs") if n not in functions]
     if model is None or missing:
         problem.issues.append("E1_static_parse:missing_model_or_input_functions")
@@ -400,6 +455,23 @@ def _closure(problem, names):
     return seen
 
 
+def model_module_reads(problem) -> set[str]:
+    """Module names the Model can reach: its own reads, plus everything read by
+    module constants (derived constants, lambdas) and module-level functions or
+    classes it reaches, transitively. Used by rule E6."""
+    reads, stack = set(), list(problem.class_names)
+    while stack:
+        name = stack.pop()
+        if name in reads:
+            continue
+        reads.add(name)
+        if name in problem.constants:
+            stack.extend(_names(problem.constants[name]))
+        if name in problem.module_defs:
+            stack.extend(problem.module_defs[name])
+    return reads
+
+
 def _leaves(problem, names):
     return {n for n in _closure(problem, names) if not _names(problem.constants[n])}
 
@@ -514,7 +586,10 @@ def assess(problem, rule: dict) -> dict[str, Any]:
     reduced = None
     if not reasons:
         symbols = scalable_symbols(problem)
-        referenced = sorted(set(symbols) & problem.class_names)
+        # E6: any constant the Model reaches whose value depends on a scaled
+        # symbol (directly, through a derived constant, or via a module-level
+        # helper) would change under reduction while the reference keeps it.
+        referenced = sorted(set(symbols) & model_module_reads(problem))
         if referenced:
             reasons.append("E6_shape_constants_private_to_inputs:" + ",".join(referenced))
     if not reasons:
@@ -653,8 +728,12 @@ def scan_problems(problem_dir: str | Path):
 
 def build_bundle(kernelbench_root: str | Path, *, rule_path: str | Path = RULE_PATH,
                  expected_commit: str | None = PINNED_COMMIT, overlap_review: dict | None = None,
-                 tritongym_catalog: list[dict] | None = None):
-    """Everything the build script writes, as in-memory text keyed by repo-relative path."""
+                 tritongym_catalog: list[dict] | None = None, pinned_files: dict | None = None):
+    """Everything the build script writes, as in-memory text keyed by repo-relative path.
+
+    At PINNED_COMMIT the checkout's bytes are verified against the committed
+    table in ``kernelbench_pinned_files.json`` (or ``pinned_files`` if given).
+    """
     root = Path(kernelbench_root)
     loaded, error = load_rule(rule_path)
     if error:
@@ -665,6 +744,14 @@ def build_bundle(kernelbench_root: str | Path, *, rule_path: str | Path = RULE_P
         return None, error
     if expected_commit is not None and commit != expected_commit:
         return None, f"KernelBench checkout is at {commit}, pinned {expected_commit}"
+    if pinned_files is None and commit == PINNED_COMMIT:
+        pinned_files, error = load_pinned_files()
+        if error:
+            return None, error
+    if pinned_files is not None:
+        _, error = verify_pinned_files(root, pinned_files)
+        if error:
+            return None, error
     license_path = root / "LICENSE"
     if not license_path.is_file():
         return None, "KernelBench LICENSE is missing"
