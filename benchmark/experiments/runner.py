@@ -347,6 +347,8 @@ def main(argv=None):
     parser.add_argument("--temperature", type=float, default=None,
                         help="Requested sampling control; omit for provider defaults/unsupported settings.")
     parser.add_argument("--max-output-tokens", type=int, default=4096)
+    parser.add_argument("--thinking", choices=("enabled", "disabled"),
+                        help="DeepSeek only: switch hidden reasoning, which counts against the output-token cap.")
     parser.add_argument("--model-timeout", type=float, default=60,
                         help="Socket I/O timeout, not a hard whole-run deadline.")
     parser.add_argument("--check-timeout", type=float, default=30)
@@ -370,7 +372,7 @@ def main(argv=None):
         if args.provider == "scripted":
             if args.fixture is None:
                 raise ValueError("scripted runs require --fixture")
-            if args.api_key_env or args.base_url or args.api_version or args.temperature is not None:
+            if args.api_key_env or args.base_url or args.api_version or args.thinking or args.temperature is not None:
                 raise ValueError("model API options do not apply to a scripted fixture")
             factory = lambda job: ScriptedBackend(args.fixture, job)
             mode = "offline_smoke"
@@ -380,7 +382,7 @@ def main(argv=None):
             factory = lambda job: HTTPModelBackend(args.provider, job["model"], api_key_env=args.api_key_env,
                 base_url=args.base_url, api_version=args.api_version, temperature=args.temperature,
                 max_output_tokens=args.max_output_tokens, timeout=args.model_timeout,
-                requested_seed=job["requested_model_seed"])
+                requested_seed=job["requested_model_seed"], thinking=args.thinking)
             mode = "model_experiment"
         if not args.execute:
             for job in plan["jobs"]:
