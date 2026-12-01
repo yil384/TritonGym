@@ -3,6 +3,14 @@
 Updated November 30, 2026. Dates use Pacific time. This plan covers the next two
 weeks, with a concrete harness draft due December 6.
 
+Implementation update: the verifier changes from PR #6, including numeric
+review fixes, are integrated through PR #9. The
+[public experiment runner](tritongym2-experiment-runner.md) now supplies the
+adapter, starting dynamic/fixed/resampling policies, charged-call accounting,
+saved traces, resume checks, and descriptive summaries. The next work is GPU
+validation, gateway verification, the first real comparison, and shared
+eligibility/timing; these are not established by offline smoke results.
+
 ## What is ready on the benchmark side
 
 This branch supplies a versioned public task pack, deterministic input
@@ -43,8 +51,8 @@ are optional explorations after the core deliverable works.
 
 | Milestone | Owner | Concrete output and acceptance |
 | --- | --- | --- |
-| Close the small PR #6 review issue | Yogya | Reject a complex output against a real reference before casting; add a regression; rerun CPU tests. Keep unrelated benchmark repairs separate. |
-| Connect the adapter to the public task pack | Yogya | `task()` exposes the input/output contract; `check()` returns per-case public results; required mutations are checked; private evaluation is unavailable to the policy. Start with `add`, `log_softmax`, and `matmul`. |
+| Close the PR #6 review issue | Completed through #9 | Original verifier fixes and numeric regressions are integrated; record the merged version before rerunning GPU counts. |
+| Connect the adapter to the public task pack | Initial implementation ready | Reuse `ExperimentSession.task()` and `check()`; exercise the existing three-policy runner on `add`, `log_softmax`, and `matmul`. Private evaluation is unavailable to this interface. |
 | Stabilize common execution and scoring | Yogya, reviewed with Yichen | All methods receive the same process isolation and evaluator. Open separate Triton-eligibility and timing PRs, each with tests and its effect on reported results. Record any unfinished GPU validation explicitly. |
 | Produce the first repeated comparison | Yogya | Dynamic, fixed-workflow, and resampling policies on the three starting operators, three independent runs per cell: **27 runs**. Record correctness, per-case timings where measured, calls, input/output tokens, evaluations, wall time, and failures. |
 | Extend baseline coverage | Yogya, if time permits | Run Leader under the same repaired infrastructure, ideally another nine runs. Expand to the remaining pilot tasks only after the initial comparison is reliable. |

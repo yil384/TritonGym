@@ -13,8 +13,11 @@ import importlib.util
 import json
 import math
 import multiprocessing
+import os
 from pathlib import Path
+import re
 import tempfile
+from collections.abc import Sequence
 from typing import Any
 
 import torch
@@ -30,6 +33,14 @@ DISTRIBUTIONS = {
     "normal", "uniform", "randint", "bernoulli", "zeros", "ones",
     "arange", "permutation", "literal",
 }
+CREDENTIAL_ENV_NAMES = frozenset({
+    "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY",
+    "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN",
+    "WANDB_API_KEY", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+    "AWS_WEB_IDENTITY_TOKEN_FILE", "AZURE_CLIENT_SECRET", "AZURE_FEDERATED_TOKEN_FILE",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+})
+CREDENTIAL_ENV_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET")
 
 
 class PackError(ValueError):
@@ -398,8 +409,30 @@ def _check_inline(task, code, cases, device, max_input_elements):
     return {"status": status, "all_correct": passed, "cases": rows}
 
 
-def _worker(connection, task, code, cases, device, max_input_elements):
+def normalize_redact_env(redact_env):
+    """Validate additional variable names, never their values."""
+    if not isinstance(redact_env, Sequence) or isinstance(redact_env, (str, bytes)):
+        raise PackError("redact_env must be a sequence of environment variable names")
+    if any(not isinstance(name, str) or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) is None
+           for name in redact_env):
+        raise PackError("redact_env contains an invalid environment variable name")
+    return tuple(sorted(set(redact_env)))
+
+
+def _redact_worker_environment(redact_env):
+    # This prevents accidental API credential inheritance in os.environ. It is
+    # not a sandbox: filesystem, network, and process access require isolation
+    # outside this worker. Keep compiler/CUDA/runtime configuration intact.
+    additional = set(redact_env)
+    for name in list(os.environ):
+        upper = name.upper()
+        if name in additional or upper in CREDENTIAL_ENV_NAMES or upper.endswith(CREDENTIAL_ENV_SUFFIXES):
+            os.environ.pop(name, None)
+
+
+def _worker(connection, task, code, cases, device, max_input_elements, redact_env):
     try:
+        _redact_worker_environment(redact_env)
         torch.set_num_threads(1)
         connection.send(_check_inline(task, code, cases, device, max_input_elements))
     except BaseException as exc:
@@ -410,13 +443,16 @@ def _worker(connection, task, code, cases, device, max_input_elements):
 
 def check_candidate(task: dict[str, Any], code: str, *, protocol_version: str,
                     device: str = "cpu", timeout: float = 30,
-                    max_input_elements: int = 8_388_608) -> dict[str, Any]:
+                    max_input_elements: int = 8_388_608,
+                    redact_env: Sequence[str] = ()) -> dict[str, Any]:
     """Public-case check. There is deliberately no final/hidden flag or private path."""
     return _run_cases(task, code, task["cases"], protocol_version=protocol_version,
-                      device=device, timeout=timeout, max_input_elements=max_input_elements)
+                      device=device, timeout=timeout, max_input_elements=max_input_elements,
+                      redact_env=redact_env)
 
 
-def _run_cases(task, code, cases, *, protocol_version, device, timeout, max_input_elements):
+def _run_cases(task, code, cases, *, protocol_version, device, timeout, max_input_elements, redact_env=()):
+    redact_env = normalize_redact_env(redact_env)
     if timeout <= 0:
         raise PackError("timeout must be positive")
     if device not in {"cpu", "cuda"} or (device == "cuda" and not torch.cuda.is_available()):
@@ -427,7 +463,7 @@ def _run_cases(task, code, cases, *, protocol_version, device, timeout, max_inpu
         raise PackError("evaluation needs at least one case")
     context = multiprocessing.get_context("spawn")
     receive, send = context.Pipe(duplex=False)
-    process = context.Process(target=_worker, args=(send, task, code, cases, device, max_input_elements))
+    process = context.Process(target=_worker, args=(send, task, code, cases, device, max_input_elements, redact_env))
     process.start()
     send.close()
     try:

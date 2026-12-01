@@ -1,0 +1,198 @@
+"""Small, explicit baseline policies using the same budgeted session.
+
+These are executable starting policies, not optimized or benchmark-leading
+controllers. Public correctness is available; timing and private feedback are
+not part of this action space.
+"""
+from __future__ import annotations
+
+import ast
+from dataclasses import dataclass
+import json
+import re
+
+from .session import BudgetExceeded, EvaluationError, ModelCallError
+
+
+METHODS = ("dynamic", "fixed", "resampling")
+SYSTEM = (
+    "You write Triton GPU kernels for an explicitly specified task. Follow the "
+    "public input/output and mutation contract exactly. Tensor allocation and "
+    "metadata handling may use PyTorch; implement the computation in Triton. "
+    "Public checks currently establish correctness only, not Triton eligibility "
+    "or performance. Never infer a speedup from a correctness pass."
+)
+DYNAMIC_SYSTEM = SYSTEM + (
+    '\nChoose one action and return one JSON object only: '
+    '{"action":"evaluate","code":"complete Python source","reason":"short hypothesis"}, '
+    '{"action":"restart","reason":"why a fresh attempt helps"}, '
+    '{"action":"select","candidate_sha256":"an already checked hash","reason":"why"}, '
+    'or {"action":"stop","reason":"why"}. '
+    'Evaluate submits code to all public cases. Restart clears visible trajectory '
+    'feedback but preserves the best candidate and all consumed resources. '
+    'Select ends the run with that checked candidate; stop uses the best checked '
+    'candidate. Every response consumes one model call, including invalid actions.'
+)
+
+
+@dataclass(frozen=True)
+class PolicyOutcome:
+    code: str | None
+    status: str
+    reason: str
+    steps: int
+
+
+def decode_source(text):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("empty_source")
+    stripped = text.strip()
+    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", stripped, re.S)
+    if "```" in stripped:
+        if len(blocks) != 1:
+            raise ValueError("expected_one_python_block")
+        stripped = blocks[0].strip()
+    if len(stripped.encode()) > 1_048_576:
+        raise ValueError("source_too_large")
+    try:
+        ast.parse(stripped)
+    except (SyntaxError, ValueError, RecursionError) as exc:
+        raise ValueError("invalid_python_source") from exc
+    return stripped + "\n"
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_decision_key")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError("nonfinite_json")
+
+
+def decode_decision(text):
+    if not isinstance(text, str) or len(text.encode()) > 1_100_000:
+        raise ValueError("invalid_decision_size")
+    try:
+        decision = json.loads(text, object_pairs_hook=_unique_object,
+                              parse_constant=_reject_constant)
+    except (json.JSONDecodeError, RecursionError) as exc:
+        raise ValueError("invalid_decision_json") from exc
+    if not isinstance(decision, dict):
+        raise ValueError("decision_must_be_object")
+    action = decision.get("action")
+    allowed = {"evaluate": {"action", "code", "reason"},
+               "restart": {"action", "reason"}, "stop": {"action", "reason"},
+               "select": {"action", "candidate_sha256", "reason"}}
+    if not isinstance(action, str) or action not in allowed or set(decision) - allowed[action]:
+        raise ValueError("unknown_action_or_field")
+    if not isinstance(decision.get("reason", ""), str) or len(decision.get("reason", "")) > 8192:
+        raise ValueError("invalid_reason")
+    if action == "evaluate":
+        decision["code"] = decode_source(decision.get("code"))
+    if action == "select" and (not isinstance(decision.get("candidate_sha256"), str)
+            or re.fullmatch(r"[a-f0-9]{64}", decision["candidate_sha256"]) is None):
+        raise ValueError("invalid_candidate_hash")
+    return decision
+
+
+def _quality(check):
+    return (bool(check.get("all_correct")),
+            sum(row.get("status") == "correct" for row in check.get("cases", [])))
+
+
+def run_policy(method, session):
+    """Run a bounded starting policy; return a checked selection for finish()."""
+    if method not in METHODS:
+        raise ValueError(f"unsupported policy: {method}")
+    contract = session.task()
+    original_prompt = ("Implement the following public task. Return complete Python "
+                       "source with the required entry point.\n" +
+                       json.dumps(contract, sort_keys=True, allow_nan=False))
+    known, history = {}, []
+    best = None
+    last_feedback = None
+    steps = 0
+    model_failures = 0
+
+    def outcome(reason, status="completed", selected=None):
+        selected = best if selected is None else selected
+        return PolicyOutcome(known[selected]["code"] if selected is not None else None,
+                             status, reason, steps)
+
+    # Every loop iteration makes exactly one charged call. A policy can never
+    # replenish budgets by restarting or by producing an invalid action.
+    while session.snapshot()["remaining"]["model_calls"] > 0:
+        remaining = session.snapshot()["remaining"]
+        if remaining["evaluation_batches"] < 1 or remaining["individual_case_checks"] < len(contract["cases"]):
+            return outcome("evaluation_budget_exhausted")
+        if method == "resampling":
+            prompt, system = original_prompt, SYSTEM
+        elif method == "fixed":
+            prompt = original_prompt
+            if history:
+                prompt += "\nRevise the previous candidate using its public feedback:\n" + json.dumps(history[-1])
+            if last_feedback:
+                prompt += "\nLast response issue: " + last_feedback
+            system = SYSTEM
+        else:
+            prompt = json.dumps({"task": contract, "remaining": remaining,
+                                 "best_candidate": best, "recent_history": history[-3:],
+                                 "last_response_issue": last_feedback}, sort_keys=True, allow_nan=False)
+            system = DYNAMIC_SYSTEM
+        steps += 1
+        try:
+            reply = session.model(system, prompt, purpose="decision" if method == "dynamic" else "generate")
+        except BudgetExceeded:
+            return outcome("model_budget_exhausted")
+        except ModelCallError as exc:
+            model_failures += 1
+            last_feedback = f"model_request_failed:{exc.kind}"
+            continue
+        except EvaluationError:
+            return outcome("evaluator_unavailable", "evaluator_error")
+        try:
+            decision = decode_decision(reply.text) if method == "dynamic" else {
+                "action": "evaluate", "code": decode_source(reply.text),
+                "reason": "independent sample" if method == "resampling" else "fixed generate/check/revise schedule",
+            }
+        except ValueError as exc:
+            last_feedback = str(exc)
+            session.record_action("invalid_decision", {"reason": last_feedback, "method": method})
+            continue
+        action = decision["action"]
+        session.record_action(action, {key: value for key, value in decision.items() if key not in {"code", "action"}})
+        if action == "stop":
+            return outcome("policy_stop")
+        if action == "restart":
+            history, last_feedback = [], None
+            continue
+        if action == "select":
+            selected = decision["candidate_sha256"]
+            if selected not in known:
+                last_feedback = "selection_was_not_checked_in_this_run"
+                session.record_action("invalid_selection", {"candidate_sha256": selected})
+                continue
+            return outcome("policy_selection", selected=selected)
+        code = decision["code"]
+        try:
+            check = session.check(code)
+        except BudgetExceeded:
+            return outcome("evaluation_budget_exhausted")
+        except EvaluationError:
+            return outcome("evaluator_unavailable", "evaluator_error")
+        candidate = check["candidate_sha256"]
+        known[candidate] = {"code": code, "check": check}
+        # A repeated source can fail after an earlier pass. Always choose from
+        # the latest observations; insertion order gives an explicit first-tie rule.
+        best = max(known, key=lambda key: _quality(known[key]["check"]))
+        history.append({"candidate_sha256": candidate, "code": code, "check": check})
+        last_feedback = None
+        if check["status"] in {"reference_error", "evaluator_error"} or check.get("failure_class") == "evaluator_error":
+            return outcome("evaluator_failed", "evaluator_error")
+    return outcome("model_calls_failed" if model_failures == steps else "model_budget_exhausted",
+                   "model_error" if model_failures == steps and steps else "completed")

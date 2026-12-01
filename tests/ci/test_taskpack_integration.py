@@ -50,6 +50,12 @@ def test_public_api_has_no_private_case_switch(add_task):
         check_candidate(add_task, GOOD_ADD, protocol_version="test", final=True)
 
 
+@pytest.mark.parametrize("names", ["API_KEY", ["HAS=VALUE"], ["with space"], [None], {"API_KEY"}])
+def test_public_check_rejects_invalid_redaction_configuration(add_task, names):
+    with pytest.raises(PackError, match="redact_env"):
+        check_candidate(add_task, GOOD_ADD, protocol_version="test", redact_env=names)
+
+
 def test_public_cli_rejects_private_case_options(tmp_path, capsys):
     candidate = tmp_path / "candidate.py"
     candidate.write_text(GOOD_ADD)
