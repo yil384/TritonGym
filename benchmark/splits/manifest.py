@@ -30,6 +30,13 @@ MANIFEST = REPO_ROOT / "benchmark/splits/proposal-v1.json"
 SPLITS = ("development", "selection_validation", "final_heldout")
 STATUSES = ("proposed_not_frozen", "frozen")
 LINK_KINDS = ("shared_core", "shared_minor")
+# Dominant computation of a cluster. One criterion decides both merges and
+# blocking links: every purely pointwise kernel is a variant of the single
+# pointwise cluster, and two clusters with the same non-pointwise class must be
+# linked shared_core (never shared_minor).
+COMPUTATION_CLASSES = ("pointwise", "in_tile_reduction", "tiled_contraction",
+                       "index_addressed_movement", "prefix_scan_recurrence", "counter_rng")
+JOB_FINGERPRINT_KEYS = ("task_definition_sha256", "reference_sha256")
 PURPOSES = {
     "development": ("development",),
     "selection": ("selection_validation",),
@@ -129,6 +136,42 @@ def assign_splits(cluster_ids, links, *, development, seed, pack_task_counts, le
             for cid in component:
                 result[cid] = {"split": split, "rule_step": phase}
     return result, None
+
+
+def computation_class_problems(classes, links, development):
+    """Apply the one overlap criterion. ``classes`` maps cluster id -> class.
+
+    - At most one cluster is ``pointwise``: a pointwise-only kernel (an
+      optimizer update, a rotation, an activation) is a variant of that cluster,
+      never a separately held-out family.
+    - A link between two clusters of the same class must be ``shared_core``.
+    - A cluster sharing its class with a development cluster must have a
+      ``shared_core`` link to one such cluster, so it cannot reach final_heldout.
+    """
+    problems = []
+    pointwise = sorted(cid for cid, cls in classes.items() if cls == "pointwise")
+    if len(pointwise) > 1:
+        problems.append(f"more than one pointwise cluster {pointwise}: merge pointwise-only "
+                        "kernels into one cluster")
+    core = {cid: set() for cid in classes}
+    for link in links:
+        a, b = link["clusters"]
+        if a not in classes or b not in classes:
+            continue
+        if link["kind"] == "shared_core":
+            core[a].add(b)
+            core[b].add(a)
+        elif classes[a] == classes[b]:
+            problems.append(f"link {a}/{b} joins two {classes[a]} clusters but is "
+                            f"{link['kind']}, not shared_core")
+    for cid, cls in sorted(classes.items()):
+        if cid in development:
+            continue
+        same = {d for d in development if classes.get(d) == cls}
+        if same and not core[cid] & same:
+            problems.append(f"{cid} shares class {cls} with development {sorted(same)} "
+                            "but has no shared_core link to it")
+    return problems
 
 
 def _load_pack_entry(entry, root):
@@ -263,6 +306,10 @@ def build_manifest(taxonomy_path: str | Path = TAXONOMY, root: str | Path = REPO
         if task_id not in pack_tasks[source]:
             return None, f"starting task {task_id} is not in the family source pack"
     development = sorted({pack_tasks[source][t]["cluster"] for t in rule["starting_tasks"]})
+    problems = computation_class_problems(
+        {c["id"]: c["dominant_computation"] for c in clusters}, taxonomy["links"], development)
+    if problems:
+        return None, "; ".join(problems)
     assignment, error = assign_splits([c["id"] for c in clusters], taxonomy["links"],
                                       development=development, seed=rule["seed"],
                                       pack_task_counts=pack_task_counts,
@@ -280,6 +327,7 @@ def build_manifest(taxonomy_path: str | Path = TAXONOMY, root: str | Path = REPO
         cid = cluster["id"]
         cluster_rows.append({
             "id": cid, "title": cluster["title"], **assignment[cid],
+            "dominant_computation": cluster["dominant_computation"],
             "rank_key": rank_key(rule["seed"], [cid]),
             "pack_families": sorted(cluster["pack_families"]),
             "pack_tasks": sorted(t for t, r in pack_tasks[source].items() if r["cluster"] == cid),
@@ -317,6 +365,7 @@ def build_manifest(taxonomy_path: str | Path = TAXONOMY, root: str | Path = REPO
                      "sha256": _sha256_bytes(taxonomy_raw)},
         "rule": rule,
         "link_kinds": taxonomy["link_kinds"],
+        "computation_classes": taxonomy["computation_classes"],
         "split_definitions": taxonomy["split_definitions"],
         "required_admission_before_use": taxonomy["required_admission_before_use"],
         "required_admission_note": taxonomy["required_admission_note"],
@@ -351,6 +400,9 @@ def _check_taxonomy_shape(taxonomy):
     if (not isinstance(rule, dict) or not isinstance(rule.get("seed"), str) or not rule["seed"]
             or not isinstance(rule.get("starting_tasks"), list) or not rule["starting_tasks"]):
         problems.append("rule needs a seed and starting tasks")
+    if (not isinstance(taxonomy.get("computation_classes"), dict)
+            or sorted(taxonomy["computation_classes"]) != sorted(COMPUTATION_CLASSES)):
+        problems.append(f"computation_classes must define exactly {COMPUTATION_CLASSES}")
     for key in ("packs", "legacy_datasets", "clusters", "links"):
         if not isinstance(taxonomy.get(key), list):
             problems.append(f"{key} must be a list")
@@ -368,6 +420,9 @@ def _check_taxonomy_shape(taxonomy):
                 problems.append(f"{cluster.get('id')}: {key} must be a list of names")
         if not cluster.get("pack_families") and not cluster.get("legacy_operators"):
             problems.append(f"{cluster.get('id')}: empty cluster")
+        if cluster.get("dominant_computation") not in COMPUTATION_CLASSES:
+            problems.append(f"{cluster.get('id')}: dominant_computation must be one of "
+                            f"{COMPUTATION_CLASSES}")
     pairs = set()
     for link in taxonomy["links"]:
         pair = link.get("clusters") if isinstance(link, dict) else None
@@ -405,6 +460,23 @@ def check_invariants(manifest: dict[str, Any]):
                 errors.append(f"family {family} has no cluster")
             elif clusters[family_owner[family]]["split"] != split:
                 errors.append(f"family {family} split disagrees with its cluster")
+        for split in SPLITS:
+            members = [row for row in manifest["clusters"] if row["split"] == split]
+            expected = {
+                "clusters": [row["id"] for row in members],
+                "families": sorted(f for row in members for f in row["pack_families"]),
+                "pack_tasks": sorted(t for row in members for t in row["pack_tasks"]),
+                "legacy_only_clusters": [row["id"] for row in members if row["legacy_only"]],
+                "legacy_operator_count": sum(row["legacy_operator_count"] for row in members),
+            }
+            for key, value in expected.items():
+                if manifest["splits"][split][key] != value:
+                    errors.append(f"splits.{split}.{key} disagrees with the cluster assignment")
+        for cid, row in clusters.items():
+            if row["legacy_only"] != (not row["pack_families"]):
+                errors.append(f"{cid}: legacy_only flag disagrees with its pack families")
+            if row["dominant_computation"] not in COMPUTATION_CLASSES:
+                errors.append(f"{cid}: unknown dominant_computation")
         seen_families = {}
         for split in SPLITS:
             for family in manifest["splits"][split]["families"]:
@@ -451,6 +523,9 @@ def check_invariants(manifest: dict[str, Any]):
         source_counts = {cid: len(row["pack_tasks"]) for cid, row in clusters.items()}
         development = sorted({row["cluster"] for t, row in source.items()
                               if t in manifest["rule"]["starting_tasks"]})
+        errors.extend(computation_class_problems(
+            {cid: row["dominant_computation"] for cid, row in clusters.items()},
+            manifest["links"], development))
         recomputed, error = assign_splits(
             list(clusters), manifest["links"], development=development,
             seed=manifest["rule"]["seed"], pack_task_counts=source_counts,
@@ -565,6 +640,7 @@ def check_plan(manifest: dict[str, Any], plan: dict[str, Any], *,
     if pack_name is None:
         return None, "plan pack_sha256 matches no pack pinned by this split manifest"
     rows = manifest["pack_tasks"][pack_name]
+    plan_pack_sha256 = plan["pack_sha256"]
     allowed = PURPOSES[purpose]
     errors, warnings, counts = [], [], {}
     for index, job in enumerate(plan["jobs"]):
@@ -580,15 +656,33 @@ def check_plan(manifest: dict[str, Any], plan: dict[str, Any], *,
                           f"manifest says {row['split']}")
         if job.get("family") != row["family"]:
             errors.append(f"job {index}: family {job.get('family')!r} != {row['family']}")
-        for key in ("task_definition_sha256", "reference_sha256"):
-            if key in job and job[key] != row[key]:
+        for key in JOB_FINGERPRINT_KEYS:
+            if key not in job:
+                errors.append(f"job {index}: missing {key}")
+            elif job[key] != row[key]:
                 errors.append(f"job {index}: {key} differs from the manifest")
+        if job.get("pack_sha256") != plan_pack_sha256:
+            errors.append(f"job {index}: pack_sha256 {job.get('pack_sha256')!r} differs from "
+                          "the plan's pinned pack")
         counts[row["split"]] = counts.get(row["split"], 0) + 1
     partitions = plan.get("partitions") or {}
-    for label in ("development", "selection_validation"):
-        for task_id in (partitions.get(label) or {}).get("task_ids", []):
+    if not isinstance(partitions, dict):
+        errors.append("plan partitions must be an object")
+        partitions = {}
+    for label, entry in partitions.items():
+        if not isinstance(entry, dict) or "task_ids" not in entry:
+            continue
+        task_ids = entry["task_ids"]
+        if not isinstance(task_ids, list):
+            errors.append(f"partition {label!r}: task_ids must be a list")
+            continue
+        if label not in ("development", "selection_validation"):
+            warnings.append(f"unknown partition label {label!r}")
+        for task_id in task_ids:
             row = rows.get(task_id)
-            if row is not None and row["split"] != label:
+            if row is None:
+                warnings.append(f"partition {label!r} lists {task_id!r}, not in the manifest")
+            elif row["split"] != label:
                 warnings.append(f"partition labels {task_id} {label}, manifest says {row['split']}")
     if strict_partitions:
         errors.extend(warnings)

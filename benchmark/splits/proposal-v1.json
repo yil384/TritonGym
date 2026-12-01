@@ -14,7 +14,7 @@
   "taxonomy": {
     "path": "benchmark/splits/taxonomy-v1.json",
     "version": "tritongym2-family-taxonomy-v1",
-    "sha256": "c8e268d18cb3ad50c8fe969c159c3ab79246c554df1c6b58c3dcce93c6e63f4b"
+    "sha256": "1fecb55cb81eef54dcaca1ccc1a6f96fbf83c1adaaf0d9bf271b685f23f91f19"
   },
   "rule": {
     "rule_version": "split-rule-v1",
@@ -35,8 +35,16 @@
     ]
   },
   "link_kinds": {
-    "shared_core": "The dominant, non-pointwise computation of one family (row softmax/LSE, GEMM/dot tiles, row/block reductions, prefix scans, counter-based RNG) is a major stage of the other. Blocks final_heldout eligibility next to development.",
-    "shared_minor": "Pointwise maps, auxiliary index loads, single-element gathers, or prologue/epilogue fusion. Recorded for the overlap audit; not blocking."
+    "shared_core": "The dominant, non-pointwise computation of one family (row softmax/LSE, GEMM/dot tiles, in-tile row/block reductions, prefix scans, counter-based RNG) is a major stage of the other. Required between any two clusters with the same dominant_computation class. Blocks final_heldout eligibility next to development.",
+    "shared_minor": "Auxiliary index loads, single-element gathers, keyed scatter accumulation versus an in-tile reduction, or prologue/epilogue fusion of a pointwise map. Only allowed between clusters of different dominant_computation classes. Recorded for the overlap audit; not blocking."
+  },
+  "computation_classes": {
+    "pointwise": "The whole kernel is a per-element (or per-element-pair) load-compute-store map, possibly broadcast or with several in-place outputs. Exactly one cluster may have this class; any other pointwise-only kernel is merged into it.",
+    "in_tile_reduction": "A reduction along a contiguous axis inside one tile or row (tl.max / tl.sum over a loaded row or block), followed by an epilogue that uses the result (softmax, normalization, scale computation).",
+    "tiled_contraction": "A multiply-accumulate contraction over tiles (GEMM, GEMV, dot products, implicit-GEMM convolution, attention QK^T / PV).",
+    "index_addressed_movement": "Rows read from or written/accumulated to data-dependent locations given by an index tensor (gather, scatter, scatter-add); the dominant cost is the addressed row movement.",
+    "prefix_scan_recurrence": "Inclusive/exclusive prefix scans and linear recurrences, including chunked forms.",
+    "counter_rng": "Counter-based (Philox) random number generation."
   },
   "split_definitions": {
     "development": "Prompt, policy, controller, and threshold development; public cases; repeated use expected.",
@@ -124,9 +132,11 @@
         "cross_entropy",
         "elementwise",
         "matrix_multiplication",
-        "normalization"
+        "normalization",
+        "optimizer"
       ],
       "pack_tasks": [
+        "adam_update",
         "add",
         "blocksparse_matmul",
         "cross_entropy_loss",
@@ -138,7 +148,7 @@
         "matmul"
       ],
       "legacy_only_clusters": [],
-      "legacy_operator_count": 81
+      "legacy_operator_count": 91
     },
     "selection_validation": {
       "clusters": [
@@ -173,27 +183,21 @@
     },
     "final_heldout": {
       "clusters": [
-        "optimizer",
-        "indexed_row_movement",
-        "rotary_embedding"
+        "indexed_row_movement"
       ],
       "families": [
         "cache_update",
         "indexed_gather",
-        "indexed_reduction",
-        "optimizer"
+        "indexed_reduction"
       ],
       "pack_tasks": [
-        "adam_update",
         "cache_transform",
         "embedding",
         "paged_kv_cache_update",
         "segmented_sum"
       ],
-      "legacy_only_clusters": [
-        "rotary_embedding"
-      ],
-      "legacy_operator_count": 21
+      "legacy_only_clusters": [],
+      "legacy_operator_count": 11
     }
   },
   "family_splits": {
@@ -207,34 +211,38 @@
     "indexed_reduction": "final_heldout",
     "matrix_multiplication": "development",
     "normalization": "development",
-    "optimizer": "final_heldout",
+    "optimizer": "development",
     "quantization": "selection_validation"
   },
   "clusters": [
     {
       "id": "elementwise_map",
-      "title": "Same-shape or broadcast elementwise maps, casts, and copies",
+      "title": "Pointwise maps: elementwise and activation maps, fused optimizer updates, rotary rotations, casts, and copies",
       "split": "development",
       "rule_step": "1_starting_task",
+      "dominant_computation": "pointwise",
       "rank_key": "8dda74c2f795a29bd37ff9fcf5822e2002ca46d1681592d28857dd9435407c7e",
       "pack_families": [
         "activation",
-        "elementwise"
+        "elementwise",
+        "optimizer"
       ],
       "pack_tasks": [
+        "adam_update",
         "add",
         "dropout",
         "fused_bias_gelu"
       ],
       "legacy_only": false,
-      "legacy_operator_count": 29,
-      "merge_rationale": "fused_bias_gelu (activation) is a broadcast bias add followed by a pointwise map; add and dropout are pointwise maps. One load-compute-store pattern, so the two pack families move together. Legacy GLU/activation, cast, copy, transpose, and kl-div pointwise wrappers join it."
+      "legacy_operator_count": 39,
+      "merge_rationale": "One criterion: every kernel whose entire computation is a pointwise load-compute-store map (no in-tile reduction, contraction, scan, counter RNG, or index-driven addressing as its dominant stage) is a variant of this cluster. fused_bias_gelu (activation) is a broadcast bias add followed by a pointwise map; add and dropout are pointwise maps. adam_update (optimizer) is a multi-tensor pointwise update with two in-place mutations, and RoPE/RBE rotary kernels are pairwise pointwise rotations with position-indexed cos/sin operands, so both meet the same criterion and are merged here rather than held out as separate families. Legacy GLU/activation, cast, copy, transpose, and kl-div pointwise wrappers join it."
     },
     {
       "id": "softmax_normalization",
       "title": "Row softmax / log-sum-exp, cross-entropy, and row normalization",
       "split": "development",
       "rule_step": "1_starting_task",
+      "dominant_computation": "in_tile_reduction",
       "rank_key": "ed197f8df205317b6d80b3df906aff891140347a824060b86e9c635ef2b92692",
       "pack_families": [
         "cross_entropy",
@@ -255,6 +263,7 @@
       "title": "GEMM / GEMV / batched and fused matrix products",
       "split": "development",
       "rule_step": "1_starting_task",
+      "dominant_computation": "tiled_contraction",
       "rank_key": "4ff96ff0186205d4f5472322937c81209354a099b6378e5ecc24ad34bf3d5834",
       "pack_families": [
         "matrix_multiplication"
@@ -272,6 +281,7 @@
       "title": "Softmax and activation attention, decode, paged and token attention",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "tiled_contraction",
       "rank_key": "77a2687f3572ce5ae9673944c11047c99d677eb0424af59ff499867fec8be096",
       "pack_families": [
         "attention"
@@ -289,6 +299,7 @@
       "title": "Categorical sampling from logits with explicit draws",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "in_tile_reduction",
       "rank_key": "aa89100a0587048bee6714b86dcf6f9709eb94e716ecc60012fc14f82b1beeaf",
       "pack_families": [
         "categorical_sampling"
@@ -305,6 +316,7 @@
       "title": "Integer/low-precision quantize and dequantize with scales",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "in_tile_reduction",
       "rank_key": "0337106cade7d4cef26c4082d19b3422557ca5be8cad1642553ce8743a9a3e9a",
       "pack_families": [
         "quantization"
@@ -319,26 +331,11 @@
       "merge_rationale": "Row/block/global scale quantization and dequantization variants; quantize_copy_kv and quantize_kv_copy are close variants of quantize_kv_transform."
     },
     {
-      "id": "optimizer",
-      "title": "Fused optimizer state updates",
-      "split": "final_heldout",
-      "rule_step": "4a_balanced_pack_tasks",
-      "rank_key": "b481c0d60de56361f26e15cf1a3afd96c987dc9ae3cf4a697187f3de015fe52d",
-      "pack_families": [
-        "optimizer"
-      ],
-      "pack_tasks": [
-        "adam_update"
-      ],
-      "legacy_only": false,
-      "legacy_operator_count": 1,
-      "merge_rationale": "Single-task family (legacy sign-update rule, two in-place mutations)."
-    },
-    {
       "id": "indexed_row_movement",
       "title": "Index-addressed row gather, scatter, and scatter-add",
       "split": "final_heldout",
       "rule_step": "4a_balanced_pack_tasks",
+      "dominant_computation": "index_addressed_movement",
       "rank_key": "7f2c15336ea875c22bfe0d59d8dee2ec480a2c95cdd6713386d940306b0526f9",
       "pack_families": [
         "cache_update",
@@ -353,13 +350,14 @@
       ],
       "legacy_only": false,
       "legacy_operator_count": 11,
-      "merge_rationale": "Gather (embedding, cache_transform, index_select_cat), scatter (paged_kv_cache_update, destindex_copy_kv*, kcache_copy) and scatter-add (segmented_sum) are inverse addressings of the same index-driven row movement; the legacy set contains forward/backward pairs (index_select_cat / index_select_bwd). Splitting them would put a kernel and its adjoint on different sides of a split."
+      "merge_rationale": "Gather (embedding, cache_transform, index_select_cat), scatter (paged_kv_cache_update, destindex_copy_kv*, kcache_copy) and scatter-add (segmented_sum, index_select_bwd) are inverse addressings of the same index-driven row movement; segmented_sum is the adjoint of the embedding gather, and the legacy set contains forward/backward pairs (index_select_cat / index_select_bwd). Splitting them would put a kernel and its adjoint on different sides of a split. segmented_sum's summation is classed as index-addressed accumulation, not an in-tile row/block reduction: with unsorted IDs each input row is added into a data-dependent destination row (atomics or a sort), and no row is reduced inside one tile. See links to reduction and softmax_normalization and open decision D3."
     },
     {
       "id": "reduction",
       "title": "Standalone max/mean/argmax reductions (legacy only)",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "in_tile_reduction",
       "rank_key": "816c6d4089862b58658fc1906e5e252ee9894cded99739540dbda4ac2db1932e",
       "pack_families": [],
       "pack_tasks": [],
@@ -372,6 +370,7 @@
       "title": "Prefix scans, linear recurrences, and chunked linear attention (legacy only)",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "prefix_scan_recurrence",
       "rank_key": "1c2a00c22acbba6a5f0ce22a7c73411c3535292f9f17a3f16c2856a3ea0d655a",
       "pack_families": [],
       "pack_tasks": [],
@@ -384,6 +383,7 @@
       "title": "Direct 2-D convolution (legacy only)",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "tiled_contraction",
       "rank_key": "fa84b902b373f8c79b494723641b6ce3e5b1ea72875bb003797b6346ef866f2e",
       "pack_families": [],
       "pack_tasks": [],
@@ -392,22 +392,11 @@
       "merge_rationale": "Single legacy operator."
     },
     {
-      "id": "rotary_embedding",
-      "title": "Rotary position embedding forward/backward (legacy only)",
-      "split": "final_heldout",
-      "rule_step": "4b_balanced_legacy_operators",
-      "rank_key": "105ea8a60e76cb342fac413e93dcb759af2fbb8a29dd64123b37ca75c3e6857f",
-      "pack_families": [],
-      "pack_tasks": [],
-      "legacy_only": true,
-      "legacy_operator_count": 9,
-      "merge_rationale": "All RoPE/RBE rotation variants, interleaved or not, forward or backward."
-    },
-    {
       "id": "random_generation",
       "title": "Counter-based random number generation (legacy only)",
       "split": "selection_validation",
       "rule_step": "2_shared_core_with_development",
+      "dominant_computation": "counter_rng",
       "rank_key": "3e47b7c513998f3af68ccc132aa17160d2806eb66b10fdf50553211d9c11e6a8",
       "pack_families": [],
       "pack_tasks": [],
@@ -570,34 +559,18 @@
     },
     {
       "clusters": [
-        "optimizer",
-        "elementwise_map"
-      ],
-      "kind": "shared_minor",
-      "core": "fused pointwise in-place update",
-      "evidence": [
-        "adam_update",
-        "add"
-      ],
-      "rationale": "adam_update is a multi-tensor pointwise update with two observed mutations.",
-      "splits": [
-        "final_heldout",
-        "development"
-      ],
-      "cross_split": true
-    },
-    {
-      "clusters": [
         "indexed_row_movement",
         "softmax_normalization"
       ],
       "kind": "shared_minor",
-      "core": "single-element label gather",
+      "core": "single-element label gather; keyed segment sums versus in-tile row sums",
       "evidence": [
         "cross_entropy_loss",
-        "embedding"
+        "embedding",
+        "segmented_sum",
+        "log_softmax"
       ],
-      "rationale": "Cross-entropy gathers one logit per row; this is auxiliary to the softmax.",
+      "rationale": "Cross-entropy gathers one logit per row, auxiliary to the softmax. segmented_sum also sums with float32 accumulation, but it adds whole rows into index-selected output rows (no in-tile row reduction, no normalization epilogue), so its dominant computation is index-addressed accumulation, not softmax/normalization's in-tile row reduction. Classed shared_minor under the same in-tile reduction standard that makes quantization/softmax_normalization shared_core; see open decision D3.",
       "splits": [
         "final_heldout",
         "development"
@@ -681,60 +654,6 @@
     },
     {
       "clusters": [
-        "rotary_embedding",
-        "indexed_row_movement"
-      ],
-      "kind": "shared_minor",
-      "core": "position-indexed cos/sin loads",
-      "evidence": [
-        "standard/rotary_transform",
-        "cache_transform"
-      ],
-      "rationale": "cache_transform produces the cos/sin rows that rotary kernels consume; the rotation itself is pointwise.",
-      "splits": [
-        "final_heldout",
-        "final_heldout"
-      ],
-      "cross_split": false
-    },
-    {
-      "clusters": [
-        "rotary_embedding",
-        "elementwise_map"
-      ],
-      "kind": "shared_minor",
-      "core": "pairwise pointwise rotation",
-      "evidence": [
-        "standard/rope_transform",
-        "add"
-      ],
-      "rationale": "Pointwise structure is ubiquitous and not blocking.",
-      "splits": [
-        "final_heldout",
-        "development"
-      ],
-      "cross_split": true
-    },
-    {
-      "clusters": [
-        "rotary_embedding",
-        "matrix_multiplication"
-      ],
-      "kind": "shared_minor",
-      "core": "rotary prologue fused into a GEMM",
-      "evidence": [
-        "standard/rms_rbe_matmul",
-        "matmul"
-      ],
-      "rationale": "rms_rbe_matmul fuses RMS + rotary before a GEMM; the GEMM dominates and the rotary part is a prologue.",
-      "splits": [
-        "final_heldout",
-        "development"
-      ],
-      "cross_split": true
-    },
-    {
-      "clusters": [
         "random_generation",
         "elementwise_map"
       ],
@@ -750,6 +669,63 @@
         "development"
       ],
       "cross_split": true
+    },
+    {
+      "clusters": [
+        "indexed_row_movement",
+        "reduction"
+      ],
+      "kind": "shared_minor",
+      "core": "keyed scatter-add accumulation versus axis reductions",
+      "evidence": [
+        "segmented_sum",
+        "standard/index_select_bwd",
+        "standard/mean_reduction",
+        "standard/max_reduction"
+      ],
+      "rationale": "segmented_sum and index_select_bwd accumulate rows into data-dependent destination rows; the reduction cluster reduces a contiguous axis inside a tile. Both sum, but the dominant stages (addressed row accumulation vs in-tile tree reduction) differ. Classed shared_minor; see open decision D3.",
+      "splits": [
+        "final_heldout",
+        "selection_validation"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "elementwise_map",
+        "indexed_row_movement"
+      ],
+      "kind": "shared_minor",
+      "core": "position-indexed cos/sin loads in rotary kernels",
+      "evidence": [
+        "standard/rotary_transform",
+        "cache_transform"
+      ],
+      "rationale": "cache_transform produces the cos/sin rows that rotary kernels (now in elementwise_map) load by position; the rotation itself is pointwise.",
+      "splits": [
+        "development",
+        "final_heldout"
+      ],
+      "cross_split": true
+    },
+    {
+      "clusters": [
+        "elementwise_map",
+        "matrix_multiplication"
+      ],
+      "kind": "shared_minor",
+      "core": "pointwise prologue/epilogue fused into a GEMM",
+      "evidence": [
+        "standard/rms_rbe_matmul",
+        "standard/matmul_leakyrelu",
+        "matmul"
+      ],
+      "rationale": "rms_rbe_matmul fuses a rotary prologue and matmul_leakyrelu an activation epilogue; the GEMM dominates.",
+      "splits": [
+        "development",
+        "development"
+      ],
+      "cross_split": false
     }
   ],
   "pack_tasks": {
@@ -791,10 +767,10 @@
       },
       "adam_update": {
         "family": "optimizer",
-        "cluster": "optimizer",
+        "cluster": "elementwise_map",
         "task_definition_sha256": "f3d7049f57b216dfbeb0c9b3dbd7cb3f84f595f6c1c29f4bec7e1b05ec9eaedf",
         "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
-        "split": "final_heldout"
+        "split": "development"
       },
       "per_block_int8": {
         "family": "quantization",
@@ -1094,10 +1070,10 @@
       "split": "development"
     },
     "standard/adam_update": {
-      "cluster": "optimizer",
+      "cluster": "elementwise_map",
       "canonical_task": "adam_update",
       "definition_sha256": "6deaa9c918ee6c54c1a78c19a4667824b93d08993963b02e9a17b7a294b4f789",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/add": {
       "cluster": "elementwise_map",
@@ -1370,10 +1346,10 @@
       "split": "development"
     },
     "standard/fast_rope_embedding": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "0d132e324867dbae5c133bb7767fdf0ea56ab0f67d0a05399e2d0261ed9949f4",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/fill_kv_cache": {
       "cluster": "indexed_row_movement",
@@ -1694,10 +1670,10 @@
       "split": "selection_validation"
     },
     "standard/rbe_triton_transform": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "816685aaf569b98c83f43c9bd683888cb6e40913cddec60bd97094409251fb0d",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/relu": {
       "cluster": "elementwise_map",
@@ -1754,46 +1730,46 @@
       "split": "development"
     },
     "standard/rope_backward_transform": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "4eb1b6b8eebdee5ad0bf3844d1ebb11ebcb0b72e3da96210be05752372a6a851",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rope_embedding_forward": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "0432966d730dae612658c9fae350dcb08209df34eb2b334aa50ec92c5381cee4",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rope_transform": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "318c11c30ae7d0df7d3a9f7fc1a2c2f8d5f252ca16ff8823b147a5c8e393b2a9",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rotary_emb": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "2702284e29a3ff5258647025ca0c05d0206b5d9f3e55bcd70520bc4cc621feb8",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rotary_emb_nopad": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "0a149a93e1ce998099c45cb42c690883c9cb51b6fba62340cd403809e4a5a32d",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rotary_transform": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "33d2824f969127619b5086375ceffba75f90a312dacef71abd293d807130528e",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rotary_transform_ops": {
-      "cluster": "rotary_embedding",
+      "cluster": "elementwise_map",
       "canonical_task": null,
       "definition_sha256": "93759a62c68d475c518276b55e84df26e85d919197435628c658359d8e66a816",
-      "split": "final_heldout"
+      "split": "development"
     },
     "standard/rowwise_quantization": {
       "cluster": "quantization",

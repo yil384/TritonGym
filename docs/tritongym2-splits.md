@@ -14,6 +14,18 @@ compares methods, and no outcome from them was used to build this taxonomy or
 the rule. The rule and seed below were fixed before the first assignment was
 computed. The seed has not been re-drawn.
 
+**Revision (same day, before any method result).** Review found that the first
+draft applied its overlap criterion unevenly. `elementwise_map` merged kernels
+because they share a pointwise load-compute-store pattern, yet `adam_update`
+(optimizer) and the legacy-only `rotary_embedding` cluster, which are also
+pointwise, were held out as separate final families. The draft also never
+classified `segmented_sum`'s summation against the reduction clusters. The
+taxonomy now gives every cluster a `dominant_computation` class, and one
+criterion, enforced by the builder, decides both merges and blocking links
+(see [one overlap criterion](#one-overlap-criterion)). As a result, optimizer and
+rotary moved into `elementwise_map` (development). The rule and seed did not
+change. No run outcome informed the revision.
+
 This implements the split and contamination controls in handoff section 7,
 the benchmark admission work in section 4, and the Dec 7–13 milestone,
 "Freeze family partitions". It does not change any task pack, evaluator rule,
@@ -23,12 +35,12 @@ tolerance, eligibility rule, timing protocol, or resource limit.
 
 | Implemented here (CPU only, tested) | Still required (GPU, live model, or a decision) |
 | --- | --- |
-| Hand-reviewed taxonomy: 13 overlap clusters covering all 12 development-pack families and all 164 legacy operators (`benchmark/splits/taxonomy-v1.json`) | Yichen's approval of the clusters, overlap judgments, rule, and seed (see [open decisions](#open-decisions-for-yichen)) |
+| Hand-reviewed taxonomy: 11 overlap clusters, each with a `dominant_computation` class, covering all 12 development-pack families and all 164 legacy operators (`benchmark/splits/taxonomy-v1.json`) | Yichen's approval of the clusters, overlap judgments, rule, and seed (see [open decisions](#open-decisions-for-yichen)) |
 | Deterministic split rule and generated manifest with pinned hashes (`benchmark/splits/proposal-v1.json`, `scripts/build_split_manifest.py --check`) | GPU admission of every selection and final task: independent oracles, timing qualification, private final cases |
-| Validation: disjoint families, aliases kept together, each pack task assigned once, hashes current, assignment reproducible from the rule | A restricted-execution final evaluator. The current API and hash boundary is not a sandbox |
-| Leak refusal: `check_task_ids` / `check_plan` and the `python -m benchmark.splits.cli` commands | Wiring the check into the planner, runner, and optimizer (owned by other work; [integration point](#integration-point-planner-and-optimizer) below) |
-| Live admission-gap report per split (`admission-gaps`) | Canonical contracts for legacy-only clusters assigned to a split (for example `rotary_embedding`) |
-| 26 CPU tests (`tests/ci/test_split_manifest.py`) | KernelBench overlap audit against a pinned KernelBench commit |
+| Validation: disjoint families, per-split family/cluster/task lists consistent with each cluster's split, aliases kept together, each pack task assigned once, one overlap criterion (single pointwise cluster; same-class links are `shared_core`), hashes current, assignment reproducible from the rule | A restricted-execution final evaluator. The current API and hash boundary is not a sandbox |
+| Leak refusal: `check_task_ids` / `check_plan` (every job must carry the manifest's task and reference fingerprints and the plan's pinned pack hash; every partition label is checked) and the `python -m benchmark.splits.cli` commands | Wiring the check into the planner, runner, and optimizer (owned by other work; [integration point](#integration-point-planner-and-optimizer) below) |
+| Live admission-gap report per split (`admission-gaps`) | Canonical contracts for legacy-only clusters assigned to a split (all four are in selection_validation) |
+| 32 CPU tests (`tests/ci/test_split_manifest.py`) | KernelBench overlap audit against a pinned KernelBench commit |
 
 ## Proposed assignment
 
@@ -36,31 +48,31 @@ Splits are assigned per **cluster**. A cluster contains one or more pack
 families plus every legacy operator with the same or closely related
 semantics. No individual task or variant is assigned on its own.
 
-| Split | Cluster | Pack families | Development-pack tasks | Legacy ops | Rule step |
-| --- | --- | --- | --- | ---: | --- |
-| development | `elementwise_map` | elementwise, activation | add, dropout, fused_bias_gelu | 29 | 1 (starting task) |
-| development | `softmax_normalization` | normalization, cross_entropy | log_softmax, masked_softmax, cross_entropy_loss, fast_ce_loss | 27 | 1 |
-| development | `matrix_multiplication` | matrix_multiplication | matmul, blocksparse_matmul | 25 | 1 |
-| selection_validation | `attention` | attention | token_attn_llama2, flash_decode2 | 24 | 2 (shared core with dev) |
-| selection_validation | `categorical_sampling` | categorical_sampling | multinomial_sampling | 1 | 2 |
-| selection_validation | `quantization` | quantization | dequantize_rowwise, per_block_int8, quantize_kv_transform | 8 | 2 |
-| selection_validation | `reduction` (legacy only) | — | — | 6 | 2 |
-| selection_validation | `scan_and_linear_recurrence` (legacy only) | — | — | 21 | 2 |
-| selection_validation | `convolution` (legacy only) | — | — | 1 | 2 |
-| selection_validation | `random_generation` (legacy only) | — | — | 1 | 2 |
-| final_heldout | `optimizer` | optimizer | adam_update | 1 | 4a (balance) |
-| final_heldout | `indexed_row_movement` | indexed_gather, cache_update, indexed_reduction | segmented_sum, cache_transform, embedding, paged_kv_cache_update | 11 | 4a |
-| final_heldout | `rotary_embedding` (legacy only) | — | — | 9 | 4b (balance) |
+| Split | Cluster | Class | Pack families | Development-pack tasks | Legacy ops | Rule step |
+| --- | --- | --- | --- | --- | ---: | --- |
+| development | `elementwise_map` | pointwise | elementwise, activation, optimizer | add, dropout, fused_bias_gelu, adam_update | 39 | 1 (starting task) |
+| development | `softmax_normalization` | in_tile_reduction | normalization, cross_entropy | log_softmax, masked_softmax, cross_entropy_loss, fast_ce_loss | 27 | 1 |
+| development | `matrix_multiplication` | tiled_contraction | matrix_multiplication | matmul, blocksparse_matmul | 25 | 1 |
+| selection_validation | `attention` | tiled_contraction | attention | token_attn_llama2, flash_decode2 | 24 | 2 (shared core with dev) |
+| selection_validation | `categorical_sampling` | in_tile_reduction | categorical_sampling | multinomial_sampling | 1 | 2 |
+| selection_validation | `quantization` | in_tile_reduction | quantization | dequantize_rowwise, per_block_int8, quantize_kv_transform | 8 | 2 |
+| selection_validation | `reduction` (legacy only) | in_tile_reduction | — | — | 6 | 2 |
+| selection_validation | `scan_and_linear_recurrence` (legacy only) | prefix_scan_recurrence | — | — | 21 | 2 |
+| selection_validation | `convolution` (legacy only) | tiled_contraction | — | — | 1 | 2 |
+| selection_validation | `random_generation` (legacy only) | counter_rng | — | — | 1 | 2 |
+| final_heldout | `indexed_row_movement` | index_addressed_movement | indexed_gather, cache_update, indexed_reduction | segmented_sum, cache_transform, embedding, paged_kv_cache_update | 11 | 4a (balance) |
 
-Totals by development-pack task: **development 9 tasks / 5 families,
-selection_validation 6 / 3, final_heldout 5 / 4**. By legacy operator: 81 / 62
-/ 21. The performance pack (`add`, `log_softmax`, `matmul`) and the derived
+Totals by development-pack task: **development 10 tasks / 6 families,
+selection_validation 6 / 3, final_heldout 4 / 3**. By legacy operator: 91 / 62
+/ 11. The performance pack (`add`, `log_softmax`, `matmul`) and the derived
 `starting-oracles` pack are entirely development. Their tasks carry the same
 split as their canonical task.
 
-The final split is small. Five tasks in four families cannot support narrow
-intervals, and family-level reporting must say so. The final split also
-contains no compute-bound family (decision D4).
+The final split is small. It is one cluster: four tasks in three families,
+all index-addressed row movement. It cannot support narrow intervals, and
+family-level reporting must say so. A final result measures transfer to
+index-driven gather/scatter/scatter-add, not general unseen-kernel transfer.
+The final split contains no compute-bound family (decision D4).
 
 ## Assignment rule (`split-rule-v1`)
 
@@ -90,13 +102,40 @@ Link kinds:
   gathers, or prologue/epilogue fusion. These links are recorded for the
   audit but do not block.
 
-**The seed has no effect on this proposal.** After step 2, selection already
-holds six pack tasks, so both step-4a components (`optimizer`,
-`indexed_row_movement`) go to final in either order. The seed would matter
-under decision D3. With the `quantization` link downgraded, step 4a balances
-`quantization`, `optimizer`, and `indexed_row_movement`. That gives final
-`indexed_row_movement` + `quantization` + `rotary_embedding` (7 pack tasks),
-and `optimizer` moves to selection.
+**The seed has no effect on this proposal.** After step 2, only one
+component (`indexed_row_movement`) remains, and it goes to final. No
+legacy-only component remains for step 4b. The seed would matter under
+decision D3. If `quantization` were reclassified so that its normalization link
+became `shared_minor`, step 4a would balance `quantization` and
+`indexed_row_movement`. With this seed, both would go to final (7 pack tasks).
+With the other order, `quantization` would go to selection.
+
+### One overlap criterion
+
+Each cluster records a `dominant_computation` class: `pointwise`,
+`in_tile_reduction`, `tiled_contraction`, `index_addressed_movement`,
+`prefix_scan_recurrence`, or `counter_rng`. The taxonomy's
+`computation_classes` field gives the definitions. The builder and
+`check_invariants` refuse a taxonomy or manifest that breaks any of these
+rules:
+
+- At most one cluster is `pointwise`. Any kernel whose whole computation is a
+  pointwise map is a variant of `elementwise_map`, including an optimizer
+  update or a rotary rotation. It is never held out as its own family.
+- A link between two clusters of the same class must be `shared_core`.
+- A cluster that shares its class with a development cluster must have a
+  `shared_core` link to it, so it cannot reach final.
+
+This is the same standard that separates the two reduction cases.
+Quantization's max-abs scale is an in-tile row/block reduction followed by a
+rescale. That is the class of RMS/L2 normalization, so the link is
+`shared_core` and quantization stays out of final. `segmented_sum` also sums
+with float32 accumulation. With unsorted IDs, however, it adds whole rows
+into data-dependent output rows (by atomics or a sort), and it reduces no row
+inside one tile. It is the adjoint of the `embedding` gather, so it is classed
+`index_addressed_movement`, and its links to `reduction` and
+`softmax_normalization` are `shared_minor`. The class assignments are
+judgments that the approver must confirm under D3.
 
 ## Semantic-overlap review
 
@@ -105,10 +144,10 @@ and `optimizer` moves to selection.
 | Cluster | Merged because |
 | --- | --- |
 | `softmax_normalization` | Cross-entropy is log_softmax plus a label gather and optional smoothing or mean. The pack already names softmax "normalization". Legacy LayerNorm, RMSNorm, L2/L4, and min-max (`softindex`) normalizers share the one-row reduce-then-rescale structure. `token_softmax_*` are variable-length softmax wrappers. `logsumexp_fwd` is the log_softmax normalizer. |
-| `elementwise_map` | `fused_bias_gelu` is a broadcast bias add followed by a pointwise map, the same load-compute-store pattern as add and dropout. Legacy GLU, activation, cast, copy, transpose, and KL-div pointwise wrappers belong here too. |
+| `elementwise_map` | Every pointwise-only kernel. `fused_bias_gelu` is a broadcast bias add followed by a pointwise map, the same load-compute-store pattern as add and dropout. `adam_update` (optimizer family) is a multi-tensor pointwise update with two in-place mutations. RoPE/RBE kernels (9 legacy ops, formerly `rotary_embedding`) are pairwise pointwise rotations with position-indexed cos/sin operands. Legacy GLU, activation, cast, copy, transpose, and KL-div pointwise wrappers belong here too. |
 | `matrix_multiplication` | Linear, GEMM, GEMV, LoRA bgmv/sgmv, and epilogue- or prologue-fused products (activation, dequantized operands, RMS + rotary) share the multiply-accumulate tile core. `iv_dependent_matmul` is already an alias of `matmul`. `blocksparse_matmul` is output-tile-masked GEMM. `matmul_max_reduce` is kept here conservatively. |
 | `attention` | The development builder already merged the fragments' `indexed_attention` and `attention_decode` labels into `attention`. All softmax and activation attention, decode stages, and paged/token attention wrappers belong here. |
-| `indexed_row_movement` | Gather (embedding, cache_transform), scatter (paged_kv_cache_update, `destindex_copy_kv*`), and scatter-add (segmented_sum) are inverse addressings of index-driven row movement. The legacy set contains forward/backward pairs (`index_select_cat` / `index_select_bwd`). |
+| `indexed_row_movement` | Gather (embedding, cache_transform), scatter (paged_kv_cache_update, `destindex_copy_kv*`), and scatter-add (segmented_sum, `index_select_bwd`) are inverse addressings of index-driven row movement. segmented_sum is the adjoint of the embedding gather. The legacy set contains forward/backward pairs (`index_select_cat` / `index_select_bwd`). |
 | `quantization` | Row, block, and global scale quantize/dequantize. `quantize_copy_kv` and `quantize_kv_copy` are close variants of `quantize_kv_transform`. |
 | `scan_and_linear_recurrence` | A cumulative sum is the decay-1 case of a diagonal linear recurrence (`diag_ssm`). Chunked linear attention, retention, GLA, and delta-rule kernels are chunked forms of the same recurrence. |
 
@@ -133,19 +172,19 @@ canonical task's cluster. The validator enforces this.
 | `quantization` / `softmax_normalization` | shared_core | row/block max-abs reduce, then rescale (D3) | selection / dev |
 | `quantization` / `elementwise_map` | shared_minor | pointwise rescale / cast | selection / dev |
 | `quantization` / `indexed_row_movement` | shared_minor | destination-row scatter | selection / final |
-| `optimizer` / `elementwise_map` | shared_minor | fused pointwise in-place update | final / dev |
-| `indexed_row_movement` / `softmax_normalization` | shared_minor | CE single-element label gather | final / dev |
+| `indexed_row_movement` / `softmax_normalization` | shared_minor | CE single-element label gather; segmented_sum's keyed row sums vs in-tile row sums (D3) | final / dev |
+| `indexed_row_movement` / `reduction` | shared_minor | keyed scatter-add accumulation vs in-tile axis reductions (D3) | final / selection |
 | `reduction` / `softmax_normalization` | shared_core | row max/sum/mean | selection / dev |
 | `scan_and_linear_recurrence` / `matrix_multiplication` | shared_core | chunk-local GEMMs | selection / dev |
 | `scan_and_linear_recurrence` / `attention` | shared_core | q/k/v contraction | selection / selection |
 | `convolution` / `matrix_multiplication` | shared_core | implicit GEMM | selection / dev |
-| `rotary_embedding` / `indexed_row_movement` | shared_minor | position-indexed cos/sin loads | final / final |
-| `rotary_embedding` / `elementwise_map` | shared_minor | pairwise pointwise rotation | final / dev |
-| `rotary_embedding` / `matrix_multiplication` | shared_minor | rotary prologue in `rms_rbe_matmul` | final / dev |
+| `elementwise_map` / `indexed_row_movement` | shared_minor | position-indexed cos/sin loads in rotary kernels | dev / final |
+| `elementwise_map` / `matrix_multiplication` | shared_minor | pointwise prologue/epilogue fused into a GEMM (`rms_rbe_matmul`, `matmul_leakyrelu`) | dev / dev |
 | `random_generation` / `elementwise_map` | shared_core | Philox RNG (`seeded_dropout`) | selection / dev |
 
-Every final cluster's links to development are `shared_minor`: pointwise
-structure, a label gather, or a fused prologue. Reports on final transfer must
+The final cluster's links to development are all `shared_minor`: a
+CE label gather, segmented_sum's keyed sums against in-tile row sums, and
+position-indexed cos/sin loads in rotary kernels. Reports on final transfer must
 name these links. "Unseen family" here means unseen under this taxonomy. It
 does not mean an unseen GPU programming idiom.
 
@@ -184,8 +223,7 @@ done here.
 
 | Final task(s) | Remaining work |
 | --- | --- |
-| adam_update, segmented_sum, cache_transform, embedding, paged_kv_cache_update | `gpu_reference_checked`: the Dec 1 GPU reference smoke passed for all 20 tasks, but it is not yet recorded as admission evidence. `gpu_oracle_checked`: no independent Triton oracle exists for any of the five (17 of 20 are `missing_oracle`), and legacy oracles need signature and semantic changes. `timing_qualified`: stable eligible oracle timing with measured instrumentation bias; timing on the shared host is currently `timing_unstable`. `final_evaluation_ready`: genuinely distinct private cases outside the agent workspace, a frozen-submission outer runner, and restricted execution. |
-| `rotary_embedding` (9 legacy ops) | A canonical explicit-input contract that collapses the aliases into one or two tasks, a versioned pack entry, then all six statuses. |
+| segmented_sum, cache_transform, embedding, paged_kv_cache_update | `gpu_reference_checked`: the Dec 1 GPU reference smoke passed for all 20 tasks, but it is not yet recorded as admission evidence. `gpu_oracle_checked`: no independent Triton oracle exists for any of the four (17 of 20 are `missing_oracle`), and legacy oracles need signature and semantic changes. `timing_qualified`: stable eligible oracle timing with measured instrumentation bias; timing on the shared host is currently `timing_unstable`. `final_evaluation_ready`: genuinely distinct private cases outside the agent workspace, a frozen-submission outer runner, and restricted execution. |
 
 The selection split needs the same GPU work through `timing_qualified` for
 its six tasks, plus contracts for its four legacy-only clusters if they are
@@ -239,23 +277,39 @@ the split:
 - **D1 Cluster merges.** Approve the merges above, especially:
   - gather, scatter, and scatter-add combined into `indexed_row_movement`
   - LayerNorm/RMSNorm placed with softmax in `softmax_normalization`
-  - `fused_bias_gelu` placed with `add`
+  - `fused_bias_gelu`, `adam_update` (optimizer), and the RoPE/RBE kernels
+    placed with `add` under the single pointwise criterion. The alternative is
+    to keep optimizer separate. A final result on it would then measure
+    pointwise-kernel transfer and could not be reported as unseen-family
+    transfer.
 - **D2 Attention placement.** `attention` and `categorical_sampling` are
   forced to selection by their softmax/GEMM links to development. Moving
   attention to final would make a more attractive paper target but a weaker
   transfer claim.
-- **D3 Quantization link.** Is the quantization–normalization "reduce then
-  rescale" link `shared_core` (this proposal) or `shared_minor`? If it is
-  minor, final becomes `indexed_row_movement` + `quantization` +
-  `rotary_embedding` (7 pack tasks), and `optimizer` moves to selection.
-- **D4 Final composition.** Final is memory-bound and indexing-heavy, plus
-  one pointwise optimizer. Every compute-bound cluster links to `matmul` or
+- **D3 Reduction standard (quantization and segmented_sum).** One standard
+  must apply to both. This proposal treats an in-tile row/block reduction
+  followed by an epilogue as `in_tile_reduction`. Under that standard,
+  quantization's max-abs scale is `shared_core` with normalization, and it
+  goes to selection. segmented_sum's keyed scatter-add is
+  `index_addressed_movement`, linked `shared_minor` to `reduction` and
+  `softmax_normalization`, and it goes to final. Two alternatives exist, and
+  the builder refuses an inconsistent mix. (a) Reclassify quantization away
+  from `in_tile_reduction`, so its link becomes minor. Final then becomes
+  `indexed_row_movement` + `quantization` (7 pack tasks) with this seed. (b)
+  Treat any sum, segmented sums included, as a reduction. `indexed_row_movement`
+  then becomes `in_tile_reduction` with a `shared_core` link to
+  `softmax_normalization`, which moves it to selection. Final would hold no
+  pack task, and the builder refuses that, so (b) needs new canonical final
+  tasks first.
+- **D4 Final composition.** Final is one memory-bound, indexing-heavy
+  cluster. Every compute-bound cluster links to `matmul` or
   softmax. Choose one: accept this and report the scope; admit new canonical
   tasks for a compute-bound held-out family; or rely on KernelBench for
   compute-bound transfer.
 - **D5 Legacy-only clusters.** Should legacy-only clusters receive splits now
   (proposed, so that later additions cannot be chosen after seeing results)?
-  Should a `rotary_embedding` contract be written for final before Dec 13?
+  All four are currently selection_validation. Final has no legacy-only
+  cluster.
 - **D6 Admission thresholds.** Is `timing_qualified` required for every
   selection task, or only for performance-based selection?
 - **D7 Pack scope.** Pack coverage is limited to development, performance,

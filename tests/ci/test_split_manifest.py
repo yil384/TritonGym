@@ -142,14 +142,14 @@ def test_assign_splits_toy_rule():
 
 
 @pytest.mark.parametrize("mutate,needle", [
-    (lambda m: m["family_splits"].__setitem__("optimizer", "development"), "split disagrees"),
-    (lambda m: m["pack_tasks"]["development"]["adam_update"].__setitem__("split", "development"),
+    (lambda m: m["family_splits"].__setitem__("indexed_gather", "development"), "split disagrees"),
+    (lambda m: m["pack_tasks"]["development"]["embedding"].__setitem__("split", "development"),
      "split disagrees"),
-    (lambda m: m["splits"]["development"]["families"].append("optimizer"), "is in"),
+    (lambda m: m["splits"]["development"]["families"].append("indexed_gather"), "is in"),
     (lambda m: m["splits"]["final_heldout"]["pack_tasks"].append("add"), "exactly one split"),
     (lambda m: m["legacy_operators"]["standard/iv_dependent_matmul"].__setitem__(
         "cluster", "attention"), "split"),
-    (lambda m: next(c for c in m["clusters"] if c["id"] == "optimizer").__setitem__(
+    (lambda m: next(c for c in m["clusters"] if c["id"] == "indexed_row_movement").__setitem__(
         "split", "selection_validation"), "split disagrees"),
     (lambda m: m["rule"].__setitem__("seed", "a different seed"), None),
 ])
@@ -161,25 +161,66 @@ def test_tampered_manifest_is_rejected(manifest, mutate, needle):
         assert needle in error
 
 
-def test_moving_every_member_consistently_still_violates_rule(manifest):
-    for cluster in manifest["clusters"]:
-        if cluster["id"] == "optimizer":
-            cluster["split"] = "development"
+def _move_cluster(manifest, cid, split):
+    """Move one cluster and every derived field consistently (only the rule can object)."""
+    cluster = next(c for c in manifest["clusters"] if c["id"] == cid)
+    cluster["split"] = split
     for rows in manifest["pack_tasks"].values():
-        if "adam_update" in rows:
-            rows["adam_update"]["split"] = "development"
-    manifest["legacy_operators"]["standard/adam_update"]["split"] = "development"
-    manifest["family_splits"]["optimizer"] = "development"
-    manifest["splits"]["final_heldout"]["families"].remove("optimizer")
-    manifest["splits"]["final_heldout"]["pack_tasks"].remove("adam_update")
-    manifest["splits"]["development"]["families"].append("optimizer")
-    manifest["splits"]["development"]["pack_tasks"].append("adam_update")
-    assert "does not follow the recorded rule" in _tamper_error(manifest)
+        for row in rows.values():
+            if row["cluster"] == cid:
+                row["split"] = split
+    for row in manifest["legacy_operators"].values():
+        if row["cluster"] == cid:
+            row["split"] = split
+    for family in cluster["pack_families"]:
+        manifest["family_splits"][family] = split
+    for name in sm.SPLITS:
+        members = [c for c in manifest["clusters"] if c["split"] == name]
+        manifest["splits"][name].update({
+            "clusters": [c["id"] for c in members],
+            "families": sorted(f for c in members for f in c["pack_families"]),
+            "pack_tasks": sorted(t for c in members for t in c["pack_tasks"]),
+            "legacy_only_clusters": [c["id"] for c in members if c["legacy_only"]],
+            "legacy_operator_count": sum(c["legacy_operator_count"] for c in members),
+        })
+
+
+def test_moving_every_member_consistently_still_violates_rule(manifest):
+    _move_cluster(manifest, "quantization", "final_heldout")
+    assert _tamper_error(manifest) == "recorded assignment does not follow the recorded rule"
+
+
+def test_split_lists_must_match_cluster_assignment(committed):
+    """Finding: check_invariants itself (not only the rebuild) must catch split lists
+    that disagree with each cluster's recorded split."""
+    for key, value in (("families", "indexed_gather"), ("clusters", "indexed_row_movement")):
+        tampered = copy.deepcopy(committed)
+        tampered["splits"]["final_heldout"][key].remove(value)
+        target = "selection_validation" if key == "families" else "development"
+        tampered["splits"][target][key] = sorted(tampered["splits"][target][key] + [value])
+        error = _tamper_error(tampered)
+        assert f"splits.final_heldout.{key} disagrees with the cluster assignment" in error
+    tampered = copy.deepcopy(committed)
+    tampered["splits"]["final_heldout"]["families"].remove("indexed_gather")
+    tampered["splits"]["selection_validation"]["families"].append("indexed_gather")
+    tampered["splits"]["final_heldout"]["clusters"].remove("indexed_row_movement")
+    tampered["splits"]["development"]["clusters"].append("indexed_row_movement")
+    assert "disagrees with the cluster assignment" in _tamper_error(tampered)
+    tampered = copy.deepcopy(committed)
+    tampered["splits"]["selection_validation"]["legacy_only_clusters"].pop()
+    assert "legacy_only_clusters disagrees" in _tamper_error(tampered)
+    tampered = copy.deepcopy(committed)
+    tampered["splits"]["final_heldout"]["legacy_operator_count"] += 1
+    assert "legacy_operator_count disagrees" in _tamper_error(tampered)
+    loaded, error = sm.load_manifest(validate=False)
+    assert error is None
+    loaded["splits"]["final_heldout"]["families"].remove("indexed_gather")
+    assert "disagrees with the cluster assignment" in _tamper_error(loaded)
 
 
 def test_starting_task_outside_development_is_rejected(manifest):
-    manifest["rule"]["starting_tasks"] = ["add", "adam_update"]
-    assert "starting task adam_update must be development" in _tamper_error(manifest)
+    manifest["rule"]["starting_tasks"] = ["add", "embedding"]
+    assert "starting task embedding must be development" in _tamper_error(manifest)
 
 
 def test_stale_hash_is_rejected(manifest):
@@ -217,8 +258,8 @@ def test_check_task_ids(committed):
     ok, error = sm.check_task_ids(committed, ["token_attn_llama2"], "selection")
     assert error is None
     for purpose in ("development", "selection", "development_and_selection"):
-        refused, error = sm.check_task_ids(committed, ["add", "adam_update"], purpose)
-        assert refused is None and "adam_update is final_heldout" in error
+        refused, error = sm.check_task_ids(committed, ["add", "embedding"], purpose)
+        assert refused is None and "embedding is final_heldout" in error
     refused, error = sm.check_task_ids(committed, ["token_attn_llama2"], "development")
     assert refused is None and "selection_validation" in error
     refused, error = sm.check_task_ids(committed, ["embedding"], "final_evaluation")
@@ -237,9 +278,9 @@ def test_default_pilot_plan_is_allowed(committed):
     report, error = sm.check_plan(committed, _plan())
     assert error is None, error
     assert report["jobs_by_split"] == {"development": 27}
-    assert any("adam_update" in w for w in report["partition_warnings"])
+    assert any("segmented_sum" in w for w in report["partition_warnings"])
     refused, error = sm.check_plan(committed, _plan(), strict_partitions=True)
-    assert refused is None and "adam_update" in error
+    assert refused is None and "segmented_sum" in error
 
 
 def test_plan_scheduling_final_task_is_refused(committed):
@@ -286,7 +327,7 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert split_cli.main(["check-tasks", "--purpose", "development_and_selection",
                            "--tasks", "segmented_sum"]) == 1
     plan_path = tmp_path / "plan.json"
-    plan_path.write_text(json.dumps(_plan(operators=["adam_update"])))
+    plan_path.write_text(json.dumps(_plan(operators=["embedding"])))
     assert split_cli.main(["check-plan", "--plan", str(plan_path)]) == 1
     plan_path.write_text(json.dumps(_plan()))
     out = tmp_path / "check.json"
@@ -294,3 +335,121 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert json.loads(out.read_text())["jobs_by_split"] == {"development": 27}
     assert split_cli.main(["admission-gaps"]) == 0
     assert "proposed_not_frozen" in capsys.readouterr().err
+
+
+def test_pointwise_kernels_are_not_held_out_as_separate_families(committed):
+    """Finding: adam_update and rotary meet elementwise_map's pointwise merge
+    criterion, so they must be development variants, not unseen-family transfer."""
+    clusters = {c["id"]: c for c in committed["clusters"]}
+    pointwise = [cid for cid, c in clusters.items() if c["dominant_computation"] == "pointwise"]
+    assert pointwise == ["elementwise_map"]
+    assert committed["family_splits"]["optimizer"] == "development"
+    assert committed["pack_tasks"]["development"]["adam_update"]["cluster"] == "elementwise_map"
+    for name in ("standard/adam_update", "standard/rope_transform", "standard/rotary_emb"):
+        assert committed["legacy_operators"][name]["cluster"] == "elementwise_map"
+        assert committed["legacy_operators"][name]["split"] == "development"
+    for cid, row in clusters.items():
+        if row["split"] == "final_heldout":
+            assert row["dominant_computation"] not in {
+                clusters[d]["dominant_computation"] for d in committed["splits"]["development"]["clusters"]}
+
+
+def _write_taxonomy(tmp_path, taxonomy):
+    path = tmp_path / "taxonomy.json"
+    path.write_text(json.dumps(taxonomy))
+    return path
+
+
+def test_builder_enforces_one_overlap_criterion(tmp_path):
+    taxonomy = json.loads(sm.TAXONOMY.read_text())
+    clusters = {c["id"]: c for c in taxonomy["clusters"]}
+    # A second pointwise cluster (the old separate optimizer family) is refused.
+    broken = copy.deepcopy(taxonomy)
+    em = next(c for c in broken["clusters"] if c["id"] == "elementwise_map")
+    em["pack_families"].remove("optimizer")
+    em["legacy_operators"].remove("standard/adam_update")
+    broken["clusters"].append({"id": "optimizer", "title": "t", "dominant_computation": "pointwise",
+                               "pack_families": ["optimizer"],
+                               "legacy_operators": ["standard/adam_update"], "merge_rationale": "r"})
+    manifest, error = sm.build_manifest(_write_taxonomy(tmp_path, broken))
+    assert manifest is None and "more than one pointwise cluster" in error
+    # A same-class link cannot be downgraded to shared_minor (D3 needs a class change).
+    broken = copy.deepcopy(taxonomy)
+    for link in broken["links"]:
+        if set(link["clusters"]) == {"quantization", "softmax_normalization"}:
+            link["kind"] = "shared_minor"
+    manifest, error = sm.build_manifest(_write_taxonomy(tmp_path, broken))
+    assert manifest is None and "joins two in_tile_reduction clusters" in error
+    # Dropping the blocking link entirely is refused too.
+    broken["links"] = [l for l in broken["links"]
+                       if set(l["clusters"]) != {"quantization", "softmax_normalization"}]
+    manifest, error = sm.build_manifest(_write_taxonomy(tmp_path, broken))
+    assert manifest is None and "quantization shares class in_tile_reduction" in error
+    # Reclassifying segmented_sum's cluster as an in-tile reduction forces a core link.
+    broken = copy.deepcopy(taxonomy)
+    next(c for c in broken["clusters"] if c["id"] == "indexed_row_movement")[
+        "dominant_computation"] = "in_tile_reduction"
+    manifest, error = sm.build_manifest(_write_taxonomy(tmp_path, broken))
+    assert manifest is None and "indexed_row_movement" in error
+    broken = copy.deepcopy(taxonomy)
+    del broken["computation_classes"]["counter_rng"]
+    manifest, error = sm.build_manifest(_write_taxonomy(tmp_path, broken))
+    assert manifest is None and "computation_classes" in error
+    assert clusters["indexed_row_movement"]["dominant_computation"] == "index_addressed_movement"
+
+
+def test_segmented_sum_reduction_is_reviewed_explicitly(committed):
+    """Finding: segmented_sum's summation must be linked and classified against
+    both reduction clusters under the same standard as quantization (D3)."""
+    links = {frozenset(l["clusters"]): l for l in committed["links"]}
+    for other in ("reduction", "softmax_normalization"):
+        link = links[frozenset({"indexed_row_movement", other})]
+        assert link["kind"] == "shared_minor"
+        assert "segmented_sum" in link["evidence"] and "D3" in link["rationale"]
+    assert links[frozenset({"quantization", "softmax_normalization"})]["kind"] == "shared_core"
+
+
+def test_plan_jobs_need_fingerprints_and_the_pinned_pack(committed):
+    """Finding: per-job fingerprints were optional and job pack_sha256 was unread."""
+    plan = _plan(operators=["add"])
+    for job in plan["jobs"]:
+        del job["task_definition_sha256"], job["reference_sha256"]
+    refused, error = sm.check_plan(committed, plan)
+    assert refused is None
+    assert "missing task_definition_sha256" in error and "missing reference_sha256" in error
+    plan = _plan(operators=["add"])
+    for job in plan["jobs"]:
+        job["pack_sha256"] = "0" * 64
+    refused, error = sm.check_plan(committed, plan)
+    assert refused is None and "differs from the plan's pinned pack" in error
+    plan = _plan(operators=["add"])
+    del plan["jobs"][0]["pack_sha256"]
+    refused, error = sm.check_plan(committed, plan)
+    assert refused is None and "job 0: pack_sha256 None" in error
+    plan = _plan(operators=["add"])
+    plan["jobs"][0]["reference_sha256"] = "1" * 64
+    refused, error = sm.check_plan(committed, plan)
+    assert refused is None and "reference_sha256 differs" in error
+
+
+def test_every_partition_label_is_checked(committed):
+    """Finding: strict mode only looked at development/selection_validation labels."""
+    plan = _plan(operators=["add"])
+    plan["partitions"]["tuning"] = {"task_ids": ["embedding"]}
+    plan["partitions"]["development"]["task_ids"] = ["add"]
+    plan["partitions"]["selection_validation"]["task_ids"] = []
+    report, error = sm.check_plan(committed, plan)
+    assert error is None
+    assert any("unknown partition label 'tuning'" in w for w in report["partition_warnings"])
+    assert any("labels embedding tuning, manifest says final_heldout" in w
+               for w in report["partition_warnings"])
+    refused, error = sm.check_plan(committed, plan, strict_partitions=True)
+    assert refused is None and "embedding" in error and "tuning" in error
+    plan["partitions"]["tuning"] = {"task_ids": "embedding"}
+    refused, error = sm.check_plan(committed, plan)
+    assert refused is None and "task_ids must be a list" in error
+    clean = _plan(operators=["add"], validation_families=committed["splits"]["selection_validation"]["families"])
+    clean["partitions"]["development"]["task_ids"] = ["add"]
+    clean["partitions"]["selection_validation"]["task_ids"] = ["token_attn_llama2"]
+    report, error = sm.check_plan(committed, clean, strict_partitions=True)
+    assert error is None and report["partition_warnings"] == []
