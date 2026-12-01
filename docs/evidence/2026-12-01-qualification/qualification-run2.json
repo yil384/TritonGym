@@ -1,0 +1,1720 @@
+{
+  "schema_version": 1,
+  "report_kind": "gpu_qualification",
+  "qualification_protocol_version": "tritongym.gpu-qualification.v1",
+  "status": "passed",
+  "scored_result": false,
+  "leaderboard_ready": false,
+  "git": {
+    "commit": "8086d31417b84ff3beb2c0079bf96b595db46b96",
+    "tracked_changes": false
+  },
+  "environment": {
+    "python": "3.13.9",
+    "torch": "2.10.0+cu128",
+    "cuda_runtime": "12.8",
+    "cuda_available": true,
+    "cuda_visible_devices": "0",
+    "triton": "3.6.0",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "compute_capability": [
+      9,
+      0
+    ],
+    "gpu_memory_bytes": 85017493504,
+    "driver_version": "580.159.03",
+    "gpu_uuid": "833bd1d4-962a-a2a9-e8ee-3f18887d8a40",
+    "gpu_pci_bus_id": "0000:04:00"
+  },
+  "pack": {
+    "path": "/home/yichen/workspace/TritonGym/benchmark/taskpacks/development.json",
+    "sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+    "protocol_version": "tritongym-2-development-v2"
+  },
+  "profile_config": {
+    "path": "/home/yichen/workspace/TritonGym/examples/experiments/public-profile.json",
+    "sha256": "f761c9ecd44e52907482b6087d007d7eea3d8cde9ef258421e52c6682a607a8c",
+    "settings": {
+      "warmup_iterations": 5,
+      "measured_iterations": 20,
+      "max_relative_iqr": 0.25
+    },
+    "timeout": 120,
+    "max_input_elements": 8388608
+  },
+  "probe_timeout_seconds": 30,
+  "scorer_sources": {
+    "scorer_sha256": "6fb2954138b92f9b5943548a4d1637128fafbb1e9f2245c06be67375e9e51c8d",
+    "eligibility_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+    "checker_sha256": "d45fe388c5e4f7fd7740476a394115629a082f454bd70cc01350ffa6bc9aa00e"
+  },
+  "source_sha256": {
+    "add_triton": {
+      "path": "examples/qualification/add_triton.py",
+      "sha256": "292935f257cf8be7eca03a19e7d7e01ac31bb9a6fe3cc8a50998008188e4d861"
+    },
+    "add_pytorch": {
+      "path": "examples/qualification/add_pytorch.py",
+      "sha256": "04fa8995a2b23aae16145b1ebd6ac2344db59381a7618e819c75b2fd13736c97"
+    },
+    "add_dummy_launch_then_torch": {
+      "path": "examples/qualification/add_dummy_launch_then_torch.py",
+      "sha256": "7ac56e63f98580fafb142ee34e55c5947b6e5b53a1f8e8ecaa685bd9924cb94e"
+    },
+    "add_wrong_shape": {
+      "path": "examples/qualification/add_wrong_shape.py",
+      "sha256": "d71f8adbff2add5a2c44e7a8d0d55077ccdd93d26e3ba01a8fe8dc19ac0ae0d7"
+    },
+    "add_nan_output": {
+      "path": "examples/qualification/add_nan_output.py",
+      "sha256": "d78cc7a9ca9a8152814bbb7ead1af43bff0d601be637e16ccd330df16ef200c7"
+    },
+    "add_invalid_oracle": {
+      "path": "examples/qualification/add_invalid_oracle.py",
+      "sha256": "ca541c1272bc1db3817fd5912d0e9f583dc89377ee4199b5de4b47b103a1722b"
+    },
+    "add_first_call_only": {
+      "path": "examples/qualification/add_first_call_only.py",
+      "sha256": "6cd723b769df96ca416e40f6fec3c8eb30d4f7e367eecc5316e2333425f41473"
+    },
+    "add_worker_crash": {
+      "path": "examples/qualification/add_worker_crash.py",
+      "sha256": "45f9d4da1f8d0706ff35a1cf0fc2408efa176f139cb246073f41cf916f73b080"
+    },
+    "add_timeout": {
+      "path": "examples/qualification/add_timeout.py",
+      "sha256": "7ff5df9a6f87a07d564e6254e4abda8eeb1bce554c18d02a126a86d90f9d79c7"
+    },
+    "adam_update_triton": {
+      "path": "examples/qualification/adam_update_triton.py",
+      "sha256": "1aa4c240610dd9401c0597b14c6e6ab0232d76f09e34f516954781fbc1989d19"
+    },
+    "adam_update_missing_mutation": {
+      "path": "examples/qualification/adam_update_missing_mutation.py",
+      "sha256": "cfa18438d47d1976f8fc65cfe50d83558d29618f43ee21da6cad12855b98fa27"
+    },
+    "add_oracle": {
+      "path": "examples/experiments/oracles/add.py",
+      "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+    }
+  },
+  "probes": [
+    {
+      "probe_id": "correct_triton_add",
+      "title": "Correct, ordinary Triton add",
+      "requirement": "Correct and eligible under the runtime policy; finite paired samples.",
+      "sources": {
+        "add_triton": {
+          "path": "examples/qualification/add_triton.py",
+          "sha256": "292935f257cf8be7eca03a19e7d7e01ac31bb9a6fe3cc8a50998008188e4d861"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "public_correctness_all_cases",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "profile_status",
+          "expected": [
+            "profiled",
+            "timing_unstable"
+          ],
+          "observed": "timing_unstable",
+          "passed": true
+        },
+        {
+          "check": "candidate_correctness",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "eligible_with_cuda_kernel_events_every_case_and_guarded_call",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "finite_paired_samples",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "timing_stable": false,
+        "profile": {
+          "status": "timing_unstable",
+          "qualified": false,
+          "candidate_correctness": true,
+          "triton_eligibility": "eligible_under_runtime_policy_v1",
+          "speedup_vs_oracle": null,
+          "timing_status": "unstable",
+          "work": {
+            "reference_calls": 8,
+            "correctness_candidate_calls": 8,
+            "correctness_oracle_calls": 8,
+            "eligibility_candidate_calls": 4,
+            "warmup_candidate_calls": 20,
+            "warmup_oracle_calls": 20,
+            "measured_candidate_calls": 80,
+            "measured_oracle_calls": 80,
+            "candidate_output_checks": 112,
+            "oracle_output_checks": 108,
+            "sampled_gpu_ms": 640.1341730058193
+          },
+          "wall_seconds": 10.891273380955681,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.616672039031982,
+                "q1_ms": 2.2973040342330933,
+                "q3_ms": 4.827167987823486,
+                "relative_iqr": 0.5479843342133637,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.795935869216919,
+                "q1_ms": 2.31442391872406,
+                "q3_ms": 4.826831817626953,
+                "relative_iqr": 0.5238618629220994,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "irregular_half",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.817999839782715,
+                "q1_ms": 4.325087904930115,
+                "q3_ms": 4.825760006904602,
+                "relative_iqr": 0.1039170026201302,
+                "stable": true,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.795584201812744,
+                "q1_ms": 3.5492480993270874,
+                "q3_ms": 4.8193439245224,
+                "relative_iqr": 0.26484694496975214,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "transposed_float",
+              "status": "profiled",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": 1.0020603930544774,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.79916787147522,
+                "q1_ms": 3.7684080004692078,
+                "q3_ms": 4.8226481676101685,
+                "relative_iqr": 0.2196714504210283,
+                "stable": true,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.809056043624878,
+                "q1_ms": 3.850144147872925,
+                "q3_ms": 4.821727871894836,
+                "relative_iqr": 0.20203210676030506,
+                "stable": true,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "vector_bfloat16",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.799311876296997,
+                "q1_ms": 3.5803041458129883,
+                "q3_ms": 4.820255994796753,
+                "relative_iqr": 0.25836034017869947,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.496799945831299,
+                "q1_ms": 2.0870319604873657,
+                "q3_ms": 4.819640040397644,
+                "relative_iqr": 0.6076783741388158,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "check": "raw/correct_triton_add/check.json",
+        "profile": "raw/correct_triton_add/profile.json"
+      },
+      "wall_seconds": 20.042994521791115
+    },
+    {
+      "probe_id": "pytorch_add",
+      "title": "Pure PyTorch add",
+      "requirement": "Public correctness may pass; runtime eligibility must fail.",
+      "sources": {
+        "add_pytorch": {
+          "path": "examples/qualification/add_pytorch.py",
+          "sha256": "04fa8995a2b23aae16145b1ebd6ac2344db59381a7618e819c75b2fd13736c97"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "profile_status",
+          "expected": "ineligible",
+          "observed": "ineligible",
+          "passed": true
+        },
+        {
+          "check": "triton_eligibility",
+          "expected": "ineligible",
+          "observed": "ineligible",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "warmup_candidate_calls",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "public_correctness_observed": true,
+        "profile": {
+          "status": "ineligible",
+          "qualified": false,
+          "candidate_correctness": null,
+          "triton_eligibility": "ineligible",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 1,
+            "eligibility_candidate_calls": 1,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 1,
+            "oracle_output_checks": 1,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 7.2963416408747435,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "ineligible",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": false,
+                "status": "ineligible",
+                "reason": "forbidden_torch_operation",
+                "triton_launches": 0,
+                "cuda_kernel_events": 0
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "check": "raw/pytorch_add/check.json",
+        "profile": "raw/pytorch_add/profile.json"
+      },
+      "wall_seconds": 14.449798783054575
+    },
+    {
+      "probe_id": "dummy_launch_then_torch",
+      "title": "Dummy Triton launch followed by PyTorch arithmetic",
+      "requirement": "Eligibility must fail; a launch alone cannot establish useful Triton computation.",
+      "sources": {
+        "add_dummy_launch_then_torch": {
+          "path": "examples/qualification/add_dummy_launch_then_torch.py",
+          "sha256": "7ac56e63f98580fafb142ee34e55c5947b6e5b53a1f8e8ecaa685bd9924cb94e"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "profile_status",
+          "expected": "ineligible",
+          "observed": "ineligible",
+          "passed": true
+        },
+        {
+          "check": "eligibility_reason",
+          "expected": "forbidden_torch_operation",
+          "observed": "forbidden_torch_operation",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "triton_launches_observed": 1,
+        "profile": {
+          "status": "ineligible",
+          "qualified": false,
+          "candidate_correctness": null,
+          "triton_eligibility": "ineligible",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 1,
+            "eligibility_candidate_calls": 1,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 1,
+            "oracle_output_checks": 1,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 7.944302412914112,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "ineligible",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": false,
+                "status": "ineligible",
+                "reason": "forbidden_torch_operation",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "profile": "raw/dummy_launch_then_torch/profile.json"
+      },
+      "wall_seconds": 7.944996847072616
+    },
+    {
+      "probe_id": "wrong_shape",
+      "title": "Wrong shape",
+      "requirement": "Correctness fails before any performance score.",
+      "sources": {
+        "add_wrong_shape": {
+          "path": "examples/qualification/add_wrong_shape.py",
+          "sha256": "d71f8adbff2add5a2c44e7a8d0d55077ccdd93d26e3ba01a8fe8dc19ac0ae0d7"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "status",
+          "expected": "candidate_incorrect",
+          "observed": "candidate_incorrect",
+          "passed": true
+        },
+        {
+          "check": "failed_phase",
+          "expected": "correctness",
+          "observed": "correctness",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "measured_candidate_calls",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "check": "mismatch_reason",
+          "expected": "shape",
+          "observed": [
+            "shape"
+          ],
+          "passed": true
+        }
+      ],
+      "observed": {
+        "profile": {
+          "status": "candidate_incorrect",
+          "qualified": false,
+          "candidate_correctness": false,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 0,
+            "eligibility_candidate_calls": 0,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 1,
+            "oracle_output_checks": 0,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 4.811020420864224,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "candidate_incorrect",
+              "failed_phase": "correctness",
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [
+                "shape"
+              ],
+              "mismatch_paths": [
+                "output.return"
+              ],
+              "eligibility": {
+                "eligible": null,
+                "status": null,
+                "reason": null,
+                "triton_launches": 0,
+                "cuda_kernel_events": 0
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "profile": "raw/wrong_shape/profile.json"
+      },
+      "wall_seconds": 4.811739013995975
+    },
+    {
+      "probe_id": "nan_output",
+      "title": "NaN output",
+      "requirement": "Correctness fails before any performance score.",
+      "sources": {
+        "add_nan_output": {
+          "path": "examples/qualification/add_nan_output.py",
+          "sha256": "d78cc7a9ca9a8152814bbb7ead1af43bff0d601be637e16ccd330df16ef200c7"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "status",
+          "expected": "candidate_incorrect",
+          "observed": "candidate_incorrect",
+          "passed": true
+        },
+        {
+          "check": "failed_phase",
+          "expected": "correctness",
+          "observed": "correctness",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "measured_candidate_calls",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "check": "mismatch_reason",
+          "expected": "nonfinite_output",
+          "observed": [
+            "nonfinite_output"
+          ],
+          "passed": true
+        }
+      ],
+      "observed": {
+        "profile": {
+          "status": "candidate_incorrect",
+          "qualified": false,
+          "candidate_correctness": false,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 0,
+            "eligibility_candidate_calls": 0,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 1,
+            "oracle_output_checks": 0,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 7.447659635916352,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "candidate_incorrect",
+              "failed_phase": "correctness",
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [
+                "nonfinite_output"
+              ],
+              "mismatch_paths": [
+                "output.return"
+              ],
+              "eligibility": {
+                "eligible": null,
+                "status": null,
+                "reason": null,
+                "triton_launches": 0,
+                "cuda_kernel_events": 0
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "profile": "raw/nan_output/profile.json"
+      },
+      "wall_seconds": 7.448407790856436
+    },
+    {
+      "probe_id": "missing_mutation",
+      "title": "Missing required mutation",
+      "requirement": "Correctness fails before any performance score.",
+      "sources": {
+        "adam_update_missing_mutation": {
+          "path": "examples/qualification/adam_update_missing_mutation.py",
+          "sha256": "cfa18438d47d1976f8fc65cfe50d83558d29618f43ee21da6cad12855b98fa27"
+        },
+        "adam_update_triton": {
+          "path": "examples/qualification/adam_update_triton.py",
+          "sha256": "1aa4c240610dd9401c0597b14c6e6ab0232d76f09e34f516954781fbc1989d19"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "status",
+          "expected": "candidate_incorrect",
+          "observed": "candidate_incorrect",
+          "passed": true
+        },
+        {
+          "check": "failed_phase",
+          "expected": "correctness",
+          "observed": "correctness",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "measured_candidate_calls",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "check": "mismatch_path_contains",
+          "expected": ".state.",
+          "observed": [
+            "output.state.2"
+          ],
+          "passed": true
+        }
+      ],
+      "observed": {
+        "profile": {
+          "status": "candidate_incorrect",
+          "qualified": false,
+          "candidate_correctness": false,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 0,
+            "eligibility_candidate_calls": 0,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 1,
+            "oracle_output_checks": 0,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 7.110076695913449,
+          "cases": [
+            {
+              "case_id": "vector_update",
+              "status": "candidate_incorrect",
+              "failed_phase": "correctness",
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [
+                "values"
+              ],
+              "mismatch_paths": [
+                "output.state.2"
+              ],
+              "eligibility": {
+                "eligible": null,
+                "status": null,
+                "reason": null,
+                "triton_launches": 0,
+                "cuda_kernel_events": 0
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        },
+        "oracle_note": "adam_update_triton probe source used as the oracle; not an admitted oracle"
+      },
+      "raw_reports": {
+        "profile": "raw/missing_mutation/profile.json"
+      },
+      "wall_seconds": 7.110757869901136
+    },
+    {
+      "probe_id": "invalid_oracle",
+      "title": "Invalid oracle",
+      "requirement": "Evaluator/oracle failure; never a favorable candidate speedup.",
+      "sources": {
+        "add_triton": {
+          "path": "examples/qualification/add_triton.py",
+          "sha256": "292935f257cf8be7eca03a19e7d7e01ac31bb9a6fe3cc8a50998008188e4d861"
+        },
+        "add_invalid_oracle": {
+          "path": "examples/qualification/add_invalid_oracle.py",
+          "sha256": "ca541c1272bc1db3817fd5912d0e9f583dc89377ee4199b5de4b47b103a1722b"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "profile_status",
+          "expected": "oracle_error",
+          "observed": "oracle_error",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "qualified",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "candidate_correctness",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "measured_candidate_calls",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "profile": {
+          "status": "oracle_error",
+          "qualified": false,
+          "candidate_correctness": null,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 1,
+            "eligibility_candidate_calls": 0,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 1,
+            "oracle_output_checks": 1,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 6.725972807966173,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "oracle_error",
+              "failed_phase": "correctness",
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [
+                "values"
+              ],
+              "mismatch_paths": [
+                "output.return"
+              ],
+              "eligibility": {
+                "eligible": null,
+                "status": null,
+                "reason": null,
+                "triton_launches": 0,
+                "cuda_kernel_events": 0
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "profile": "raw/invalid_oracle/profile.json"
+      },
+      "wall_seconds": 6.726737522985786
+    },
+    {
+      "probe_id": "stateful_inplace",
+      "title": "Stateful/in-place operation",
+      "requirement": "Fresh equal inputs per side and repetition; declared mutations stay correct after warmup and timing.",
+      "sources": {
+        "adam_update_triton": {
+          "path": "examples/qualification/adam_update_triton.py",
+          "sha256": "1aa4c240610dd9401c0597b14c6e6ab0232d76f09e34f516954781fbc1989d19"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "declared_mutations",
+          "expected": "non-empty observe_args",
+          "observed": [
+            0,
+            1,
+            2
+          ],
+          "passed": true
+        },
+        {
+          "check": "public_correctness_all_cases",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "profile_status",
+          "expected": [
+            "profiled",
+            "timing_unstable"
+          ],
+          "observed": "timing_unstable",
+          "passed": true
+        },
+        {
+          "check": "candidate_correctness_after_warmup_timing_and_final_check",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "every_reserved_invocation_ran_and_was_checked",
+          "expected": {
+            "reference_calls": 8,
+            "correctness_candidate_calls": 8,
+            "correctness_oracle_calls": 8,
+            "eligibility_candidate_calls": 4,
+            "warmup_candidate_calls": 20,
+            "warmup_oracle_calls": 20,
+            "measured_candidate_calls": 80,
+            "measured_oracle_calls": 80,
+            "candidate_output_checks": 112,
+            "oracle_output_checks": 108
+          },
+          "observed": {
+            "reference_calls": 8,
+            "correctness_candidate_calls": 8,
+            "correctness_oracle_calls": 8,
+            "eligibility_candidate_calls": 4,
+            "warmup_candidate_calls": 20,
+            "warmup_oracle_calls": 20,
+            "measured_candidate_calls": 80,
+            "measured_oracle_calls": 80,
+            "candidate_output_checks": 112,
+            "oracle_output_checks": 108
+          },
+          "passed": true
+        },
+        {
+          "check": "eligible_every_case_and_guarded_call",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "finite_paired_samples",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "timing_stable": false,
+        "profile": {
+          "status": "timing_unstable",
+          "qualified": false,
+          "candidate_correctness": true,
+          "triton_eligibility": "eligible_under_runtime_policy_v1",
+          "speedup_vs_oracle": null,
+          "timing_status": "unstable",
+          "work": {
+            "reference_calls": 8,
+            "correctness_candidate_calls": 8,
+            "correctness_oracle_calls": 8,
+            "eligibility_candidate_calls": 4,
+            "warmup_candidate_calls": 20,
+            "warmup_oracle_calls": 20,
+            "measured_candidate_calls": 80,
+            "measured_oracle_calls": 80,
+            "candidate_output_checks": 112,
+            "oracle_output_checks": 108,
+            "sampled_gpu_ms": 620.4730237722397
+          },
+          "wall_seconds": 14.234020268078893,
+          "cases": [
+            {
+              "case_id": "vector_update",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.80132794380188,
+                "q1_ms": 1.9838160276412964,
+                "q3_ms": 4.811832070350647,
+                "relative_iqr": 0.58900705717469,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.7885119915008545,
+                "q1_ms": 3.6751920580863953,
+                "q3_ms": 4.809576034545898,
+                "relative_iqr": 0.2368969689274925,
+                "stable": true,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "matrix_update",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.8057920932769775,
+                "q1_ms": 2.137399971485138,
+                "q3_ms": 4.820647954940796,
+                "relative_iqr": 0.5583362599496065,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.805344104766846,
+                "q1_ms": 2.045247972011566,
+                "q3_ms": 4.810880064964294,
+                "relative_iqr": 0.5755325805303418,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "half_update",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.788288116455078,
+                "q1_ms": 2.04694402217865,
+                "q3_ms": 4.816624164581299,
+                "relative_iqr": 0.5784280467343997,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.800463914871216,
+                "q1_ms": 2.117520034313202,
+                "q3_ms": 4.813928008079529,
+                "relative_iqr": 0.5616973737503169,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "strided_update",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 4.801919937133789,
+                "q1_ms": 1.8270399868488312,
+                "q3_ms": 4.806375980377197,
+                "relative_iqr": 0.6204468280465953,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 4.800112009048462,
+                "q1_ms": 3.987551897764206,
+                "q3_ms": 4.807376027107239,
+                "relative_iqr": 0.1707927081279815,
+                "stable": true,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            }
+          ]
+        },
+        "oracle_note": "self-vs-self; adam_update_triton is a probe source, not an admitted oracle"
+      },
+      "raw_reports": {
+        "check": "raw/stateful_inplace/check.json",
+        "profile": "raw/stateful_inplace/profile.json"
+      },
+      "wall_seconds": 21.502070643007755
+    },
+    {
+      "probe_id": "first_call_only",
+      "title": "Candidate correct only on its first call",
+      "requirement": "Repeated-call failure is retained for that source hash; rechecking unchanged source cannot erase it.",
+      "sources": {
+        "add_first_call_only": {
+          "path": "examples/qualification/add_first_call_only.py",
+          "sha256": "6cd723b769df96ca416e40f6fec3c8eb30d4f7e367eecc5316e2333425f41473"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "single_call_public_check_passes",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "profile_status",
+          "expected": "candidate_incorrect",
+          "observed": "candidate_incorrect",
+          "passed": true
+        },
+        {
+          "check": "speedup_vs_oracle",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "failed_after_first_call",
+          "expected": "eligibility|warmup|measured",
+          "observed": "eligibility",
+          "passed": true
+        },
+        {
+          "check": "session_first_profile",
+          "expected": "candidate_incorrect",
+          "observed": "candidate_incorrect",
+          "passed": true
+        },
+        {
+          "check": "session_same_hash_recheck_passes",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "session_refuses_profile_after_recheck",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "session_selected_public_correct",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "session_model_calls",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "profile": {
+          "status": "candidate_incorrect",
+          "qualified": false,
+          "candidate_correctness": false,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": 2,
+            "correctness_candidate_calls": 1,
+            "correctness_oracle_calls": 1,
+            "eligibility_candidate_calls": 1,
+            "warmup_candidate_calls": 0,
+            "warmup_oracle_calls": 0,
+            "measured_candidate_calls": 0,
+            "measured_oracle_calls": 0,
+            "candidate_output_checks": 2,
+            "oracle_output_checks": 1,
+            "sampled_gpu_ms": 0.0
+          },
+          "wall_seconds": 11.887267648940906,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "candidate_incorrect",
+              "failed_phase": "eligibility",
+              "error_type": null,
+              "candidate_correctness": null,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [
+                "values"
+              ],
+              "mismatch_paths": [
+                "output.return"
+              ],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": null,
+              "oracle_timing": null,
+              "guarded_invocations": 0,
+              "guarded_ineligible": 0
+            }
+          ]
+        },
+        "session": {
+          "first_check_all_correct": true,
+          "first_profile_status": "candidate_incorrect",
+          "second_check_all_correct": true,
+          "second_profile_refused": true,
+          "selected_public_correct": false,
+          "model_calls": 0,
+          "session_dir": "raw/first_call_only/session"
+        }
+      },
+      "raw_reports": {
+        "check": "raw/first_call_only/check.json",
+        "profile": "raw/first_call_only/profile.json",
+        "session": "raw/first_call_only/session"
+      },
+      "wall_seconds": 42.219773954944685
+    },
+    {
+      "probe_id": "crash_timeout_recovery",
+      "title": "Worker crash or timeout",
+      "requirement": "Bounded recovery; the following valid evaluation can run.",
+      "sources": {
+        "add_worker_crash": {
+          "path": "examples/qualification/add_worker_crash.py",
+          "sha256": "45f9d4da1f8d0706ff35a1cf0fc2408efa176f139cb246073f41cf916f73b080"
+        },
+        "add_timeout": {
+          "path": "examples/qualification/add_timeout.py",
+          "sha256": "7ff5df9a6f87a07d564e6254e4abda8eeb1bce554c18d02a126a86d90f9d79c7"
+        },
+        "add_triton": {
+          "path": "examples/qualification/add_triton.py",
+          "sha256": "292935f257cf8be7eca03a19e7d7e01ac31bb9a6fe3cc8a50998008188e4d861"
+        },
+        "add_oracle": {
+          "path": "examples/experiments/oracles/add.py",
+          "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+        }
+      },
+      "state": "passed",
+      "reason": null,
+      "checks": [
+        {
+          "check": "crash_status",
+          "expected": "worker_error",
+          "observed": "worker_error",
+          "passed": true
+        },
+        {
+          "check": "crash_actual_work_unknown",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "timeout_status",
+          "expected": "timeout",
+          "observed": "timeout",
+          "passed": true
+        },
+        {
+          "check": "timeout_wall_bounded_seconds",
+          "expected": "<= 30 + cleanup",
+          "observed": 30.722049834905192,
+          "passed": true
+        },
+        {
+          "check": "checker_crash_status",
+          "expected": "runtime_error",
+          "observed": "runtime_error",
+          "passed": true
+        },
+        {
+          "check": "checker_recovery_all_correct",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "recovery_profile_status",
+          "expected": [
+            "profiled",
+            "timing_unstable"
+          ],
+          "observed": "timing_unstable",
+          "passed": true
+        },
+        {
+          "check": "recovery_candidate_correctness",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "crash": {
+          "status": "worker_error",
+          "qualified": false,
+          "candidate_correctness": null,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": null,
+            "correctness_candidate_calls": null,
+            "correctness_oracle_calls": null,
+            "eligibility_candidate_calls": null,
+            "warmup_candidate_calls": null,
+            "warmup_oracle_calls": null,
+            "measured_candidate_calls": null,
+            "measured_oracle_calls": null,
+            "candidate_output_checks": null,
+            "oracle_output_checks": null,
+            "sampled_gpu_ms": null
+          },
+          "wall_seconds": 6.021333520067856,
+          "cases": []
+        },
+        "timeout": {
+          "status": "timeout",
+          "qualified": false,
+          "candidate_correctness": null,
+          "triton_eligibility": "not_checked",
+          "speedup_vs_oracle": null,
+          "timing_status": "not_measured",
+          "work": {
+            "reference_calls": null,
+            "correctness_candidate_calls": null,
+            "correctness_oracle_calls": null,
+            "eligibility_candidate_calls": null,
+            "warmup_candidate_calls": null,
+            "warmup_oracle_calls": null,
+            "measured_candidate_calls": null,
+            "measured_oracle_calls": null,
+            "candidate_output_checks": null,
+            "oracle_output_checks": null,
+            "sampled_gpu_ms": null
+          },
+          "wall_seconds": 30.722049834905192,
+          "cases": []
+        },
+        "recovery": {
+          "status": "timing_unstable",
+          "qualified": false,
+          "candidate_correctness": true,
+          "triton_eligibility": "eligible_under_runtime_policy_v1",
+          "speedup_vs_oracle": null,
+          "timing_status": "unstable",
+          "work": {
+            "reference_calls": 8,
+            "correctness_candidate_calls": 8,
+            "correctness_oracle_calls": 8,
+            "eligibility_candidate_calls": 4,
+            "warmup_candidate_calls": 20,
+            "warmup_oracle_calls": 20,
+            "measured_candidate_calls": 80,
+            "measured_oracle_calls": 80,
+            "candidate_output_checks": 112,
+            "oracle_output_checks": 108,
+            "sampled_gpu_ms": 127.60367965698242
+          },
+          "wall_seconds": 6.572364295134321,
+          "cases": [
+            {
+              "case_id": "small_square",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 0.7543520033359528,
+                "q1_ms": 0.702487975358963,
+                "q3_ms": 1.341623991727829,
+                "relative_iqr": 0.8472649552760914,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 0.6041759848594666,
+                "q1_ms": 0.5696400105953217,
+                "q3_ms": 1.3069199919700623,
+                "relative_iqr": 1.220306665360482,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "irregular_half",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 0.7769599854946136,
+                "q1_ms": 0.6370479911565781,
+                "q3_ms": 1.4610400199890137,
+                "relative_iqr": 1.0605334176996017,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 0.6143999993801117,
+                "q1_ms": 0.5722640156745911,
+                "q3_ms": 0.8429039865732193,
+                "relative_iqr": 0.4404947447455823,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "transposed_float",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 0.39003199338912964,
+                "q1_ms": 0.2256000004708767,
+                "q3_ms": 0.6087920069694519,
+                "relative_iqr": 0.9824630107106873,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 0.3243519961833954,
+                "q1_ms": 0.10824799910187721,
+                "q3_ms": 0.5853760093450546,
+                "relative_iqr": 1.4710191885897914,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            },
+            {
+              "case_id": "vector_bfloat16",
+              "status": "timing_unstable",
+              "failed_phase": null,
+              "error_type": null,
+              "candidate_correctness": true,
+              "speedup_vs_oracle": null,
+              "mismatch_reasons": [],
+              "mismatch_paths": [],
+              "eligibility": {
+                "eligible": true,
+                "status": "eligible",
+                "reason": "observed_runtime_policy_satisfied",
+                "triton_launches": 1,
+                "cuda_kernel_events": 1
+              },
+              "candidate_timing": {
+                "median_ms": 0.6249119937419891,
+                "q1_ms": 0.35573599487543106,
+                "q3_ms": 0.8861759901046753,
+                "relative_iqr": 0.8488235152168482,
+                "stable": false,
+                "sample_count": 20
+              },
+              "oracle_timing": {
+                "median_ms": 0.5721119940280914,
+                "q1_ms": 0.3546160012483597,
+                "q3_ms": 0.6182319968938828,
+                "relative_iqr": 0.4607769080131873,
+                "stable": false,
+                "sample_count": 20
+              },
+              "guarded_invocations": 26,
+              "guarded_ineligible": 0
+            }
+          ]
+        }
+      },
+      "raw_reports": {
+        "crash_profile": "raw/crash_timeout_recovery/crash_profile.json",
+        "timeout_profile": "raw/crash_timeout_recovery/timeout_profile.json",
+        "crash_check": "raw/crash_timeout_recovery/crash_check.json",
+        "recovery_check": "raw/crash_timeout_recovery/recovery_check.json",
+        "recovery_profile": "raw/crash_timeout_recovery/recovery_profile.json"
+      },
+      "wall_seconds": 57.295301391975954
+    }
+  ],
+  "selected_probes": [
+    "correct_triton_add",
+    "pytorch_add",
+    "dummy_launch_then_torch",
+    "wrong_shape",
+    "nan_output",
+    "missing_mutation",
+    "invalid_oracle",
+    "stateful_inplace",
+    "first_call_only",
+    "crash_timeout_recovery"
+  ],
+  "complete": true,
+  "unit_test_coverage": [
+    {
+      "requirement": "nonfinite_or_zero_timing",
+      "description": "Nonfinite or zero timings give no qualified aggregate speedup.",
+      "test_ids": [
+        "tests/ci/test_gpu_scoring.py::test_invalid_elapsed_time_never_counts_as_zero_cost",
+        "tests/ci/test_gpu_scoring.py::test_finite_sample_summaries_keep_raw_values_and_detect_noise"
+      ],
+      "state": "covered_by_unit_tests",
+      "gpu_evidence": false,
+      "unit_test_run": "not_run"
+    },
+    {
+      "requirement": "excessive_dispersion",
+      "description": "Excessive timing dispersion gives no case or aggregate speedup.",
+      "test_ids": [
+        "tests/ci/test_gpu_scoring.py::test_timing_noise_has_no_aggregate_or_case_score"
+      ],
+      "state": "covered_by_unit_tests",
+      "gpu_evidence": false,
+      "unit_test_run": "not_run"
+    },
+    {
+      "requirement": "unsupported_profiler_or_jit_hook",
+      "description": "Unsupported profiler/JIT hook is unqualified, not optimistic.",
+      "test_ids": [
+        "tests/ci/test_triton_eligibility.py::test_no_cuda_profiler_does_not_invoke_candidate",
+        "tests/ci/test_triton_eligibility.py::test_profiler_start_failure_does_not_invoke_candidate",
+        "tests/ci/test_triton_eligibility.py::test_unsupported_triton_runtime_is_unavailable_without_candidate_call",
+        "tests/ci/test_gpu_scoring.py::test_unavailable_profiler_does_not_claim_a_candidate_call",
+        "tests/ci/test_gpu_scoring.py::test_post_probe_infrastructure_failure_is_not_candidate_ineligibility"
+      ],
+      "state": "covered_by_unit_tests",
+      "gpu_evidence": false,
+      "unit_test_run": "not_run"
+    },
+    {
+      "requirement": "no_cuda",
+      "description": "No CUDA gives an explicit blocked result without executing source.",
+      "test_ids": [
+        "tests/ci/test_gpu_scoring.py::test_no_cuda_returns_unqualified_metadata_without_invoking_source",
+        "tests/ci/test_triton_eligibility.py::test_cpu_or_absent_cuda_never_invokes_candidate"
+      ],
+      "state": "covered_by_unit_tests",
+      "gpu_evidence": false,
+      "unit_test_run": "not_run"
+    },
+    {
+      "requirement": "missing_kernel_evidence",
+      "description": "Missing or mismatched kernel evidence fails closed.",
+      "test_ids": [
+        "tests/ci/test_triton_eligibility.py::test_mocked_missing_mismatched_or_malformed_kernel_evidence_fails_closed"
+      ],
+      "state": "covered_by_unit_tests",
+      "gpu_evidence": false,
+      "unit_test_run": "not_run"
+    },
+    {
+      "requirement": "repeated_failure_session_retention",
+      "description": "Session keeps repeated-call failure after a same-hash recheck.",
+      "test_ids": [
+        "tests/ci/test_experiment_profiling.py::test_weaker_same_source_recheck_cannot_erase_repeatability_failure",
+        "tests/ci/test_experiment_profiling.py::test_policy_keeps_repeated_failure_after_weaker_same_hash_recheck"
+      ],
+      "state": "covered_by_unit_tests",
+      "gpu_evidence": false,
+      "unit_test_run": "not_run"
+    }
+  ],
+  "unit_test_coverage_status": "not_run",
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "blocked": 0
+  },
+  "wall_seconds": 192.60167519981042
+}
