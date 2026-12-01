@@ -224,12 +224,30 @@ missing CUPTI activity, mismatched kernel names/counts, or failed correctness
 must fail admission. Resolve such failures by inspecting real runtime evidence;
 do not relax the runtime policy merely to make a score appear.
 
+Admission and timing stability are separate gates. The admission tests above
+accept `profiled` or `timing_unstable`, but always require correctness,
+eligibility with kernel evidence, and finite samples, and an unstable result
+must withhold every speedup. Stability is required by
+`test_real_cuda_profile_timing_qualification` and
+`test_real_cuda_example_oracle_timing_qualification`, which fail rather than
+skip on a host whose timing is unstable. On the first lab run the host CPUs
+were saturated by other users, and those two gates failed intermittently. See
+[the December 1 evidence](evidence/2026-12-01-gpu-admission.md), which also
+records a measured ~2.2× candidate-guard bias on tiny workloads.
+
 Next admit each supplied oracle with the exact case pack and profile settings,
 including noncontiguous inputs, dtypes, and in-place state. Then admit a separate
 performance case pack with sufficiently large workloads. Many current CI cases
 are deliberately small correctness probes; host barrier and guard overhead can
 dominate their latency. A clean tiny-case smoke test is not evidence of useful
 GPU optimization, and it must not enter a paper's headline performance table.
+
+The Section 3.4 probe matrix (`scripts/qualify_gpu.py`), the derived
+three-task pack (`scripts/derive_task_pack.py`), and the diagnostic-only
+synchronization/instrumentation bias measurement
+(`scripts/measure_timing_bias.py`) are described in the
+[GPU qualification guide](tritongym2-gpu-qualification.md). They are
+implemented and CPU-tested; no GPU run of them is recorded yet.
 
 The runtime policy is an observable restriction, not proof of semantic
 dependence on Triton. A hostile implementation may tamper with instrumentation,
