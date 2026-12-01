@@ -1,0 +1,5321 @@
+{
+  "report_kind": "diagnostic_bias_measurement",
+  "scored_result": false,
+  "scored_submission": false,
+  "leaderboard_ready": false,
+  "private_evaluation": "not_run",
+  "sample_independence": "Bootstrap intervals resample within-process invocation rounds; they are not independent task-level observations.",
+  "comparison_kind": "independent_invocation_comparison",
+  "max_ratio_change": 0.05,
+  "ratios_compared": 96,
+  "ratios_changed": 10,
+  "rankings_changed": 0,
+  "missing_in_one_report": [],
+  "incomplete": {
+    "first": [],
+    "second": []
+  },
+  "verdict": "inconsistent",
+  "ranking_rule": "A ranking change counts only for a pair whose intervals separate in both reports (ratio: bootstrap ci95; variant: q1-q3). Replica-check ratios and replica-vs-production variant pairs are equal by design and excluded.",
+  "ratios": [
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0511520941059833,
+      "second": 1.0791915453735832,
+      "first_ci95": [
+        1.02999583766441,
+        1.1135097660798496
+      ],
+      "second_ci95": [
+        1.045608737194582,
+        1.098352713300952
+      ],
+      "relative_change": 0.026674970658216557,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.090828273374986,
+      "second": 1.0980034547708237,
+      "first_ci95": [
+        1.0730419234829989,
+        1.116563161105959
+      ],
+      "second_ci95": [
+        1.0725351814385344,
+        1.1165763613378232
+      ],
+      "relative_change": 0.006577736909622045,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.8031784703823575,
+      "second": 1.7172743669927055,
+      "first_ci95": [
+        1.7480872613309635,
+        1.900470499289877
+      ],
+      "second_ci95": [
+        1.6825426809374284,
+        1.7592860341321634
+      ],
+      "relative_change": -0.047640377700071124,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8712402025009096,
+      "second": 1.7472090064369825,
+      "first_ci95": [
+        1.831438883899322,
+        1.9004937107761333
+      ],
+      "second_ci95": [
+        1.7210121127618239,
+        1.8015256011892293
+      ],
+      "relative_change": -0.06628288335092392,
+      "ci95_overlap": false,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.8296055863953677,
+      "second": 1.707824913519402,
+      "first_ci95": [
+        1.7819101747826787,
+        1.9021090838725851
+      ],
+      "second_ci95": [
+        1.6818181636270246,
+        1.7593319800795777
+      ],
+      "relative_change": -0.06656116147737301,
+      "ci95_overlap": false,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.1211865635935827,
+      "second": 2.0261009038946107,
+      "first_ci95": [
+        2.0740064908484297,
+        2.195845476303347
+      ],
+      "second_ci95": [
+        1.9887172407423863,
+        2.0622977433533807
+      ],
+      "relative_change": -0.04482663681306931,
+      "ci95_overlap": false,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0167231861966417,
+      "second": 1.0039280329312605,
+      "first_ci95": [
+        0.9587725679300646,
+        1.0625415247572765
+      ],
+      "second_ci95": [
+        0.9862423538684028,
+        1.0366417258080987
+      ],
+      "relative_change": -0.012584697033658943,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "irregular_half",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.002037473716023,
+      "second": 1.00948280096552,
+      "first_ci95": [
+        0.9803732717433961,
+        1.0214057199062248
+      ],
+      "second_ci95": [
+        0.9860073109805201,
+        1.0352155991160483
+      ],
+      "relative_change": 0.007430188435853857,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0458815629272376,
+      "second": 1.0479519115388858,
+      "first_ci95": [
+        1.0082353354026177,
+        1.077115329415393
+      ],
+      "second_ci95": [
+        1.0278669961782154,
+        1.0676746203937637
+      ],
+      "relative_change": 0.0019795249147080973,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0902602181060534,
+      "second": 1.0912704312805923,
+      "first_ci95": [
+        1.0521587873969467,
+        1.1091324945030006
+      ],
+      "second_ci95": [
+        1.0753039169010326,
+        1.1118310353865601
+      ],
+      "relative_change": 0.0009265798731001862,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.821876681051866,
+      "second": 1.8063883667396494,
+      "first_ci95": [
+        1.7847311268796802,
+        1.8640628965326487
+      ],
+      "second_ci95": [
+        1.7718536192957002,
+        1.8406914547433162
+      ],
+      "relative_change": -0.00850129675257405,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8991822191478192,
+      "second": 1.8810578904689328,
+      "first_ci95": [
+        1.8064890008766221,
+        1.9666935362557387
+      ],
+      "second_ci95": [
+        1.8557633170483032,
+        1.921889981786484
+      ],
+      "relative_change": -0.009543227867317983,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.826632457860387,
+      "second": 1.7936810404102106,
+      "first_ci95": [
+        1.8039843199093397,
+        1.8789431334547058
+      ],
+      "second_ci95": [
+        1.7735178972752248,
+        1.8736667188189247
+      ],
+      "relative_change": -0.01803943497685012,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.167906681297875,
+      "second": 2.0145137757926603,
+      "first_ci95": [
+        2.077624319661801,
+        2.222198287129282
+      ],
+      "second_ci95": [
+        1.9491720445251317,
+        2.083358270292268
+      ],
+      "relative_change": -0.07075623080481575,
+      "ci95_overlap": true,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0135499489194866,
+      "second": 1.0214828614326492,
+      "first_ci95": [
+        0.991662813929147,
+        1.0450075686379776
+      ],
+      "second_ci95": [
+        1.0017504887138349,
+        1.0549108673368743
+      ],
+      "relative_change": 0.007826858973866813,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "small_square",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0109110943865967,
+      "second": 1.0287195527772737,
+      "first_ci95": [
+        0.9917957892807696,
+        1.02621410354918
+      ],
+      "second_ci95": [
+        0.9981989363029833,
+        1.0400226357087194
+      ],
+      "relative_change": 0.01761624586926014,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0503308863442906,
+      "second": 1.0732109128437304,
+      "first_ci95": [
+        1.0269297915818452,
+        1.0801374892505398
+      ],
+      "second_ci95": [
+        1.0458143417724068,
+        1.141450950637605
+      ],
+      "relative_change": 0.021783636753818003,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.092871733013335,
+      "second": 1.0669059668727956,
+      "first_ci95": [
+        0.993815883580056,
+        1.1389286647756158
+      ],
+      "second_ci95": [
+        1.0457904320692648,
+        1.0978655936199455
+      ],
+      "relative_change": -0.023759207376464087,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.7441262313828703,
+      "second": 1.840532910522159,
+      "first_ci95": [
+        1.7052272284876042,
+        1.928910153092531
+      ],
+      "second_ci95": [
+        1.7806527899345086,
+        1.9609861587152684
+      ],
+      "relative_change": 0.05527505830977075,
+      "ci95_overlap": true,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.814767405079057,
+      "second": 1.82972006803268,
+      "first_ci95": [
+        1.761612970042572,
+        1.9554136937345203
+      ],
+      "second_ci95": [
+        1.78524052847134,
+        1.876645269944629
+      ],
+      "relative_change": 0.008239437688694728,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.7131497013263484,
+      "second": 1.841038570868294,
+      "first_ci95": [
+        1.6673143955086203,
+        1.818484693436687
+      ],
+      "second_ci95": [
+        1.7850182347386272,
+        1.8821349765807713
+      ],
+      "relative_change": 0.07465131006527437,
+      "ci95_overlap": true,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.154747199398933,
+      "second": 2.2180974382244956,
+      "first_ci95": [
+        2.0811357028173507,
+        2.208758882349049
+      ],
+      "second_ci95": [
+        2.16407070566352,
+        2.300473609403191
+      ],
+      "relative_change": 0.029400311481195596,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "replica_check_candidate_path",
+      "first": 0.9962469030294792,
+      "second": 1.0161585180878614,
+      "first_ci95": [
+        0.9682271160861169,
+        1.0270019170805151
+      ],
+      "second_ci95": [
+        0.9580111237789366,
+        1.045041393299711
+      ],
+      "relative_change": 0.01998662680690222,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "transposed_float",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0142606656980404,
+      "second": 1.0158794196071914,
+      "first_ci95": [
+        0.9635392170330497,
+        1.1148596798125938
+      ],
+      "second_ci95": [
+        0.9931074939967302,
+        1.036489127778539
+      ],
+      "relative_change": 0.0015959939726508665,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0425301568070788,
+      "second": 1.046247801410807,
+      "first_ci95": [
+        1.0203723681794963,
+        1.0790889023975931
+      ],
+      "second_ci95": [
+        1.0267114950483904,
+        1.064383362123886
+      ],
+      "relative_change": 0.0035659827962331025,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0929924987281023,
+      "second": 1.1053391072783547,
+      "first_ci95": [
+        1.0739130672454724,
+        1.1079199460583449
+      ],
+      "second_ci95": [
+        1.0909517041285735,
+        1.1165145589369865
+      ],
+      "relative_change": 0.011296151222098816,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.8120968415270737,
+      "second": 1.7038562534738715,
+      "first_ci95": [
+        1.771083389219328,
+        1.863936443224735
+      ],
+      "second_ci95": [
+        1.67729644865092,
+        1.7321382305600133
+      ],
+      "relative_change": -0.05973223150810569,
+      "ci95_overlap": false,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8998090768174216,
+      "second": 1.8000888007658162,
+      "first_ci95": [
+        1.8515622160056364,
+        1.9349425812357557
+      ],
+      "second_ci95": [
+        1.7646245995747587,
+        1.8429148270638154
+      ],
+      "relative_change": -0.05248963028361653,
+      "ci95_overlap": false,
+      "changed": true
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.8277366558550012,
+      "second": 1.7903453048569584,
+      "first_ci95": [
+        1.794667627667469,
+        1.8687505168311525
+      ],
+      "second_ci95": [
+        1.7298196066858644,
+        1.8352547060858027
+      ],
+      "relative_change": -0.020457734366853497,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.3053366742529007,
+      "second": 2.2162786958212233,
+      "first_ci95": [
+        2.239353566723888,
+        2.3632518065933454
+      ],
+      "second_ci95": [
+        2.145420112001716,
+        2.2651318874975845
+      ],
+      "relative_change": -0.03863122442215028,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.025441297993688,
+      "second": 1.051393888016683,
+      "first_ci95": [
+        0.995910739568667,
+        1.0539801155750677
+      ],
+      "second_ci95": [
+        1.0186928282776562,
+        1.0770074836891537
+      ],
+      "relative_change": 0.025308703749080674,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "add",
+      "case_id": "vector_bfloat16",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0166666687529629,
+      "second": 1.000602535221305,
+      "first_ci95": [
+        1.0014558078428555,
+        1.024963681904347
+      ],
+      "second_ci95": [
+        0.9910287519582126,
+        1.021711421847875
+      ],
+      "relative_change": -0.01580078704789445,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0541928679378758,
+      "second": 1.0465560635137383,
+      "first_ci95": [
+        1.0272194215377173,
+        1.0790765175392798
+      ],
+      "second_ci95": [
+        1.0087331014663148,
+        1.068953094021673
+      ],
+      "relative_change": -0.007244219398937823,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.094045805998542,
+      "second": 1.093670106579243,
+      "first_ci95": [
+        1.0778175933150622,
+        1.1207638568419127
+      ],
+      "second_ci95": [
+        1.0755028403279308,
+        1.1048727105540403
+      ],
+      "relative_change": -0.00034340373797814294,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.7753278971959905,
+      "second": 1.7928938913164425,
+      "first_ci95": [
+        1.7329335669342425,
+        1.8102708623571904
+      ],
+      "second_ci95": [
+        1.7496732895401366,
+        1.8471509290344108
+      ],
+      "relative_change": 0.009894506895428368,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8424427818401294,
+      "second": 1.8736067006462735,
+      "first_ci95": [
+        1.8051260629173167,
+        1.8857673247235054
+      ],
+      "second_ci95": [
+        1.8332988331660838,
+        1.952756605092108
+      ],
+      "relative_change": 0.016914456781675025,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.7622987381625193,
+      "second": 1.8449398737660125,
+      "first_ci95": [
+        1.7134184400807413,
+        1.795441903252718
+      ],
+      "second_ci95": [
+        1.7355687599139271,
+        1.9139814827151553
+      ],
+      "relative_change": 0.04689394244795286,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.10156526633929,
+      "second": 2.1732471321558315,
+      "first_ci95": [
+        1.9624669681533624,
+        2.2280500549657614
+      ],
+      "second_ci95": [
+        2.0512053999255997,
+        2.237987134737292
+      ],
+      "relative_change": 0.03410879831555458,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.015563575101579,
+      "second": 1.0486570498810044,
+      "first_ci95": [
+        0.9921895931063701,
+        1.0341357408354552
+      ],
+      "second_ci95": [
+        0.9830954266687181,
+        1.089405775849443
+      ],
+      "relative_change": 0.03258631521528854,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "batched_last_axis",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0230719157943695,
+      "second": 1.0190743045624182,
+      "first_ci95": [
+        0.9950636251983754,
+        1.0510780055856912
+      ],
+      "second_ci95": [
+        1.0025471802993953,
+        1.0386641242056653
+      ],
+      "relative_change": -0.0039074586744445305,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.056548283808783,
+      "second": 1.0570799696850366,
+      "first_ci95": [
+        1.043539195451206,
+        1.0704349116251994
+      ],
+      "second_ci95": [
+        1.0458266175513242,
+        1.0654065450310157
+      ],
+      "relative_change": 0.000503229132450933,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0829749488593228,
+      "second": 1.097183668254439,
+      "first_ci95": [
+        1.0714878004210757,
+        1.1002133642896677
+      ],
+      "second_ci95": [
+        1.075164738936609,
+        1.1106811271198023
+      ],
+      "relative_change": 0.013120081318669374,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.7409917502540073,
+      "second": 1.7267866260265319,
+      "first_ci95": [
+        1.716643126504644,
+        1.7611749430845454
+      ],
+      "second_ci95": [
+        1.7070880005177036,
+        1.7636398881770874
+      ],
+      "relative_change": -0.008159213979849644,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.7845378962700302,
+      "second": 1.7922977815964145,
+      "first_ci95": [
+        1.761934569129738,
+        1.8093132657106152
+      ],
+      "second_ci95": [
+        1.7806162306969056,
+        1.812322370295011
+      ],
+      "relative_change": 0.004348400413688891,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.7816191149666987,
+      "second": 1.759552621082118,
+      "first_ci95": [
+        1.7537224809063623,
+        1.8050404833913993
+      ],
+      "second_ci95": [
+        1.729208862477269,
+        1.8128675332090776
+      ],
+      "relative_change": -0.012385640510482077,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.1167939235356457,
+      "second": 2.001318542134037,
+      "first_ci95": [
+        2.06664672815824,
+        2.189563300327133
+      ],
+      "second_ci95": [
+        1.891087098114568,
+        2.2054779567556984
+      ],
+      "relative_change": -0.05455201855867575,
+      "ci95_overlap": true,
+      "changed": true
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0235340050110275,
+      "second": 1.0189751728597083,
+      "first_ci95": [
+        1.0103862048776502,
+        1.0405054214528975
+      ],
+      "second_ci95": [
+        1.0019150578181117,
+        1.049276195934061
+      ],
+      "relative_change": -0.004454011424144255,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "half_width",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.000193724830995,
+      "second": 1.00000004527577,
+      "first_ci95": [
+        0.9893725348094384,
+        1.0134505862431407
+      ],
+      "second_ci95": [
+        0.9882527606667134,
+        1.0233874348054217
+      ],
+      "relative_change": -0.00019364204195304602,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0530591797637392,
+      "second": 1.0423787246785257,
+      "first_ci95": [
+        1.012063851482931,
+        1.0823711356172045
+      ],
+      "second_ci95": [
+        1.0296967917177209,
+        1.068411107763516
+      ],
+      "relative_change": -0.01014231231297924,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0849673854473185,
+      "second": 1.0841522403828723,
+      "first_ci95": [
+        1.049362369848288,
+        1.1126856741192923
+      ],
+      "second_ci95": [
+        1.0701717115070866,
+        1.1020629855010327
+      ],
+      "relative_change": -0.0007513083576333734,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.7897126317505294,
+      "second": 1.740815739252669,
+      "first_ci95": [
+        1.7296768415765875,
+        1.856643308348012
+      ],
+      "second_ci95": [
+        1.7158968275870914,
+        1.770253969862329
+      ],
+      "relative_change": -0.027321085871777062,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8439417955675224,
+      "second": 1.810579244493504,
+      "first_ci95": [
+        1.7803462297357746,
+        1.9169903934314443
+      ],
+      "second_ci95": [
+        1.7656030481505227,
+        1.8427262705273828
+      ],
+      "relative_change": -0.018093060829910912,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.7905349826092911,
+      "second": 1.7639822214074632,
+      "first_ci95": [
+        1.7195995308894003,
+        1.8504928364011464
+      ],
+      "second_ci95": [
+        1.734778236659643,
+        1.7904582583966335
+      ],
+      "relative_change": -0.014829512665054723,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.1778250347094716,
+      "second": 2.1184430756159727,
+      "first_ci95": [
+        2.1404473711988143,
+        2.2211741088798678
+      ],
+      "second_ci95": [
+        2.0461714612769373,
+        2.1700984047885354
+      ],
+      "relative_change": -0.027266634438987802,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0207653445174996,
+      "second": 1.0324581958475312,
+      "first_ci95": [
+        0.9922115929859853,
+        1.052657064611345
+      ],
+      "second_ci95": [
+        1.014497541449141,
+        1.0438061419572338
+      ],
+      "relative_change": 0.01145498462779293,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "odd_width",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0202965308580005,
+      "second": 1.0188988617003942,
+      "first_ci95": [
+        0.9893930264063232,
+        1.0633449466153706
+      ],
+      "second_ci95": [
+        1.0003738834491118,
+        1.0288065480134054
+      ],
+      "relative_change": -0.0013698656374250273,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0602803977269637,
+      "second": 1.0526143170393438,
+      "first_ci95": [
+        1.033590690401021,
+        1.0724545211325236
+      ],
+      "second_ci95": [
+        1.0167473750760856,
+        1.0716984005438852
+      ],
+      "relative_change": -0.007230239004752392,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0851505406022786,
+      "second": 1.098978445466275,
+      "first_ci95": [
+        1.0733662498905465,
+        1.1027337573191476
+      ],
+      "second_ci95": [
+        1.0653485392658337,
+        1.1173632978625343
+      ],
+      "relative_change": 0.012742844745137205,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.7370335388422118,
+      "second": 1.742261495984286,
+      "first_ci95": [
+        1.7182319917545397,
+        1.7567073326357807
+      ],
+      "second_ci95": [
+        1.7187215223754069,
+        1.7961836185667577
+      ],
+      "relative_change": 0.0030097042026941967,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.7777777347953132,
+      "second": 1.8190022684072906,
+      "first_ci95": [
+        1.7572132247349812,
+        1.8258816583936632
+      ],
+      "second_ci95": [
+        1.7764474823169807,
+        1.8886106003463665
+      ],
+      "relative_change": 0.023188800717387714,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.7696255529008857,
+      "second": 1.8059164183321716,
+      "first_ci95": [
+        1.740212868722929,
+        1.8017836059366008
+      ],
+      "second_ci95": [
+        1.7480551055680027,
+        1.8614853442558341
+      ],
+      "relative_change": 0.020507652238517693,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.1890001316630663,
+      "second": 2.188573681957647,
+      "first_ci95": [
+        2.1226717428274036,
+        2.2239065210198192
+      ],
+      "second_ci95": [
+        2.1411950044791697,
+        2.2403029451846863
+      ],
+      "relative_change": -0.0001948148377201031,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0257822221852813,
+      "second": 1.037190578002272,
+      "first_ci95": [
+        1.0082799556138653,
+        1.0426170140235376
+      ],
+      "second_ci95": [
+        1.0066363011466934,
+        1.063346526212477
+      ],
+      "relative_change": 0.011121615846185096,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "log_softmax",
+      "case_id": "transposed_middle_axis",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0068899155321613,
+      "second": 1.0006316957458787,
+      "first_ci95": [
+        0.9943499587867424,
+        1.0174229360876088
+      ],
+      "second_ci95": [
+        0.980196073454896,
+        1.031891298521773
+      ],
+      "relative_change": -0.006215396231250336,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0455606384172438,
+      "second": 1.0620486611074276,
+      "first_ci95": [
+        1.0296623514171543,
+        1.0572371272865484
+      ],
+      "second_ci95": [
+        1.045714712348378,
+        1.078407324449448
+      ],
+      "relative_change": 0.015769551840764784,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0943231700690985,
+      "second": 1.0879441377262735,
+      "first_ci95": [
+        1.07645874137528,
+        1.1081622658315842
+      ],
+      "second_ci95": [
+        1.0698553154529313,
+        1.098997988508246
+      ],
+      "relative_change": -0.005829203399231875,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.787549793330757,
+      "second": 1.7606550959136917,
+      "first_ci95": [
+        1.767691761242708,
+        1.8054862858928868
+      ],
+      "second_ci95": [
+        1.7402500409787849,
+        1.7834445432079693
+      ],
+      "relative_change": -0.01504556545356539,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8709169842652849,
+      "second": 1.803584393355246,
+      "first_ci95": [
+        1.8392037950038655,
+        1.90305576518764
+      ],
+      "second_ci95": [
+        1.774114035063567,
+        1.8299058496100156
+      ],
+      "relative_change": -0.03598908528615474,
+      "ci95_overlap": false,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.7932836418975509,
+      "second": 1.7876282769851024,
+      "first_ci95": [
+        1.76885675336824,
+        1.8349792929810644
+      ],
+      "second_ci95": [
+        1.7508020552016448,
+        1.8251183778105449
+      ],
+      "relative_change": -0.003153636591735287,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.2578772196738806,
+      "second": 2.1360880982396497,
+      "first_ci95": [
+        2.193775951940971,
+        2.3020082419123993
+      ],
+      "second_ci95": [
+        2.061356390167529,
+        2.253293316206107
+      ],
+      "relative_change": -0.05393965640515275,
+      "ci95_overlap": true,
+      "changed": true
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0108938297653909,
+      "second": 1.0233911773664146,
+      "first_ci95": [
+        1.002230587432895,
+        1.0293390138496457
+      ],
+      "second_ci95": [
+        1.0073290335419725,
+        1.0415800525969496
+      ],
+      "relative_change": 0.012362670770207584,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "rectangular_half",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0076615958891884,
+      "second": 1.0079494236811664,
+      "first_ci95": [
+        0.9897827199875704,
+        1.0207026325417823
+      ],
+      "second_ci95": [
+        0.9946573558929354,
+        1.020100450826146
+      ],
+      "relative_change": 0.00028563933879399706,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0474392446266865,
+      "second": 1.0531328055334732,
+      "first_ci95": [
+        1.0253602918608518,
+        1.0681965193165626
+      ],
+      "second_ci95": [
+        1.0222415711854562,
+        1.0667024395464393
+      ],
+      "relative_change": 0.005435695612890701,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0940748755443153,
+      "second": 1.080011911598132,
+      "first_ci95": [
+        1.0767911676013415,
+        1.116162753563612
+      ],
+      "second_ci95": [
+        1.0242145273745151,
+        1.1091035337266493
+      ],
+      "relative_change": -0.012853749099381195,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.800633409946842,
+      "second": 1.791275574676648,
+      "first_ci95": [
+        1.7645105000559753,
+        1.831748887132771
+      ],
+      "second_ci95": [
+        1.7458341995762952,
+        1.852040699307
+      ],
+      "relative_change": -0.005196968588109363,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8808038595027596,
+      "second": 1.8369942968641848,
+      "first_ci95": [
+        1.850333635454392,
+        1.921545167603283
+      ],
+      "second_ci95": [
+        1.793493264388243,
+        1.882545915460865
+      ],
+      "relative_change": -0.023292999116961144,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.843834305727364,
+      "second": 1.774889813250101,
+      "first_ci95": [
+        1.8141344547023812,
+        1.8924278010338869
+      ],
+      "second_ci95": [
+        1.746791022235477,
+        1.8513111422535984
+      ],
+      "relative_change": -0.037391913288035705,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.23428814967178,
+      "second": 2.119980086562588,
+      "first_ci95": [
+        2.1456208050399384,
+        2.2971922518377856
+      ],
+      "second_ci95": [
+        2.0528524973342934,
+        2.2022171063945035
+      ],
+      "relative_change": -0.05116084204536642,
+      "ci95_overlap": true,
+      "changed": true
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0217219049219672,
+      "second": 1.01392313842308,
+      "first_ci95": [
+        1.0007809798186957,
+        1.0513822230371204
+      ],
+      "second_ci95": [
+        1.0002047156068488,
+        1.0436081205027148
+      ],
+      "relative_change": -0.007632963981018759,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "square",
+      "ratio": "replica_check_oracle_path",
+      "first": 0.9977830393774312,
+      "second": 1.0232836646523866,
+      "first_ci95": [
+        0.9832104009717729,
+        1.0092763731480763
+      ],
+      "second_ci95": [
+        0.9927740219430401,
+        1.053164070760283
+      ],
+      "relative_change": 0.02555728476890784,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.044026845694324,
+      "second": 1.0503334651400744,
+      "first_ci95": [
+        1.0205519358592012,
+        1.0580516696621085
+      ],
+      "second_ci95": [
+        1.0428320064371208,
+        1.0632073293475193
+      ],
+      "relative_change": 0.006040667892554197,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.0908628792881847,
+      "second": 1.0860933588203896,
+      "first_ci95": [
+        1.0743783044293909,
+        1.1043353494240364
+      ],
+      "second_ci95": [
+        1.0701555032459638,
+        1.1020109121292534
+      ],
+      "relative_change": -0.004372245639990391,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.7872571266166306,
+      "second": 1.769505177061529,
+      "first_ci95": [
+        1.768992830163242,
+        1.8115679120075694
+      ],
+      "second_ci95": [
+        1.7508808734623658,
+        1.7886872366897355
+      ],
+      "relative_change": -0.00993251015241825,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8674351748807192,
+      "second": 1.8297501555361022,
+      "first_ci95": [
+        1.8355721974265145,
+        1.9166151239222717
+      ],
+      "second_ci95": [
+        1.795828115619823,
+        1.8533194209653354
+      ],
+      "relative_change": -0.02018009505846652,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.8125384229456531,
+      "second": 1.7755985664757519,
+      "first_ci95": [
+        1.7830361522244333,
+        1.8496874680091824
+      ],
+      "second_ci95": [
+        1.7381607886076247,
+        1.8220835378909912
+      ],
+      "relative_change": -0.020380178429469265,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.173820499189437,
+      "second": 2.2526238676407284,
+      "first_ci95": [
+        2.1076743771800355,
+        2.3191069336554957
+      ],
+      "second_ci95": [
+        2.13873842162875,
+        2.3950566796630546
+      ],
+      "relative_change": 0.036251092710127386,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.0281715164042866,
+      "second": 1.012748770942849,
+      "first_ci95": [
+        1.011470328800662,
+        1.0454317555145567
+      ],
+      "second_ci95": [
+        1.0029291230679738,
+        1.0371831504793263
+      ],
+      "relative_change": -0.015000167983036383,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "strided_inputs",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.0138305741907507,
+      "second": 1.0092732823067103,
+      "first_ci95": [
+        1.0032576993427709,
+        1.0247418240153956
+      ],
+      "second_ci95": [
+        0.9990268945835944,
+        1.0281704625637575
+      ],
+      "relative_change": -0.004495121768918975,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "barrier_effect_guarded",
+      "first": 1.0593220389327453,
+      "second": 1.0646594212918272,
+      "first_ci95": [
+        1.0409076349850581,
+        1.080883704428965
+      ],
+      "second_ci95": [
+        1.046175477267237,
+        1.070869991317184
+      ],
+      "relative_change": 0.0050384889230277174,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "barrier_effect_unguarded",
+      "first": 1.084937539896133,
+      "second": 1.1035527522454776,
+      "first_ci95": [
+        1.069631982469149,
+        1.106173656989518
+      ],
+      "second_ci95": [
+        1.087820801661697,
+        1.1153321651974073
+      ],
+      "relative_change": 0.017157865466731703,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "guard_effect_with_barrier",
+      "first": 1.8093385562289626,
+      "second": 1.7477511814044135,
+      "first_ci95": [
+        1.7682624522589043,
+        1.8411132664938334
+      ],
+      "second_ci95": [
+        1.7171742487136794,
+        1.7698741755848
+      ],
+      "relative_change": -0.03403861295749422,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "guard_effect_without_barrier",
+      "first": 1.8530902311935193,
+      "second": 1.811598702746511,
+      "first_ci95": [
+        1.820987650964103,
+        1.881078046105947
+      ],
+      "second_ci95": [
+        1.797747581207741,
+        1.8299927650047842
+      ],
+      "relative_change": -0.022390452309645426,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "production_candidate_over_oracle_path",
+      "first": 1.780924682707648,
+      "second": 1.769237907671834,
+      "first_ci95": [
+        1.7518292289479753,
+        1.8117112451042603
+      ],
+      "second_ci95": [
+        1.730477946456565,
+        1.79154077354467
+      ],
+      "relative_change": -0.006562194993022241,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "production_self_vs_self_candidate_over_oracle",
+      "first": 2.1401868445589325,
+      "second": 2.1896584897247315,
+      "first_ci95": [
+        2.097433900800599,
+        2.185718159453466
+      ],
+      "second_ci95": [
+        2.156075618662388,
+        2.2478467350534737
+      ],
+      "relative_change": 0.023115572965777487,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "replica_check_candidate_path",
+      "first": 1.000688137209889,
+      "second": 1.0201538140403459,
+      "first_ci95": [
+        0.9810975016771426,
+        1.020226911230078
+      ],
+      "second_ci95": [
+        1.0043180725562482,
+        1.0370921383112552
+      ],
+      "relative_change": 0.019452290985212395,
+      "ci95_overlap": true,
+      "changed": false
+    },
+    {
+      "task_id": "matmul",
+      "case_id": "transpose_flags",
+      "ratio": "replica_check_oracle_path",
+      "first": 1.016653678280235,
+      "second": 1.0077644312117842,
+      "first_ci95": [
+        0.993011832396065,
+        1.03086705585155
+      ],
+      "second_ci95": [
+        0.9960534991458008,
+        1.0249304935005
+      ],
+      "relative_change": -0.00874363341062978,
+      "ci95_overlap": true,
+      "changed": false
+    }
+  ],
+  "case_rankings": {
+    "barrier_effect_guarded": {
+      "first": [
+        "add/vector_bfloat16",
+        "matmul/strided_inputs",
+        "matmul/rectangular_half",
+        "add/small_square",
+        "matmul/square",
+        "add/transposed_float",
+        "add/irregular_half",
+        "log_softmax/odd_width",
+        "log_softmax/batched_last_axis",
+        "log_softmax/half_width",
+        "matmul/transpose_flags",
+        "log_softmax/transposed_middle_axis"
+      ],
+      "second": [
+        "log_softmax/odd_width",
+        "add/vector_bfloat16",
+        "log_softmax/batched_last_axis",
+        "add/small_square",
+        "matmul/strided_inputs",
+        "log_softmax/transposed_middle_axis",
+        "matmul/square",
+        "log_softmax/half_width",
+        "matmul/rectangular_half",
+        "matmul/transpose_flags",
+        "add/transposed_float",
+        "add/irregular_half"
+      ],
+      "order_changed": true,
+      "kendall_tau": 0.18181818181818182,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ]
+      ]
+    },
+    "barrier_effect_unguarded": {
+      "first": [
+        "log_softmax/half_width",
+        "matmul/transpose_flags",
+        "log_softmax/odd_width",
+        "log_softmax/transposed_middle_axis",
+        "add/small_square",
+        "add/irregular_half",
+        "matmul/strided_inputs",
+        "add/transposed_float",
+        "add/vector_bfloat16",
+        "log_softmax/batched_last_axis",
+        "matmul/square",
+        "matmul/rectangular_half"
+      ],
+      "second": [
+        "add/transposed_float",
+        "matmul/square",
+        "log_softmax/odd_width",
+        "matmul/strided_inputs",
+        "matmul/rectangular_half",
+        "add/small_square",
+        "log_softmax/batched_last_axis",
+        "log_softmax/half_width",
+        "add/irregular_half",
+        "log_softmax/transposed_middle_axis",
+        "matmul/transpose_flags",
+        "add/vector_bfloat16"
+      ],
+      "order_changed": true,
+      "kendall_tau": -0.24242424242424243,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ]
+      ]
+    },
+    "guard_effect_with_barrier": {
+      "first": [
+        "log_softmax/transposed_middle_axis",
+        "log_softmax/half_width",
+        "add/transposed_float",
+        "log_softmax/batched_last_axis",
+        "matmul/strided_inputs",
+        "matmul/rectangular_half",
+        "log_softmax/odd_width",
+        "matmul/square",
+        "add/irregular_half",
+        "matmul/transpose_flags",
+        "add/vector_bfloat16",
+        "add/small_square"
+      ],
+      "second": [
+        "add/vector_bfloat16",
+        "add/irregular_half",
+        "log_softmax/half_width",
+        "log_softmax/odd_width",
+        "log_softmax/transposed_middle_axis",
+        "matmul/transpose_flags",
+        "matmul/rectangular_half",
+        "matmul/strided_inputs",
+        "matmul/square",
+        "log_softmax/batched_last_axis",
+        "add/small_square",
+        "add/transposed_float"
+      ],
+      "order_changed": true,
+      "kendall_tau": -0.15151515151515152,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ]
+      ]
+    },
+    "guard_effect_without_barrier": {
+      "first": [
+        "log_softmax/transposed_middle_axis",
+        "log_softmax/half_width",
+        "add/transposed_float",
+        "log_softmax/batched_last_axis",
+        "log_softmax/odd_width",
+        "matmul/transpose_flags",
+        "matmul/strided_inputs",
+        "matmul/rectangular_half",
+        "add/irregular_half",
+        "matmul/square",
+        "add/small_square",
+        "add/vector_bfloat16"
+      ],
+      "second": [
+        "add/irregular_half",
+        "log_softmax/half_width",
+        "add/vector_bfloat16",
+        "matmul/rectangular_half",
+        "log_softmax/odd_width",
+        "matmul/transpose_flags",
+        "log_softmax/transposed_middle_axis",
+        "add/transposed_float",
+        "matmul/strided_inputs",
+        "matmul/square",
+        "log_softmax/batched_last_axis",
+        "add/small_square"
+      ],
+      "order_changed": true,
+      "kendall_tau": 0.030303030303030304,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ]
+      ]
+    },
+    "production_candidate_over_oracle_path": {
+      "first": [
+        "add/transposed_float",
+        "log_softmax/batched_last_axis",
+        "log_softmax/transposed_middle_axis",
+        "matmul/transpose_flags",
+        "log_softmax/half_width",
+        "log_softmax/odd_width",
+        "matmul/rectangular_half",
+        "matmul/strided_inputs",
+        "add/small_square",
+        "add/vector_bfloat16",
+        "add/irregular_half",
+        "matmul/square"
+      ],
+      "second": [
+        "add/irregular_half",
+        "log_softmax/half_width",
+        "log_softmax/odd_width",
+        "matmul/transpose_flags",
+        "matmul/square",
+        "matmul/strided_inputs",
+        "matmul/rectangular_half",
+        "add/vector_bfloat16",
+        "add/small_square",
+        "log_softmax/transposed_middle_axis",
+        "add/transposed_float",
+        "log_softmax/batched_last_axis"
+      ],
+      "order_changed": true,
+      "kendall_tau": -0.3333333333333333,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ]
+      ]
+    },
+    "production_self_vs_self_candidate_over_oracle": {
+      "first": [
+        "log_softmax/batched_last_axis",
+        "log_softmax/half_width",
+        "add/irregular_half",
+        "matmul/transpose_flags",
+        "add/transposed_float",
+        "add/small_square",
+        "matmul/strided_inputs",
+        "log_softmax/odd_width",
+        "log_softmax/transposed_middle_axis",
+        "matmul/square",
+        "matmul/rectangular_half",
+        "add/vector_bfloat16"
+      ],
+      "second": [
+        "log_softmax/half_width",
+        "add/small_square",
+        "add/irregular_half",
+        "log_softmax/odd_width",
+        "matmul/square",
+        "matmul/rectangular_half",
+        "log_softmax/batched_last_axis",
+        "log_softmax/transposed_middle_axis",
+        "matmul/transpose_flags",
+        "add/vector_bfloat16",
+        "add/transposed_float",
+        "matmul/strided_inputs"
+      ],
+      "order_changed": true,
+      "kendall_tau": 0.24242424242424243,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/irregular_half",
+          "add/transposed_float"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/small_square",
+          "add/transposed_float"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "add/small_square",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/half_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/half_width"
+        ],
+        [
+          "log_softmax/half_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/irregular_half",
+          "add/small_square"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/small_square",
+          "matmul/square"
+        ],
+        [
+          "add/small_square",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/small_square",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/square"
+        ],
+        [
+          "add/irregular_half",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/irregular_half",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/odd_width"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/odd_width"
+        ],
+        [
+          "log_softmax/odd_width",
+          "matmul/strided_inputs"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/square"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/square"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/square"
+        ],
+        [
+          "matmul/square",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/rectangular_half"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/rectangular_half"
+        ],
+        [
+          "matmul/rectangular_half",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/batched_last_axis"
+        ],
+        [
+          "log_softmax/batched_last_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/vector_bfloat16",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "add/transposed_float",
+          "log_softmax/transposed_middle_axis"
+        ],
+        [
+          "log_softmax/transposed_middle_axis",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/transpose_flags"
+        ],
+        [
+          "matmul/strided_inputs",
+          "matmul/transpose_flags"
+        ],
+        [
+          "add/transposed_float",
+          "add/vector_bfloat16"
+        ],
+        [
+          "add/vector_bfloat16",
+          "matmul/strided_inputs"
+        ],
+        [
+          "add/transposed_float",
+          "matmul/strided_inputs"
+        ]
+      ]
+    }
+  },
+  "variant_rankings": {
+    "add/small_square": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ]
+      ]
+    },
+    "add/irregular_half": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ]
+    },
+    "add/transposed_float": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "production_candidate_path",
+        "guarded_sync_before_end"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": true,
+      "kendall_tau": 0.8666666666666667,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "production_oracle_path",
+          "unguarded_no_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "production_oracle_path",
+          "unguarded_no_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ]
+      ]
+    },
+    "add/vector_bfloat16": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ]
+    },
+    "log_softmax/odd_width": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": []
+    },
+    "log_softmax/half_width": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [],
+      "unresolved_pairs_second": []
+    },
+    "log_softmax/transposed_middle_axis": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ]
+    },
+    "log_softmax/batched_last_axis": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ]
+    },
+    "matmul/square": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "production_oracle_path",
+        "unguarded_sync_before_end",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": true,
+      "kendall_tau": 0.8666666666666667,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ]
+      ],
+      "unresolved_pairs_second": [
+        [
+          "unguarded_no_sync_before_end",
+          "unguarded_sync_before_end"
+        ],
+        [
+          "production_oracle_path",
+          "unguarded_no_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ]
+    },
+    "matmul/rectangular_half": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ]
+      ],
+      "unresolved_pairs_second": []
+    },
+    "matmul/strided_inputs": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": []
+    },
+    "matmul/transpose_flags": {
+      "first": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "second": [
+        "unguarded_no_sync_before_end",
+        "unguarded_sync_before_end",
+        "production_oracle_path",
+        "guarded_no_sync_before_end",
+        "guarded_sync_before_end",
+        "production_candidate_path"
+      ],
+      "order_changed": false,
+      "kendall_tau": 1.0,
+      "resolved_order_flips": [],
+      "changed": false,
+      "unresolved_pairs_first": [
+        [
+          "guarded_no_sync_before_end",
+          "guarded_sync_before_end"
+        ],
+        [
+          "guarded_no_sync_before_end",
+          "production_candidate_path"
+        ]
+      ],
+      "unresolved_pairs_second": []
+    }
+  },
+  "note": "Two invocations are two process-level repeats on one device, not a population of devices."
+}
