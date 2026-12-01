@@ -193,6 +193,18 @@ The check command validates correctness only. It explicitly reports timing
 and Triton eligibility as unmeasured/unchecked; a PyTorch stand-in is useful
 for CPU integration tests but is not a valid scored Triton submission.
 
+### Execute public harness experiments
+
+The [experiment runner](docs/tritongym2-experiment-runner.md) connects dynamic,
+fixed-workflow, and independent-resampling policies to the same public adapter,
+model transports, resource caps, and validated traces. It supports DeepSeek
+Chat Completions and Anthropic Messages without hidden request retries. A
+scripted CPU smoke example runs without credentials; live execution is explicit.
+Completed runs can be resumed without repeating model calls, while interrupted
+or inconsistent evidence is preserved for inspection. Its reports currently
+measure public correctness and recorded cost, with GPU timing/eligibility and
+private final evaluation still separate.
+
 ```mermaid
 flowchart TD
     A[Agent policy] --> B[Public case checks]

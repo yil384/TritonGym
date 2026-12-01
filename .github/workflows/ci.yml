@@ -61,6 +61,21 @@ jobs:
             --pack benchmark/taskpacks/development.json \
             --model ci-planning-placeholder --output reports/example-plan.json
 
+      - name: Run public harness smoke with scripted model responses
+        run: |
+          python scripts/plan_harness_experiments.py \
+            --pack benchmark/taskpacks/development.json --model scripted-smoke \
+            --repeats 1 --max-model-calls 2 --max-evaluations 2 \
+            --output reports/smoke-plan.json
+          python -m benchmark.experiments.runner \
+            --plan reports/smoke-plan.json --output reports/experiment-smoke \
+            --provider scripted --fixture examples/experiments/offline-candidates.json \
+            --device cpu --execute
+          python -m benchmark.experiments.runner \
+            --plan reports/smoke-plan.json --output reports/experiment-smoke \
+            --provider scripted --fixture examples/experiments/offline-candidates.json \
+            --device cpu --execute --resume
+
       - name: Save CPU test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,6 +86,8 @@ jobs:
             reports/taskpack-cpu.json
             reports/development-cpu.json
             reports/example-plan.json
+            reports/smoke-plan.json
+            reports/experiment-smoke/
           retention-days: 7
 
   validate:

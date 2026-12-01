@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "purpose": "offline_smoke",
+  "description": "Deliberately wrong then correct PyTorch stand-ins for wiring checks. These are not Triton oracles, model outputs, or method-quality evidence.",
+  "candidates": {
+    "add": [
+      "def triton_add(a, b):\n    return (a + b).unsqueeze(0)\n",
+      "def triton_add(a, b):\n    return a + b\n"
+    ],
+    "log_softmax": [
+      "import torch\ndef triton_log_softmax(x, dim=-1):\n    return torch.zeros_like(x)\n",
+      "import torch\ndef triton_log_softmax(x, dim=-1):\n    return torch.log_softmax(x, dim=dim)\n"
+    ],
+    "matmul": [
+      "def triton_matmul(a, b, transpose_a=False, transpose_b=False):\n    if transpose_a: a = a.transpose(-2, -1)\n    if transpose_b: b = b.transpose(-2, -1)\n    return a.float() @ b.float()\n",
+      "import torch\ndef triton_matmul(a, b, transpose_a=False, transpose_b=False):\n    if transpose_a: a = a.transpose(-2, -1)\n    if transpose_b: b = b.transpose(-2, -1)\n    return (a.float() @ b.float()).to(torch.float16)\n"
+    ]
+  }
+}
