@@ -332,3 +332,20 @@ def test_active_fields_and_method_specific_surface():
     gated["controller"]["profile_min_remaining_model_calls"] = 7
     assert pc.effective_sha256(off) == pc.effective_sha256(gated)
     assert pc.effective_sha256(off) != pc.effective_sha256(pc.default_config("fixed"))
+
+
+def test_leader_never_accepts_a_policy_config():
+    class NoSession:
+        def __getattr__(self, name):
+            pytest.fail("session used before config rejection")
+    with pytest.raises(ValueError, match="Leader-SS"):
+        policies.run_policy("leader", NoSession(), pc.default_config("dynamic"))
+
+
+def test_policy_config_rejects_plans_with_leader_jobs_before_any_work(tmp_path):
+    manual = pc.load_policy_config(EXAMPLES / "manual.json")[0]
+    path, pack, plan = _plan(tmp_path, (manual["method"], "leader"))
+    with pytest.raises(ValueError, match="Leader-SS"):
+        runner.execute_plan(path, pack, tmp_path / "runs", lambda job: pytest.fail("backend constructed"),
+                            policy_config=manual)
+    assert not (tmp_path / "runs").exists()

@@ -1,0 +1,818 @@
+{
+  "schema_version": 1,
+  "purpose": "Mutable per-task admission evidence, kept outside the hash-identified packs. Paper counts must name the status they use.",
+  "status_fields": [
+    "specified",
+    "cpu_checked",
+    "gpu_reference_checked",
+    "gpu_oracle_checked",
+    "timing_qualified",
+    "final_evaluation_ready"
+  ],
+  "status_semantics": {
+    "specified": "Task contract and public cases load and are pinned by a checked builder.",
+    "cpu_checked": "CI validates the CPU reference on the pack's actual (not downscaled) cases: repeatable, finite, nontrivial.",
+    "gpu_reference_checked": "The reference and checker run correctly on the lab GPU for every case.",
+    "gpu_oracle_checked": "An independent Triton oracle passes every case on the lab GPU.",
+    "timing_qualified": "The shared scorer gives eligible, stable oracle timings on every case, with measured instrumentation bias.",
+    "final_evaluation_ready": "Private final cases exist and evaluation is enforced outside the policy loop."
+  },
+  "rules": "One entry per task per tracked pack. A true status requires evidence. Statuses are monotone in the listed order. A changed pack or task hash invalidates the inventory until re-reviewed.",
+  "packs": [
+    {
+      "name": "development",
+      "path": "benchmark/taskpacks/development.json",
+      "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+      "protocol_version": "tritongym-2-development-v2",
+      "tasks": {
+        "add": {
+          "task_definition_sha256": "97294de4a2ec06223c39bce0daa2fa31e47660dcf5d7472af2e82e4151abd2f9",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-40eb15f.json",
+              "note": "examples/experiments/oracles/add.py on H100"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "log_softmax": {
+          "task_definition_sha256": "ae5c7485af30d1d30fe83cc4ac3caf47b20e62f5f4e206d2b052e9a3acb12ace",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-40eb15f.json",
+              "note": "examples/experiments/oracles/log_softmax.py on H100"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "matmul": {
+          "task_definition_sha256": "3b1ea358524c1f095ce2ad17f5b2b324b5414ea49462ec94a5c4b39aea9f5419",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-40eb15f.json",
+              "note": "examples/experiments/oracles/matmul.py on H100"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "dropout": {
+          "task_definition_sha256": "18382fa4588f3be2252901736899c9cd30cb2159b6d186e0daa929bc8a3260ac",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "dequantize_rowwise": {
+          "task_definition_sha256": "99e4b57cbc7062005a161c45ee5de017b453dbc8e53ff77cc55d63ce493dec78",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "adam_update": {
+          "task_definition_sha256": "f3d7049f57b216dfbeb0c9b3dbd7cb3f84f595f6c1c29f4bec7e1b05ec9eaedf",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "per_block_int8": {
+          "task_definition_sha256": "184a25d908136932030a3f145cb85f0c6b2259a4430762bff51af75bf8a4ef97",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "fused_bias_gelu": {
+          "task_definition_sha256": "32c10f26b36d64f1091e097be41b0439946cf45e20bc41aafd2c74cba9ff3a59",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "masked_softmax": {
+          "task_definition_sha256": "4cd4b9401a1d5a3961942ec3b6d32a47b6eb58689e41ad78775246afc7fc5d4e",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "segmented_sum": {
+          "task_definition_sha256": "2883f88809aedfe5d3046f22de7f5efffd1784e80bb2e29ec0b7e9c667cfa8cb",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "cache_transform": {
+          "task_definition_sha256": "049f82b9dc67d24e8094a8045dbcaf06a1cb33a0bb42a68d98cf9e74d6a10a84",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "embedding": {
+          "task_definition_sha256": "5ade9e62cbd13bdc3d0448b5caa8de835fae36168d280918b7ad15dadd73357e",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "cross_entropy_loss": {
+          "task_definition_sha256": "4781f315f44a3425f6d7afa13fdd6e73b2cf186a1f27f19ef44cf437ea65ef00",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "fast_ce_loss": {
+          "task_definition_sha256": "c98e2812375f9e1217a866b13641d50774dcd0166fba39e4d4e91729a5013814",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "token_attn_llama2": {
+          "task_definition_sha256": "73b8694e0272e09645613881da6232b397814d2e3b52557bc46456e44b3b7919",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "multinomial_sampling": {
+          "task_definition_sha256": "3373c334a636f999966acde8a33a5ab2eb20bf6e4d89ed4d638d224cd88131d2",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "paged_kv_cache_update": {
+          "task_definition_sha256": "aee72799e0611eb99a4e4045da70ca0cd4fe020289584c5631ce8fce347e6040",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "flash_decode2": {
+          "task_definition_sha256": "e611361657cb17dad53e4a7882bafb287a2a9c7a5718a529fc67286b6c0110af",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "quantize_kv_transform": {
+          "task_definition_sha256": "3e9875d68b062ac3972c5df2e20859c1bbe4e776b5ff0d2c317297509c9bd4de",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "blocksparse_matmul": {
+          "task_definition_sha256": "09c66693b9e5c4a3b3a446ee473cba2272447340e501fa6e08068b81677bf5ce",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/development.json; scripts/build_development_pack.py --check; tests/ci/test_development_pack.py::test_committed_pack_matches_source_contracts"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": "tests/ci/test_development_pack.py::test_all_development_references_are_healthy; .github/workflows/ci.yml step 'Check and validate expanded development cases'",
+              "note": "CPU reference health only: repeatable, finite, rejects an all-zero answer, no undeclared mutation."
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-reference-40eb15f.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer admission and instrumentation-bias calibration (docs/tritongym2-gpu-scoring.md)"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "pending private final cases and enforced evaluation separation"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "performance",
+      "path": "benchmark/taskpacks/performance.json",
+      "pack_sha256": "870716f0a53d13c9a89fba8de792a312defd4f6685079efb8c3632dc1318dd4d",
+      "protocol_version": "tritongym-2-performance-v1",
+      "tasks": {
+        "add": {
+          "task_definition_sha256": "de30bff7f8113305a28ab63d4054c3e38f4f4cdca28c2d4ff93f2c9e16e4cb4e",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/performance.json; scripts/build_performance_pack.py --check; tests/ci/test_performance_pack.py"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": ".github/workflows/ci.yml step 'Check and validate public performance cases'; https://github.com/yil384/TritonGym/actions/runs/46566766740"
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-reference-8086d31.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-oracles-8086d31.json",
+              "note": "examples/experiments/oracles/add.py on H100"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer stability on representative shapes plus instrumentation-bias measurement"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "public pack; requires private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "log_softmax": {
+          "task_definition_sha256": "f7e7feb3d92fb4a8b0d004344221d273f51e35a444e4e487116120b91a80588b",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/performance.json; scripts/build_performance_pack.py --check; tests/ci/test_performance_pack.py"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": ".github/workflows/ci.yml step 'Check and validate public performance cases'; https://github.com/yil384/TritonGym/actions/runs/46566766740"
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-reference-8086d31.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-oracles-8086d31.json",
+              "note": "examples/experiments/oracles/log_softmax.py on H100"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer stability on representative shapes plus instrumentation-bias measurement"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "public pack; requires private final cases and enforced evaluation separation"
+            }
+          }
+        },
+        "matmul": {
+          "task_definition_sha256": "a1d11fdc79b7453cad59d9ce8b180277528195eaf5d97791833fb2ce2e71fb5d",
+          "status": {
+            "specified": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/performance.json; scripts/build_performance_pack.py --check; tests/ci/test_performance_pack.py"
+            },
+            "cpu_checked": {
+              "value": true,
+              "evidence": ".github/workflows/ci.yml step 'Check and validate public performance cases'; https://github.com/yil384/TritonGym/actions/runs/46566766740"
+            },
+            "gpu_reference_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-reference-8086d31.json",
+              "note": "H100; reference as its own stand-in, not oracle evidence"
+            },
+            "gpu_oracle_checked": {
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/performance-gpu-oracles-8086d31.json",
+              "note": "examples/experiments/oracles/matmul.py on H100"
+            },
+            "timing_qualified": {
+              "value": false,
+              "evidence": null,
+              "note": "pending lab GPU: shared-scorer stability on representative shapes plus instrumentation-bias measurement"
+            },
+            "final_evaluation_ready": {
+              "value": false,
+              "evidence": null,
+              "note": "public pack; requires private final cases and enforced evaluation separation"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import sys
 from benchmark.taskpacks import core
 from scripts.plan_harness_experiments import digest
 from .models import HTTPModelBackend, ModelReply
-from . import policies, policy_config as policy_configs, profiling as profile_tools
+from . import leader_adapter, policies, policy_config as policy_configs, profiling as profile_tools
 from .session import ExperimentSession, IdentityChanged, session_identity
 
 
@@ -91,7 +91,7 @@ def load_plan(plan_path, pack_path):
               "max_evaluation_batches": 0, "max_individual_case_checks": 0}
     for job in jobs:
         name = job.get("task")
-        if not isinstance(name, str) or name not in tasks or job.get("method") not in (*policies.METHODS, "leader"):
+        if not isinstance(name, str) or name not in tasks or job.get("method") not in policies.ALL_METHODS:
             raise ValueError("unknown planned task or method")
         task = tasks[name]
         repeat = job.get("repeat")
@@ -149,6 +149,7 @@ class ScriptedBackend:
         self.candidates = list(candidates)
         self.job = dict(job)
         self.calls = 0
+        self.generations = 0
 
     def identity(self):
         return {"provider": "scripted", "model": self.job["model"], "task": self.job["task"],
@@ -158,7 +159,14 @@ class ScriptedBackend:
     def complete(self, system, prompt):
         index = self.calls
         self.calls += 1
-        if self.job["method"] == "dynamic":
+        if self.job["method"] == "leader":
+            # Leader-SS analysis calls receive fixed text; generation calls cycle the candidates.
+            if system == leader_adapter.ANALYZE_SYSTEM:
+                text = "Offline fixture analysis: no model was called; consider checking the public contract."
+            else:
+                text = self.candidates[self.generations % len(self.candidates)]
+                self.generations += 1
+        elif self.job["method"] == "dynamic":
             decision = ({"action": "evaluate", "code": self.candidates[index], "reason": "offline wiring fixture"}
                         if index < len(self.candidates) else {"action": "stop", "reason": "fixture complete"})
             text = json.dumps(decision)
@@ -171,6 +179,7 @@ class ScriptedBackend:
 def _sources():
     paths = {path.stem: path for path in Path(__file__).parent.glob("*.py")}
     paths["planner"] = core.REPO_ROOT / "scripts/plan_harness_experiments.py"
+    paths["historical_leader"] = core.REPO_ROOT / leader_adapter.HISTORICAL_SOURCE
     return {name: _hash_file(path) for name, path in sorted(paths.items())}
 
 
@@ -194,6 +203,8 @@ def resolve_policy_config(config, plan):
     config, error = policy_configs.validate_policy_config(config)
     if error:
         raise ValueError(f"invalid policy config: {error}")
+    if any(job["method"] == "leader" for job in plan["jobs"]):
+        raise ValueError("policy configs cannot run Leader-SS jobs; Leader-SS keeps its frozen adapter configuration")
     methods = {job["method"] for job in plan["jobs"] if job["method"] in policies.METHODS}
     if methods != {config["method"]}:
         raise ValueError(f"policy config for method {config['method']!r} cannot run plan methods {sorted(methods)}")
@@ -224,13 +235,15 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
     if not selected or selected - {job["run_id"] for job in plan["jobs"]}:
         raise ValueError("select at least one known run id")
     selected_jobs = [job for job in plan["jobs"] if job["run_id"] in selected]
-    if any(job["method"] not in policies.METHODS for job in selected_jobs):
-        raise ValueError("Leader requires a shared-session adapter before execution; it is not silently substituted")
+    if any(job["method"] == "leader" for job in plan["jobs"]):
+        _, error = leader_adapter.historical_source_status()
+        if error:
+            raise ValueError(error)
     sources = _sources()
     plan_hash = _hash_file(plan_path)
     if read_json(plan_path) != plan:
         raise IdentityChanged("plan changed after validation")
-    backends = {job["run_id"]: backend_factory(job) for job in plan["jobs"] if job["method"] in policies.METHODS}
+    backends = {job["run_id"]: backend_factory(job) for job in plan["jobs"]}
     group = {"schema_version": 1, "plan_sha256": plan_hash, "pack_sha256": plan["pack_sha256"],
              "protocol_version": plan["protocol_version"], "source_sha256": sources,
              "execution_mode": execution_mode, "device": device, "timeout": timeout,
@@ -244,8 +257,6 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
     common_signature = None
     backend_signatures = {}
     for job in plan["jobs"]:
-        if job["method"] not in policies.METHODS:
-            continue
         backend = backends[job["run_id"]]
         if backend.identity().get("model") != job["model"]:
             raise ValueError("backend model differs from planned model")
@@ -259,6 +270,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
         if policy_hash is not None:
             meta["policy_config_sha256"] = policy_hash
             meta["policy_config"] = copy.deepcopy(policy_config)
+        if job["method"] == "leader":
+            meta["leader_adapter"] = leader_adapter.adapter_identity()
         metadata[job["run_id"]] = meta
         identity = session_identity(pack_path, job["task"], backend, job["limits"],
                                     job["run_id"], device=device, timeout=timeout, metadata=meta,

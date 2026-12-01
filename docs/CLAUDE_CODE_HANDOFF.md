@@ -209,6 +209,12 @@ pack to conceal missing oracles. Imported local helpers are not currently
 dependency-hashed by this runner; use self-contained oracles or extend the
 dependency identity before reusing results after helper changes.
 
+That derived pack is checked in as
+`benchmark/taskpacks/derived/starting-oracles.json`, generated and verified by
+`scripts/derive_task_pack.py` (`--check`). See the
+[GPU qualification guide](tritongym2-gpu-qualification.md); it has not yet been
+run on a GPU.
+
 ### 3.4 Qualify the shared profiler
 
 Read the scorer guide and inspect the installed options before executing:
@@ -325,6 +331,14 @@ protocol before reporting performance. Retain the original diagnostic data;
 do not simply remove candidate checks to obtain a better number. The separate
 CUPTI admission probe and per-invocation lightweight launch guard provide
 different evidence, and both must work on the target runtime.
+
+Tooling for this section (CPU-tested, not yet run on a GPU):
+`scripts/qualify_gpu.py` runs the probe table above through the shared scorer
+and writes passed/failed/blocked states with raw reports, and
+`scripts/measure_timing_bias.py run-twice` measures barrier and guard effects,
+production self-vs-self ratios, and a `do_bench` reference in two independent
+invocations. Its outputs are labeled `diagnostic_bias_measurement`. Commands
+are in the [GPU qualification guide](tritongym2-gpu-qualification.md).
 
 Qualification is scoped to the supported runtime policy. PyTorch dispatch and
 Triton launch observation do not prove arbitrary submitted Python is safe or

@@ -1,0 +1,413 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/ScalingIntelligence/KernelBench",
+  "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+  "generated_from": "git ls-tree -r <commit> -- LICENSE KernelBench/level1 and git cat-file blob <sha> in the pinned clone's object store (not its working tree); each blob's sha1('blob <len>\\0' + bytes) was re-verified",
+  "purpose": "Independent record of the pinned upstream bytes. build_bundle refuses a checkout at the pinned commit whose LICENSE or level-1 files differ from this table or whose level-1 file set differs.",
+  "files": {
+    "KernelBench/level1/100_HingeLoss.py": {
+      "git_blob_sha1": "0b733a0595518c3d054b4479ab3e0eaa650be726",
+      "sha256": "8e7ab261247e266e1b765957db04ea6972ac5dc9544607c059848d2417d5d3a1"
+    },
+    "KernelBench/level1/10_3D_tensor_matrix_multiplication.py": {
+      "git_blob_sha1": "2048d0f59eadd5c3170f94667cf63ac6c7c2aef5",
+      "sha256": "bd4013a4d5563e3a0a7da6c055dd9c83fbedb5fdd2842e8610a84a510f75e0af"
+    },
+    "KernelBench/level1/11_4D_tensor_matrix_multiplication.py": {
+      "git_blob_sha1": "aae74fb45439656495be8c6cc13b137cff7c4c66",
+      "sha256": "f4e0b2e7721b68c8cf3d7109ae24690b0761eb01c79601f4330bbeffe8471bc8"
+    },
+    "KernelBench/level1/12_Matmul_with_diagonal_matrices_.py": {
+      "git_blob_sha1": "0e36c27541fc8be47a70b87b2f107c67e2b6e67c",
+      "sha256": "868bc16b165dd00232690d06ff7f50578ee64769b16b9c53b7069b2df1b36cf3"
+    },
+    "KernelBench/level1/13_Matmul_for_symmetric_matrices.py": {
+      "git_blob_sha1": "e594c6007f0c5efecca542e1d8bf8c2c9ae53ea6",
+      "sha256": "5ee7c49134f3ed1d0af9a54ddcb3c00f57c91e1e3d28f1c1c9bbeb79e448c9cb"
+    },
+    "KernelBench/level1/14_Matmul_for_upper_triangular_matrices.py": {
+      "git_blob_sha1": "5bf5c5d3e6ff86d27540321aa05d6539d34e1172",
+      "sha256": "b661589687579a277b660c781f6f1e65921f7005e5fe85fb3de87e4cf9ea73aa"
+    },
+    "KernelBench/level1/15_Matmul_for_lower_triangular_matrices.py": {
+      "git_blob_sha1": "49b9e40b549ef470f0fb6059f135491be1fe23f6",
+      "sha256": "eb1491ef5450d332f680c390e23fb6bed47bb09702f0027168ce5b121b6077d3"
+    },
+    "KernelBench/level1/16_Matmul_with_transposed_A.py": {
+      "git_blob_sha1": "c523f80da23925966ec5811078f720ed075af7ec",
+      "sha256": "d3b2abe010f0732a889c8ccf21ac56885e7e013957a421c197de3681d56b4be9"
+    },
+    "KernelBench/level1/17_Matmul_with_transposed_B.py": {
+      "git_blob_sha1": "9922d1c11f2081bb1c6f57116e1a968e969a96ca",
+      "sha256": "00ef34b7e76d97b7cc95599fd2ff93d4d90f53c348fcc3c4cb657c2126f026b1"
+    },
+    "KernelBench/level1/18_Matmul_with_transposed_both.py": {
+      "git_blob_sha1": "a40e19820e380a06831171b129ec60fba093f790",
+      "sha256": "58f61b728890855d009329dbdbd0da4ac7d9390e46f7199b27dc353dd512ad19"
+    },
+    "KernelBench/level1/19_ReLU.py": {
+      "git_blob_sha1": "1f370caec96f53a2d86fc1a8050f5002f8a8c80b",
+      "sha256": "cbbfc9409662168ee7a5d3e7f7a59bf56e0faf9d763197e7f6a41fb5942dd63a"
+    },
+    "KernelBench/level1/1_Square_matrix_multiplication_.py": {
+      "git_blob_sha1": "963a3f87b1f98a7636c96a7f8284b3b7b483f96b",
+      "sha256": "7626d611b8f2c97a71ae40d731da8cb7ba067dc43cc2f3e8185ad85c68533f30"
+    },
+    "KernelBench/level1/20_LeakyReLU.py": {
+      "git_blob_sha1": "fff5aa11f1306cbbccb3c4470c58d96d97e1b7bf",
+      "sha256": "5dea58d2392f446e0139e6cfb58bec3a1ac23cee90bb5c3e8a6ddab2909b7fbf"
+    },
+    "KernelBench/level1/21_Sigmoid.py": {
+      "git_blob_sha1": "2da3a601881c5893bfd7b7c876cee1a378ff37f3",
+      "sha256": "8f3ae78284ddd70b5c2fff66e066e967780245dee262fbf8cd2432498833796a"
+    },
+    "KernelBench/level1/22_Tanh.py": {
+      "git_blob_sha1": "22fc1126ad35e6bc4787ebbc6ad7e457275e16d0",
+      "sha256": "8d47a07cbd045c944bb0bbd613e9375ca8032f7062e36f7a5d3c427c30e88490"
+    },
+    "KernelBench/level1/23_Softmax.py": {
+      "git_blob_sha1": "77821d84ec773782992861a7b8dff7010edf6552",
+      "sha256": "c9fa418447f2d64d5aeb4763d817137c1cb5a6b411a580f0b6291a7b29301d75"
+    },
+    "KernelBench/level1/24_LogSoftmax.py": {
+      "git_blob_sha1": "989f6a03a40040323f93d9d515a61702241b2a4c",
+      "sha256": "2aa5cac0c12474ed17fad018fee6ccbb09ca7d200ece7981bb8a608200b81fb8"
+    },
+    "KernelBench/level1/25_Swish.py": {
+      "git_blob_sha1": "18d9b739ab5118e7ccefc6395f0960448b05ddd3",
+      "sha256": "dbc25cc89be043065594c2882809b129a442af34ecdc280b9be2bc04597d653a"
+    },
+    "KernelBench/level1/26_GELU_.py": {
+      "git_blob_sha1": "6b3cdc75e60cd539971ca7ea3c2697b13c8cf0d1",
+      "sha256": "6c08367ffb8a4153714fb8390ece47d8f0294f9e2152245840f3a9764ac8b69b"
+    },
+    "KernelBench/level1/27_SELU_.py": {
+      "git_blob_sha1": "a1292b891b8e438cb218c0f0f3a747ea5f90873f",
+      "sha256": "21aad8c91144bee2c507d134ffc9c365d555a6035dfea71e3044a9cdad8adf99"
+    },
+    "KernelBench/level1/28_HardSigmoid.py": {
+      "git_blob_sha1": "62ab26cd78778ee832ab424fc49bf4797f7a0153",
+      "sha256": "fc773884c6c52af0fd6d41c610ca5bd15f66c4c47f0d4e9fad24564afea4c50a"
+    },
+    "KernelBench/level1/29_Softplus.py": {
+      "git_blob_sha1": "0e547c39641cef73a28d18c64ceac1995f9909f6",
+      "sha256": "dadaed23e8f0194fc4840b5af4d10d397f96f2034eca0e36653078b270ce8539"
+    },
+    "KernelBench/level1/2_Standard_matrix_multiplication_.py": {
+      "git_blob_sha1": "e751dbfff4dee08138eec06ea075dea07f41c40f",
+      "sha256": "136a33c4d598d07cd7931ef8c0eff4e683c221af6fc43c2d89b6632d3f9902a0"
+    },
+    "KernelBench/level1/30_Softsign.py": {
+      "git_blob_sha1": "e76a5ec763919184639e1102e6da165b139377b6",
+      "sha256": "1c7b8e7dd71284dbfbcc33bf87b94c962b3cca6da90bbd2b5c5e8900b1354a75"
+    },
+    "KernelBench/level1/31_ELU.py": {
+      "git_blob_sha1": "ac871b7e577c964034c42d9e664029c975cd0e6e",
+      "sha256": "295e84c51758555d26571f14353c8c4a02a1c7eb213406129e6ea601385e6fd8"
+    },
+    "KernelBench/level1/32_HardTanh.py": {
+      "git_blob_sha1": "2f088d77c5cbf76bd8bf53e4b28bffd904a44fff",
+      "sha256": "b73a2ed250f2d9fec69a5899ddae3a15f41a9225b73a20ef6de5b8f8ef05fcf5"
+    },
+    "KernelBench/level1/33_BatchNorm.py": {
+      "git_blob_sha1": "0afd9c8ce822b3919a3a69fbd9e7046cecd3e3b5",
+      "sha256": "0b7f5ca58d6ec76a6faef2f583fa84ab2c14c0bfd09e7faf8c6289187a56cfc4"
+    },
+    "KernelBench/level1/34_InstanceNorm.py": {
+      "git_blob_sha1": "3af796024fdd3abe8fe803b0ffc8cd337e719895",
+      "sha256": "2e0d8b3c14a731ba9051a7487949e6bcb52e36eee6b707499cdc670332aedcad"
+    },
+    "KernelBench/level1/35_GroupNorm_.py": {
+      "git_blob_sha1": "f89da2cf83aac43f2621e7a875f20446a290d791",
+      "sha256": "e4462f85b3eaadd05bdce8655305f5bcddc49dd31ef0a3bba1b85a1cbb2d19bb"
+    },
+    "KernelBench/level1/36_RMSNorm_.py": {
+      "git_blob_sha1": "0281c2bc630f421aacb2f9cda7d138403e39a8a7",
+      "sha256": "8f6ee1b9ee212f3cee1069eff2b7935482713c99596b1024801868065e5a2b1d"
+    },
+    "KernelBench/level1/37_FrobeniusNorm_.py": {
+      "git_blob_sha1": "20d172c2eb7ccc595622b274d65725d1612dcdf3",
+      "sha256": "cf45f93a2a75102fdcc78a77833cbf6a2f40080fec5c7437ff1471b4092360ba"
+    },
+    "KernelBench/level1/38_L1Norm_.py": {
+      "git_blob_sha1": "f2d5774421eef9ae0acd87f82f09dd75450082ca",
+      "sha256": "02d29f98ba28001a4274fe713bf0b985ffc088aef1e83581ad11e4dbe239dfda"
+    },
+    "KernelBench/level1/39_L2Norm_.py": {
+      "git_blob_sha1": "f101d6584bf4fa5d7b5e5a318ea7e3d083dc17f3",
+      "sha256": "fb8153fbe2a50679fcbbc3114f46c4157547138679fb6ecbabec0497e90a55c3"
+    },
+    "KernelBench/level1/3_Batched_matrix_multiplication.py": {
+      "git_blob_sha1": "f3f807bf47581f01233740fa12f3522d3d8da33a",
+      "sha256": "310fb3bdf4f69ea178a5b5868bf204e83196cba71e4750be3fbbcb68b78d37f7"
+    },
+    "KernelBench/level1/40_LayerNorm.py": {
+      "git_blob_sha1": "01c062e7edf969c6c35bbe8ca1f2056ba4ec83ee",
+      "sha256": "8d975d7cee6946513dcfb6ba84c971e53a890f9d9c6f0a4fb828904941f25975"
+    },
+    "KernelBench/level1/41_Max_Pooling_1D.py": {
+      "git_blob_sha1": "1e743f118bc090d2df2f106537bb0b4754358030",
+      "sha256": "65bbc7b4b8c999990dacd9be04823886fecfec981a5d7484ddcf53302b04584d"
+    },
+    "KernelBench/level1/42_Max_Pooling_2D.py": {
+      "git_blob_sha1": "09b11e5e6361d305c590304e4269c4c7776160cd",
+      "sha256": "615a5a6d6baa0d13774cc17b305dd0588625e13a829bdef16395f5cd101e06bc"
+    },
+    "KernelBench/level1/43_Max_Pooling_3D.py": {
+      "git_blob_sha1": "e1d30495a6ce7e2bdcdf2e5d4953ab80586807ab",
+      "sha256": "c684de6a8afdb3e555952e692f07744531394f2ccd8ea5f34b68793f7f71b709"
+    },
+    "KernelBench/level1/44_Average_Pooling_1D.py": {
+      "git_blob_sha1": "337708791f92c07e7d26db323596a07441dd59db",
+      "sha256": "2c55c057fff2439d7bf30ad1cd33b9e72da6b9996cfc2f2bbde981e114a5b774"
+    },
+    "KernelBench/level1/45_Average_Pooling_2D.py": {
+      "git_blob_sha1": "60070378575007b491a8b939751066987c1c2c43",
+      "sha256": "3abae4a4776630cc55e066f3878c268e9338b4a936d50a38d8bd62d3bdefe1ba"
+    },
+    "KernelBench/level1/46_Average_Pooling_3D.py": {
+      "git_blob_sha1": "46487b04c16872d00f5b258fa473f42f3d62c438",
+      "sha256": "bb683a01c421e1e289b7cd765a7c199317984f4fccad885e69acf32fa97ce3d3"
+    },
+    "KernelBench/level1/47_Sum_reduction_over_a_dimension.py": {
+      "git_blob_sha1": "0231be980bb928a6f4e83f78b71f939a106bfaa9",
+      "sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab"
+    },
+    "KernelBench/level1/48_Mean_reduction_over_a_dimension.py": {
+      "git_blob_sha1": "df5c9511afdef8978ae7939683e106ae16b9c10f",
+      "sha256": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35"
+    },
+    "KernelBench/level1/49_Max_reduction_over_a_dimension.py": {
+      "git_blob_sha1": "bc1d55af68db368cf3539081d3cfbcd35370e3b9",
+      "sha256": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f"
+    },
+    "KernelBench/level1/4_Matrix_vector_multiplication_.py": {
+      "git_blob_sha1": "fb6a59ca9d7e6fdd395b77031f2b7fa958323ae4",
+      "sha256": "5f1476dfcbd291f393d469a2645ff628f1e393bd720c2fe36d5fa4f9181dd8a1"
+    },
+    "KernelBench/level1/50_conv_standard_2D__square_input__square_kernel.py": {
+      "git_blob_sha1": "bc84b338fcf228391e2739f598d810a5aa2d888a",
+      "sha256": "86ecad0e77b2c9f81d6c171f1325e85f4f23ae9ad4410bbfd096fca62e84d673"
+    },
+    "KernelBench/level1/51_Argmax_over_a_dimension.py": {
+      "git_blob_sha1": "11859e43d0a0ba1ce67602e3780cacc61829d5f5",
+      "sha256": "d6a2057c4c95a9737985b2b8ffda23595f812557c26a2263fec8edd594c61fbe"
+    },
+    "KernelBench/level1/52_Argmin_over_a_dimension.py": {
+      "git_blob_sha1": "8cfde908a2474ef035c500382e55e4c7d652771e",
+      "sha256": "e1764caddce33679126f225b4da455a95978be85ccf79a372e3ef549ee35ba8f"
+    },
+    "KernelBench/level1/53_Min_reduction_over_a_dimension.py": {
+      "git_blob_sha1": "0118b340905aa39b9300ca4098b69d68d36b237b",
+      "sha256": "db0c4b3f62e99ffc3a2cacd10c919db886f49c6ec9d97b9fc1ce14ff1e0925a7"
+    },
+    "KernelBench/level1/54_conv_standard_3D__square_input__square_kernel.py": {
+      "git_blob_sha1": "b7e0dd4f4de4550063417607e8c358881f53eda3",
+      "sha256": "98b074edf89802ed79b9b99c37d94eb1d781ab46037614390046ebf92a1f2f0d"
+    },
+    "KernelBench/level1/55_conv_standard_2D__asymmetric_input__square_kernel.py": {
+      "git_blob_sha1": "a4a653096718aee879b7da19ea6f2c770d9d8a10",
+      "sha256": "47145a97c980da1d78d88da5b63d2c6aab9a4b172509f3b3663137865b9485ee"
+    },
+    "KernelBench/level1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "139025accce36b80e8c61be4eb729d44ab0fce81",
+      "sha256": "c04ef3c4088981e9d3547eed0a0620e8ede3d0af4bff935e4a3e7ba9ba9aa652"
+    },
+    "KernelBench/level1/57_conv_transposed_2D__square_input__square_kernel.py": {
+      "git_blob_sha1": "a386430526982b013f754b19ea4947cb70a0c110",
+      "sha256": "9e84df45806e4fa36bef9b8ef98f255d86470ff81735e9ee98d2c721634fde52"
+    },
+    "KernelBench/level1/58_conv_transposed_3D__asymmetric_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "bca05c270ad1bf5c7a6cb7a4883292981e6561a2",
+      "sha256": "1673075fe1a9d3fa00f625f0059011c9aa7aa864d8030311673dab91fb9b3564"
+    },
+    "KernelBench/level1/59_conv_standard_3D__asymmetric_input__square_kernel.py": {
+      "git_blob_sha1": "2f4e31d72c967d3706f0d2cc9c93ca7efe39aa87",
+      "sha256": "fc6c48ace0b1c31d0eedd3c9ff5eca70dd5c84c0b50b9ce01a27eb8df51ca684"
+    },
+    "KernelBench/level1/5_Matrix_scalar_multiplication.py": {
+      "git_blob_sha1": "6b46f8b5ff406e1b150fb350544224999b444f6e",
+      "sha256": "f4d52425a8f72b4b22375494064f2ab1675e2caf29376c47a102211ce66d6987"
+    },
+    "KernelBench/level1/60_conv_standard_3D__square_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "c86a8480902e6e3d73ab878034617edc77b3399a",
+      "sha256": "3f7204c138ec6d09c25c38f39be1d5b7f43f4fa5270d68fe0323ad9b3149ffb9"
+    },
+    "KernelBench/level1/61_conv_transposed_3D__square_input__square_kernel.py": {
+      "git_blob_sha1": "68c9686085cc13fed99b99ceb14c91a24d24ad0a",
+      "sha256": "e60fffd91a6a43eeefb5069f4dd0f2316c7114f5bd3ca5264723b5d0531e9c76"
+    },
+    "KernelBench/level1/62_conv_standard_2D__square_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "f515967c7ea8a2cdf40507f62c20a0dd38e1c686",
+      "sha256": "033e91bf69225f07e61484d14450903e3d67e7cee1a119abd8b19d3e73a0c849"
+    },
+    "KernelBench/level1/63_conv_standard_2D__square_input__square_kernel.py": {
+      "git_blob_sha1": "2addcda2eaea88ae030b6cd65bbb57a86c222f45",
+      "sha256": "18b1d4ea7b3a52714f3607268b8a38b7457b2adcce2dc918bcdbf33cc267b463"
+    },
+    "KernelBench/level1/64_conv_transposed_1D.py": {
+      "git_blob_sha1": "161ab8393808b23d4b3438a6a24dd163083569cf",
+      "sha256": "0ad1a7811c8916691ae516c366a1ac888b011cf5699dd8b2e2a569cbef697c75"
+    },
+    "KernelBench/level1/65_conv_transposed_2D__square_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "683f3d57a48d52dad23847a0066a8fceb16c1c70",
+      "sha256": "5a2f6a47e83931e2c3d1e78cff3f6793415f963308ba0c2eb5c1a27596c3cfde"
+    },
+    "KernelBench/level1/66_conv_standard_3D__asymmetric_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "4659b36a34d55ebe98ede35d5b713696d8852772",
+      "sha256": "649fc141b68b3cd3fa83cdd3dda9a0e02f0367eb0a8307fe7fbe8b5968a305eb"
+    },
+    "KernelBench/level1/67_conv_standard_1D.py": {
+      "git_blob_sha1": "95091b366e1a270c1d2cd19391bd9f35c92b8c94",
+      "sha256": "d0ddb9f06cbe48f3930a31062b12514fb23eb9bb23500160f1085f795044b205"
+    },
+    "KernelBench/level1/68_conv_transposed_3D__square_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "03e7428706905c6fa48b9ac5da52d45614dfbfca",
+      "sha256": "eb318ee386ec2d3581938f4099366a8872936949104eabe312ec325ffdc0abbc"
+    },
+    "KernelBench/level1/69_conv_transposed_2D__asymmetric_input__asymmetric_kernel.py": {
+      "git_blob_sha1": "ca71c3f350168db51e4d55fb6aec1fb328ff0d8a",
+      "sha256": "6014891f7ba7a66ef05c012ab98e086b042fc10ec8a2d6af4f89b00f95861095"
+    },
+    "KernelBench/level1/6_Matmul_with_large_K_dimension_.py": {
+      "git_blob_sha1": "1e7b72662c24b4e439d3dc3d3f0842cdfae0f097",
+      "sha256": "18287323c43d000af0eaf384d8e142424182fb48e17cc317fc7009bb345bd7b0"
+    },
+    "KernelBench/level1/70_conv_transposed_3D__asymmetric_input__square_kernel.py": {
+      "git_blob_sha1": "caced58888a5ca8ea9638610badd4db49db2da23",
+      "sha256": "8b56475485149dc43e7475f12434b687dbd9f05fa10738cf7595337aff7adff3"
+    },
+    "KernelBench/level1/71_conv_transposed_2D__asymmetric_input__square_kernel.py": {
+      "git_blob_sha1": "f4b002dd1db4df3c9dedaa2a9feaa93cd5aca7bc",
+      "sha256": "02bb0b2e7744eb4c7d6576e135400b03da21efa4b999cef2ab4e5a44f49fd295"
+    },
+    "KernelBench/level1/72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_.py": {
+      "git_blob_sha1": "3cf00bc44eefb5db64cc0136a68832478609eafe",
+      "sha256": "e157db716a0915aa5ce7a23dc4c4b249e856cba1980cfd21c335630577382dc1"
+    },
+    "KernelBench/level1/73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped.py": {
+      "git_blob_sha1": "d8634831624d94f617f1cbc0adcc708cb7719486",
+      "sha256": "4622db3c59f819c43af8ac286c1e5b52d5464d0a502745688fe07c5cac087a9a"
+    },
+    "KernelBench/level1/74_conv_transposed_1D_dilated.py": {
+      "git_blob_sha1": "5d3c784cdd93103a10a70df4facaa6705f16c811",
+      "sha256": "25c5106ef9f520916e0d8e778aad984fc6e88008951f0c9458f90dec80976e5e"
+    },
+    "KernelBench/level1/75_conv_transposed_2D_asymmetric_input_asymmetric_kernel_strided__grouped____padded____dilated__.py": {
+      "git_blob_sha1": "366c825aaf2f14f71202c7480e8c86b98eb68dd4",
+      "sha256": "1926419776cf1be2030acb76de1e4a78d3cb8b8f172ffa74786bf3947a4c2bca"
+    },
+    "KernelBench/level1/76_conv_standard_1D_dilated_strided__.py": {
+      "git_blob_sha1": "4898212ef65ab8b0c986f452f49f98df432020f1",
+      "sha256": "83736e4c38632e0f72bcba6b3b74065b2dba668913e1b1161f9b5ad8b37e64e3"
+    },
+    "KernelBench/level1/77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__.py": {
+      "git_blob_sha1": "3a4c5b360166cc8d23c79f3038cf4f33490f8408",
+      "sha256": "a16f0026c2249c9f6e3a151fbf3b42db29dd17640a0ef9f001cbd1d09d5f9444"
+    },
+    "KernelBench/level1/78_conv_transposed_2D_asymmetric_input_asymmetric_kernel___padded__.py": {
+      "git_blob_sha1": "4d0120e2d6917889e4a670328f819f326f131e38",
+      "sha256": "0044003d489f732f5679fe7ea162d4a8a10a647503d097826b53fc3e255a8a51"
+    },
+    "KernelBench/level1/79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__.py": {
+      "git_blob_sha1": "f0db96c1c4cf668ab1c9a406ec58e3134ebd3c14",
+      "sha256": "9e1baebd13c14f9b6883023e6ca7881f8d95aa529f01b4c95e54ad713295cc89"
+    },
+    "KernelBench/level1/7_Matmul_with_small_K_dimension_.py": {
+      "git_blob_sha1": "d24386f44ad2af71b6c653c5292feee92fbe354d",
+      "sha256": "66b12b830db873ab706900ffb52abd9fa43321829eee40a27d395441db2f2966"
+    },
+    "KernelBench/level1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__.py": {
+      "git_blob_sha1": "e5bbc457ae62fdd1c008ec7f4c4fa52eb8016f75",
+      "sha256": "4706128a7dfef02da3d2ebb72874eb81db833c6b6369b5413d40985e8ad0ea39"
+    },
+    "KernelBench/level1/81_conv_transposed_2D_asymmetric_input_square_kernel___dilated____padded____strided__.py": {
+      "git_blob_sha1": "22da04eac1769d82ad8840e3ea8ad0b6118cfe9b",
+      "sha256": "8f292796522673552a00abd3f89843964ea9e60b06770c4554c9cba602c3499e"
+    },
+    "KernelBench/level1/82_conv_depthwise_2D_square_input_square_kernel.py": {
+      "git_blob_sha1": "242ad03bb770afec64bdba8e948fecc47e51d5d4",
+      "sha256": "23578d4c1257ee9c2b86ab8969eb91292aca2b9699ab15b2b72ea7e8d438078f"
+    },
+    "KernelBench/level1/83_conv_depthwise_2D_square_input_asymmetric_kernel.py": {
+      "git_blob_sha1": "ec46e8a5211a6c3c3b3f7c639d3fdadf878b85bf",
+      "sha256": "09f5690aceba6d92769440e5a2698a76aec7b1f45d63e3198af5884c4d40ea10"
+    },
+    "KernelBench/level1/84_conv_depthwise_2D_asymmetric_input_square_kernel.py": {
+      "git_blob_sha1": "345bdf0222b599df70f31c82ac41b6aa265661b1",
+      "sha256": "1af31dab803ef4f4e5b94f7bbe54260ef23930715610d1cbd8e7cdcd88e5c45c"
+    },
+    "KernelBench/level1/85_conv_depthwise_2D_asymmetric_input_asymmetric_kernel.py": {
+      "git_blob_sha1": "5f49b88b2d125acefb3b5443c4298028977165da",
+      "sha256": "5538e14c57c791611e5e6a663cbed1051af510257a603100a25cbebc78b7a8aa"
+    },
+    "KernelBench/level1/86_conv_depthwise_separable_2D.py": {
+      "git_blob_sha1": "fad4c50a123af40105221819849f5fc646f8bf0a",
+      "sha256": "cee48ffdb13900385835c6390154a3886bd9ad8b84154ae1d37f0148cd8feabe"
+    },
+    "KernelBench/level1/87_conv_pointwise_2D.py": {
+      "git_blob_sha1": "e8d975661b88961cdf2ac08927224206b3fc48e0",
+      "sha256": "5608fbde926998ce10992790b9c1b09a15481cbd005472b0ad54d70db41eb1d8"
+    },
+    "KernelBench/level1/88_MinGPTNewGelu.py": {
+      "git_blob_sha1": "9a4e2421b49c1f38d30a0597b47ac3928759f9b9",
+      "sha256": "4c715023579e2edc7d7af2a6799ea6cb9ef1b9278670cfbe2d0e61d111003c4f"
+    },
+    "KernelBench/level1/89_cumsum.py": {
+      "git_blob_sha1": "8088d2b73d62514e771a1982c46acb82c76b998a",
+      "sha256": "24eea19436dc41aa36ae3364b422d784c4f20175903f894e06beeb9cff15c02d"
+    },
+    "KernelBench/level1/8_Matmul_with_irregular_shapes_.py": {
+      "git_blob_sha1": "518bbfb3b7dd031675175d6213ac7a2607835ea5",
+      "sha256": "717f98e135d8c11b5005bd869b36843960de2c06151beb3d7dd6a760a987223c"
+    },
+    "KernelBench/level1/90_cumprod.py": {
+      "git_blob_sha1": "7bc3cda4b1d3690019ef7060be9db9136ed67d9c",
+      "sha256": "17408793b4846d75bef22fff5c2a16c7d836409eabc0476c8060f75183a64665"
+    },
+    "KernelBench/level1/91_cumsum_reverse.py": {
+      "git_blob_sha1": "19ad6fd8cda26c0356980f2eebab28b19e8bbeed",
+      "sha256": "170f4bb30f01abdec9b149d78a816e66bdc93967253ade8244dca1b8372038fd"
+    },
+    "KernelBench/level1/92_cumsum_exclusive.py": {
+      "git_blob_sha1": "e68dacaddbbee86e3633100e82549a78e36a8683",
+      "sha256": "ec1551c196130f5d7fae707f0750016c35b988e76aa3f1657da4347f463ced86"
+    },
+    "KernelBench/level1/93_masked_cumsum.py": {
+      "git_blob_sha1": "87e5d56d06798cbf62768fb3e34a9c7b7ba75b4a",
+      "sha256": "8b1591c5c8242968acc0677a4a1308b7a704534724782c3858b4cb0b10828769"
+    },
+    "KernelBench/level1/94_MSELoss.py": {
+      "git_blob_sha1": "2dc77eed18166d5881e639edfe69a02e06c79320",
+      "sha256": "1bc23c8534d817cd5acff184eb8d3849f43b96b6dffcde6ab78a1c71a8fe64f3"
+    },
+    "KernelBench/level1/95_CrossEntropyLoss.py": {
+      "git_blob_sha1": "fa4a224562336d1ad1f099ea8a28a51cc9a02b5e",
+      "sha256": "4cdfaaf1c2118369987c7a0c24b4487fee4bb90fdce50f592bded59cf61ae9bd"
+    },
+    "KernelBench/level1/96_HuberLoss.py": {
+      "git_blob_sha1": "5e60d5df3b1110fb0c53466b0298b672b0c01b39",
+      "sha256": "51a7c78a527206ba8da2b24cbbfd3c8a043146a9d690d4304c5e95a199425747"
+    },
+    "KernelBench/level1/97_ScaledDotProductAttention.py": {
+      "git_blob_sha1": "ba4bd02bb2f44ece594fed0f03b1c19bd29c1e6e",
+      "sha256": "a07ca5135657c2ea29f7b7a66ec1815560858ad69fa88221bfc0f82bd5648091"
+    },
+    "KernelBench/level1/98_KLDivLoss.py": {
+      "git_blob_sha1": "7043a992463b8c3f41f80845b2f8ef876761fcfb",
+      "sha256": "ff13e10c26851cc7262cd993dd289ad21b18dbb1dd65bb2159d7052582b1ccd5"
+    },
+    "KernelBench/level1/99_TripletMarginLoss.py": {
+      "git_blob_sha1": "3ca0b4467e43ffcbb9831fc5021f35ba432e5894",
+      "sha256": "07fce40303b9ba5fdc3e5b6ae61c35ed47ac291e9e0f4e62c21a8ba2763cea0c"
+    },
+    "KernelBench/level1/9_Tall_skinny_matrix_multiplication_.py": {
+      "git_blob_sha1": "dc8f28c99a220b7854571b4b15010bbf56798a29",
+      "sha256": "06a133f60f0d704b70014b210031e3937d7a183c90ea11800357ce6b55c89c18"
+    },
+    "LICENSE": {
+      "git_blob_sha1": "c6aaaad2c8fcc10c842167f9aa675512c589c849",
+      "sha256": "fb5917dd8e4476fa75e89ef6f03dccf07d4859636bc23c7db50e6c0413887b9e"
+    }
+  }
+}
