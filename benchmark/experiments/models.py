@@ -199,7 +199,7 @@ class HTTPModelBackend:
 
     def __init__(self, provider, model, *, api_key_env=None, base_url=None,
                  temperature=0.2, max_output_tokens=4096, timeout=60,
-                 requested_seed=None, api_version=None):
+                 requested_seed=None, api_version=None, thinking=None):
         if provider not in DEFAULTS:
             raise ValueError("provider must be deepseek or anthropic")
         if not isinstance(model, str) or not model.strip():
@@ -222,6 +222,10 @@ class HTTPModelBackend:
                 raise ValueError("Anthropic API 2026-10-21 requires temperature=None")
         elif api_version is not None:
             raise ValueError("api_version applies only to the Anthropic backend")
+        # DeepSeek counts hidden reasoning against max_tokens, so a reasoning model can
+        # spend the whole allowance and return an empty answer. None keeps the API default.
+        if thinking is not None and (provider != "deepseek" or thinking not in {"enabled", "disabled"}):
+            raise ValueError("thinking must be enabled or disabled and applies only to the DeepSeek backend")
         default_url, default_env = DEFAULTS[provider]
         api_key_env = default_env if api_key_env is None else api_key_env
         if not isinstance(api_key_env, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", api_key_env):
@@ -230,14 +234,14 @@ class HTTPModelBackend:
         self.endpoint = _endpoint(default_url if base_url is None else base_url, provider)
         self.api_key_env, self.api_version = api_key_env, api_version
         self.temperature, self.max_output_tokens = temperature, max_output_tokens
-        self.timeout = timeout
+        self.timeout, self.thinking = timeout, thinking
         self._opener = build_opener(_RejectRedirect())
 
     def identity(self):
         return {"provider": self.provider, "model": self.model, "endpoint": self.endpoint,
                 "api_version": self.api_version,
                 "decoding": {"temperature": self.temperature, "max_output_tokens": self.max_output_tokens,
-                             "requested_seed": None, "controls": "requested; provider/model dependent"},
+                             "requested_seed": None, "thinking": self.thinking, "controls": "requested; provider/model dependent"},
                 "request_timeout_seconds": self.timeout, "automatic_retries": 0,
                 "timeout_scope": "socket I/O; not a hard end-to-end deadline",
                 "redirects": "rejected", "streaming": False, "max_response_bytes": MAX_RESPONSE_BYTES}
@@ -255,6 +259,8 @@ class HTTPModelBackend:
                    "Authorization": f"Bearer {api_key}"}
         if self.provider == "deepseek":
             body["messages"] = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+            if self.thinking is not None:
+                body["thinking"] = {"type": self.thinking}
         else:
             body.update(system=system, messages=[{"role": "user", "content": prompt}])
             headers["anthropic-version"] = self.api_version

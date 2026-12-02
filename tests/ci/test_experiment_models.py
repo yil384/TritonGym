@@ -223,6 +223,7 @@ def test_explicit_gateway_base_url_is_recorded(provider, base, endpoint):
     {"timeout": 0}, {"timeout": float("nan")}, {"timeout": float("inf")},
     {"temperature": float("nan")}, {"temperature": True}, {"temperature": 3},
     {"api_version": "2026-10-21"}, {"api_key_env": "a-secret-value!"},
+    {"thinking": "off"}, {"thinking": True},
 ])
 def test_invalid_configuration_fails_before_network(kwargs):
     with pytest.raises(ValueError):
@@ -255,3 +256,19 @@ def test_invalid_header_key_is_rejected_without_exposing_it(monkeypatch, value):
     with pytest.raises(ModelTransportError) as exc:
         client.complete("", "prompt")
     assert value not in str(exc.value) and not client._opener.calls
+
+
+def test_deepseek_thinking_switch_is_sent_and_recorded(monkeypatch):
+    client = backend(monkeypatch, "deepseek", deepseek_reply(), thinking="disabled")
+    client.complete("system", "prompt")
+    assert json.loads(client._opener.calls[0][0].data)["thinking"] == {"type": "disabled"}
+    assert client.identity()["decoding"]["thinking"] == "disabled"
+
+
+def test_thinking_is_omitted_by_default_and_rejected_for_anthropic(monkeypatch):
+    client = backend(monkeypatch, "deepseek", deepseek_reply())
+    client.complete("system", "prompt")
+    assert "thinking" not in json.loads(client._opener.calls[0][0].data)
+    assert client.identity()["decoding"]["thinking"] is None
+    with pytest.raises(ValueError):
+        HTTPModelBackend("anthropic", "model", thinking="disabled")
