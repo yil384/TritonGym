@@ -13,6 +13,7 @@ from benchmark.taskpacks import core
 from scripts.plan_harness_experiments import digest
 from .models import HTTPModelBackend, ModelReply
 from . import leader_adapter, policies, policy_config as policy_configs, profiling as profile_tools
+from . import typed_controller
 from .session import ExperimentSession, IdentityChanged, session_identity
 
 
@@ -166,6 +167,10 @@ class ScriptedBackend:
             else:
                 text = self.candidates[self.generations % len(self.candidates)]
                 self.generations += 1
+        elif self.job["method"] == "typed":
+            decision = ({"action": "new_approach", "code": self.candidates[index], "reason": "offline wiring fixture"}
+                        if index < len(self.candidates) else {"action": "stop", "reason": "fixture complete"})
+            text = json.dumps(decision)
         elif self.job["method"] == "dynamic":
             decision = ({"action": "evaluate", "code": self.candidates[index], "reason": "offline wiring fixture"}
                         if index < len(self.candidates) else {"action": "stop", "reason": "fixture complete"})
@@ -205,6 +210,8 @@ def resolve_policy_config(config, plan):
         raise ValueError(f"invalid policy config: {error}")
     if any(job["method"] == "leader" for job in plan["jobs"]):
         raise ValueError("policy configs cannot run Leader-SS jobs; Leader-SS keeps its frozen adapter configuration")
+    if any(job["method"] == "typed" for job in plan["jobs"]):
+        raise ValueError("policy configs cannot run typed-controller jobs; it keeps its frozen configuration")
     methods = {job["method"] for job in plan["jobs"] if job["method"] in policies.METHODS}
     if methods != {config["method"]}:
         raise ValueError(f"policy config for method {config['method']!r} cannot run plan methods {sorted(methods)}")
@@ -272,6 +279,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
             meta["policy_config"] = copy.deepcopy(policy_config)
         if job["method"] == "leader":
             meta["leader_adapter"] = leader_adapter.adapter_identity()
+        if job["method"] == "typed":
+            meta["typed_controller"] = typed_controller.controller_identity()
         metadata[job["run_id"]] = meta
         identity = session_identity(pack_path, job["task"], backend, job["limits"],
                                     job["run_id"], device=device, timeout=timeout, metadata=meta,
