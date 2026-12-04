@@ -30,6 +30,7 @@ flowchart TD
 | `resampling` | Generate independent candidates from the original task prompt. | No earlier candidate or verifier feedback in subsequent generation prompts. |
 | `dynamic` | A model chooses `evaluate`, `restart`, `select`, or `stop` through validated JSON, plus `profile` when enabled. | Remaining resources, recent public trajectory, and the best checked candidate's hash. |
 | `leader` (opt-in) | Leader-SS: the historical Leader workflow (analysis, generation, check, profile when enabled, optimization analysis; at most four iterations), with every call routed through the session. | Leader's own prompts: the public contract, recent errors, analysis recommendations, and a code diff. |
+| `typed` (opt-in) | The controller classifies each checked candidate into an evidence state, offers only the actions legal for that state (`new_approach`, `repair`, `make_eligible`, `optimize`, `profile`, `stop`), and picks the submission by a fixed rule. | Remaining resources, a compact state summary per candidate, and the source of the best and latest candidates. |
 
 Dynamic `evaluate` includes complete candidate source in the decision, so one
 model response can choose and propose a candidate. `restart` clears visible
@@ -68,6 +69,12 @@ are recorded as the first trace action. Web search is disabled, as it is for
 every method. The [compatibility record](tritongym2-leader-adapter.md) lists
 each change from `benchmark/agents/leader_agent.py`. Report the method as
 "Leader-SS (shared-session adaptation)", not as the historical agent.
+
+`typed` is likewise scheduled only with `--methods ... typed`. Its prompts and
+settings are frozen and recorded by hash in the run identity and trace, and it
+accepts no policy configuration. See the
+[typed controller record](tritongym2-typed-controller.md) for its states,
+actions, selection rule, and pilot results.
 
 The policies' editable prompt text and controller settings are also available
 as a versioned configuration (`--policy-config`). Omitting it or passing the
