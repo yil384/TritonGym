@@ -18,10 +18,11 @@ import hashlib
 import json
 import re
 
+from ..taskpacks import core
 from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionError
 
 
-LABEL = "typed state/action controller v1"
+LABEL = "typed state/action controller v2"
 
 # Candidate evidence states. Missing evidence is its own state, never a zero.
 FAILED = "failed"                              # latest public check is not all-correct
@@ -68,7 +69,8 @@ PROTOCOL = (
     "listed eligibility violation from a correct base without changing its results; "
     '{"action":"optimize","base":"cN","code":"...","reason":"...","expect":"..."} makes a correct '
     "base faster. Every write action submits `code` to all public cases and uses one evaluation "
-    "batch. `base` names the candidate the new source is derived from."
+    "batch. `base` names the candidate the new source is derived from. Source that is byte-identical "
+    "to an already checked candidate is rejected without a check; submit it only if it differs."
     "\nOther actions: "
     '{"action":"stop","reason":"..."} ends the run.'
     "\n`reason` is a short hypothesis. `expect` is the observation that would confirm it. "
@@ -83,7 +85,9 @@ PROFILE_PROTOCOL = (
     'A write action may add "profile_if_correct":true to profile the new candidate in the same '
     "turn when its public check passes; this uses one profile call and no extra model call. "
     '{"action":"profile","candidate":"cN","reason":"..."} profiles an existing correct candidate '
-    "and uses one model call and one profile call."
+    "and uses one model call and one profile call. While profile calls remain, a correct_unprofiled "
+    "candidate cannot be a base: profile it first, so that optimization starts from known eligibility. "
+    "The controller keeps one further profile call in reserve to verify the final submission."
 )
 
 # Frozen for the first comparison. Recorded by hash in the run metadata and trace.
@@ -101,6 +105,10 @@ FROZEN_CONFIG = {
     "state_view": {"max_candidates_listed": 8, "max_failed_cases_listed": 3, "max_detail_characters": 300,
                    "sources_shown": ["best", "latest"]},
     "decoding": "strict_single_json_object",
+    # v2, after the first nine live runs (2026-12-04): see docs/tritongym2-typed-controller.md.
+    "reject_already_checked_source": True,
+    "require_profile_before_building_on_unprofiled": True,
+    "reserved_final_profile_calls": 1,
 }
 
 
@@ -298,6 +306,19 @@ def run_typed(session):
         return choice
 
     def outcome(reason, status="completed"):
+        # Final verification: never submit an unprofiled candidate while a profile call remains.
+        while status == "completed" and profiling:
+            choice = best()
+            if (choice is None or state_of(choice) != CORRECT_UNPROFILED
+                    or session.snapshot()["profiling"]["remaining_calls"] < 1):
+                break
+            session.record_action("profile", {"candidate_sha256": choice, "candidate": names[choice],
+                                              "reason": "final verification of the candidate about to be submitted"})
+            result = profile_once(choice)
+            if result == "evaluator_error":
+                status, reason = "evaluator_error", "profiler_failed"
+            elif result != "ok":
+                break
         choice = best()
         if status == "completed" and steps and failures == steps:
             status, reason = "model_error", "model_calls_failed"
@@ -308,7 +329,10 @@ def run_typed(session):
         return PolicyOutcome(None if choice is None else known[choice]["code"], status, reason, steps)
 
     def profile_remaining():
-        return session.snapshot()["profiling"]["remaining_calls"] if profiling else 0
+        """Profile calls the model may spend; the reserve is held back for final verification."""
+        if not profiling:
+            return 0
+        return max(0, session.snapshot()["profiling"]["remaining_calls"] - FROZEN_CONFIG["reserved_final_profile_calls"])
 
     def can_check():
         remaining = session.snapshot()["remaining"]
@@ -327,28 +351,35 @@ def run_typed(session):
         if can_check():
             legal.append({"action": "new_approach"})
             for digest in sources_shown():
+                if state_of(digest) == CORRECT_UNPROFILED and profile_remaining() > 0:
+                    continue  # evidence first: this candidate is offered to `profile`, not as a base
                 legal.append({"action": _INTENT_FOR_STATE[state_of(digest)], "base": names[digest]})
         if profile_remaining() > 0:
             legal += [{"action": "profile", "candidate": names[digest]}
                       for digest in known if state_of(digest) in _PROFILABLE]
         return legal + ([{"action": "stop"}] if known else [])
 
-    def run_profile(digest):
-        """Profile one candidate. Returns a terminal PolicyOutcome or None to continue."""
-        nonlocal last_issue
+    def profile_once(digest):
+        """One profile attempt: 'ok', 'evaluator_error', or a short public reason it was not run."""
         try:
             report = session.profile(digest)
         except BudgetExceeded:
-            last_issue = "profile_budget_exhausted"
-            return None
+            return "profile_budget_exhausted"
         except EvaluationError:
-            return outcome("profiler_failed", "evaluator_error")
+            return "evaluator_error"
         except SessionError:
-            last_issue = "profile_requires_a_currently_correct_checked_candidate"
-            return None
+            return "profile_requires_a_currently_correct_checked_candidate"
         known[digest]["profile"] = report
-        if session.snapshot()["terminal_status"] == "evaluator_error":
+        return "evaluator_error" if session.snapshot()["terminal_status"] == "evaluator_error" else "ok"
+
+    def run_profile(digest):
+        """Profile one candidate. Returns a terminal PolicyOutcome or None to continue."""
+        nonlocal last_issue
+        result = profile_once(digest)
+        if result == "evaluator_error":
             return outcome("profiler_failed", "evaluator_error")
+        if result != "ok":
+            last_issue = result
         return None
 
     while session.snapshot()["remaining"]["model_calls"] > 0:
@@ -412,6 +443,12 @@ def run_typed(session):
                 return ended
             continue
         code = decision["code"]
+        repeated = core.code_sha256(code)
+        if repeated in known:  # No check is spent and the earlier evidence for these bytes is kept.
+            last_issue = f"submitted_source_was_already_checked_as_{names[repeated]}"
+            session.record_action("invalid_decision", {"reason": last_issue, "method": "typed",
+                                                       "candidate_sha256": repeated})
+            continue
         try:
             check = session.check(code)
         except BudgetExceeded:
@@ -419,17 +456,8 @@ def run_typed(session):
         except EvaluationError:
             return outcome("evaluator_unavailable", "evaluator_error")
         digest = check["candidate_sha256"]
-        prior = known.get(digest, {}).get("profile")
         entry = {"code": code, "check": check, "made_by": action, "base": names.get(subject)}
-        # A fresh check cannot undo an earlier repeated-call failure of the same bytes.
-        if prior is not None and prior.get("candidate_correctness") is False:
-            entry["profile"] = prior
-        if digest in known:  # resubmitted bytes keep their id and provenance
-            entry["made_by"], entry["base"] = known[digest]["made_by"], known[digest]["base"]
-            if digest == subject:
-                last_issue = "submitted_source_is_identical_to_its_base"
-        else:
-            names[digest] = f"c{len(names) + 1}"
+        names[digest] = f"c{len(names) + 1}"
         known[digest] = entry
         latest = digest
         if check["status"] in {"reference_error", "evaluator_error"} or check.get("failure_class") == "evaluator_error":

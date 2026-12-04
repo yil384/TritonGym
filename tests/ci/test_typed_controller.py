@@ -175,14 +175,19 @@ def test_all_failed_model_calls_report_model_error(tmp_path, pack_path, monkeypa
     finish_and_validate(session, outcome)
 
 
-def test_resubmitting_the_base_unchanged_is_reported(tmp_path, pack_path, monkeypatch):
+def test_already_checked_source_is_rejected_without_a_check(tmp_path, pack_path, monkeypatch):
+    """First live runs: 17 of 83 checks re-ran identical bytes and discarded their profile evidence."""
     responses = [write("new_approach", FIRST), write("optimize", FIRST, base="c1"),
-                 json.dumps({"action": "stop", "reason": "done"})]
-    session, backend, checker = start(tmp_path, pack_path, monkeypatch, responses, [True, True], calls=3)
+                 write("new_approach", FIRST), json.dumps({"action": "stop", "reason": "done"})]
+    session, backend, checker = start(tmp_path, pack_path, monkeypatch, responses, [True], calls=4)
     outcome = policies.run_policy("typed", session)
-    seen = state_seen(backend, 2)
-    assert seen["last_response_issue"] == "submitted_source_is_identical_to_its_base"
-    assert [row["id"] for row in seen["candidates"]] == ["c1"] and seen["candidates"][0]["made_by"] == "new_approach"
+    assert checker.calls == [FIRST + "\n"] and session.snapshot()["evaluation_batches"] == 1
+    assert session.snapshot()["model_calls"] == 4
+    for index in (2, 3):
+        seen = state_seen(backend, index)
+        assert seen["last_response_issue"] == "submitted_source_was_already_checked_as_c1"
+        assert [row["id"] for row in seen["candidates"]] == ["c1"]
+    assert len(actions(session, "invalid_decision")) == 2
     finish_and_validate(session, outcome)
 
 
@@ -238,7 +243,9 @@ def test_eligible_candidate_is_selected_over_an_earlier_ineligible_one(tmp_path,
     assert {"action": "optimize", "base": "c1"} not in first["legal_actions"]
     second = state_seen(backend, 2)
     assert second["best"] == "c2" and second["candidates"][1]["state"] == "timed"
-    assert second["candidates"][1]["speedup_vs_oracle"] == 2 and second["profile_calls_remaining"] == 1
+    # Two of three profile calls are the model's; the third is reserved for final verification.
+    assert second["candidates"][1]["speedup_vs_oracle"] == 2 and second["profile_calls_remaining"] == 0
+    assert state_seen(backend, 0)["profile_calls_remaining"] == 2
     # c3 is correct but unprofiled; the timed eligible c2 stays selected.
     assert outcome.code == SECOND + "\n"
     assert actions(session, "typed_selection")[0]["state"] == "timed"
@@ -257,13 +264,16 @@ def test_profile_action_and_speed_margin(tmp_path, pack_path, monkeypatch, cuda_
         return good_report(session.identity, core.code_sha256(code), ratio=ratios[code])
 
     session, backend, checker, profiled = profiled_session(tmp_path, pack_path, monkeypatch, responses,
-                                                           [True, True, True, True], scorer, calls=5)
+                                                           [True, True, True, True], scorer, calls=5, profiles=4)
     outcome = policies.run_policy("typed", session)
-    assert legal(backend, 1) == [{"action": "new_approach"}, {"action": "optimize", "base": "c1"},
-                                 {"action": "profile", "candidate": "c1"}, {"action": "stop"}]
+    # Evidence first: an unprofiled candidate is offered to `profile`, not as an optimization base.
+    assert legal(backend, 1) == [{"action": "new_approach"}, {"action": "profile", "candidate": "c1"},
+                                 {"action": "stop"}]
+    assert {"action": "optimize", "base": "c1"} in legal(backend, 2)
     assert state_seen(backend, 3)["best"] == "c1"   # 2.05 is within the 5% margin of 2
     assert state_seen(backend, 4)["best"] == "c3"   # 4 is a real gain
-    # The profile cap (3) was spent before c4, so c4 stays correct_unprofiled and is not profiled.
+    # The model's three profile calls were spent before c4. The reserve is not used either: the
+    # candidate about to be submitted (c3) is already timed.
     assert profiled == [FIRST + "\n", SECOND + "\n", THIRD + "\n"]
     assert actions(session, "typed_selection")[0]["states"]["c4"] == "correct_unprofiled"
     assert outcome.code == THIRD + "\n"
@@ -279,11 +289,12 @@ def test_repeated_call_failure_invalidates_and_asks_for_repair(tmp_path, pack_pa
         result.update(status="candidate_incorrect", qualified=False, candidate_correctness=False,
                       speedup_vs_oracle=None, timing_status="not_measured", triton_eligibility="not_checked",
                       cases=[{"case_id": session.identity["public_case_ids"][0], "status": "candidate_incorrect"}])
-        return result
+        return result if code == FIRST + "\n" else good_report(session.identity, core.code_sha256(code))
 
     session, backend, checker, profiled = profiled_session(tmp_path, pack_path, monkeypatch, responses,
-                                                           [True, True], scorer, profiles=1)
+                                                           [True, True], scorer, profiles=2)
     outcome = policies.run_policy("typed", session)
+    assert profiled == [FIRST + "\n", SECOND + "\n"]  # the second is the reserved final verification
     seen = state_seen(backend, 1)
     assert seen["candidates"][0]["state"] == "invalidated"
     assert {"action": "repair", "base": "c1"} in seen["legal_actions"]
@@ -325,3 +336,32 @@ def test_five_method_scripted_smoke_validates_in_reporter(tmp_path):
         result = report.read_completed_run(out / job["run_id"], expected_job=job)
         if job["method"] == "typed":
             assert result["identity"]["metadata"]["typed_controller"] == typed.controller_identity()
+
+
+def test_reserved_profile_verifies_the_final_submission(tmp_path, pack_path, monkeypatch, cuda_mock):
+    """First live runs: 5 of 9 submissions had no profile because the cap was spent early."""
+    responses = [write("new_approach", FIRST, profile_if_correct=True), json.dumps({"action": "stop", "reason": "x"})]
+    session, backend, checker, profiled = profiled_session(
+        tmp_path, pack_path, monkeypatch, responses, [True],
+        lambda session, code: good_report(session.identity, core.code_sha256(code)), profiles=1)
+    outcome = policies.run_policy("typed", session)
+    # The only profile call is the reserve, so the model had none and optimize was offered directly.
+    assert state_seen(backend, 0)["profile_calls_remaining"] == 0
+    assert legal(backend, 1) == [{"action": "new_approach"}, {"action": "optimize", "base": "c1"}, {"action": "stop"}]
+    assert profiled == [FIRST + "\n"] and session.snapshot()["model_calls"] == 2
+    assert actions(session, "profile")[0]["reason"].startswith("final verification")
+    assert actions(session, "typed_selection")[0]["state"] == "timed"
+    result = finish_and_validate(session, outcome)
+    assert result["selected_candidate"]["profile"]["qualified"] is True
+
+
+def test_final_verification_falls_back_when_the_candidate_is_ineligible(tmp_path, pack_path, monkeypatch, cuda_mock):
+    responses = [write("new_approach", FIRST), write("optimize", SECOND, base="c1"),
+                 json.dumps({"action": "stop", "reason": "x"})]
+    session, backend, checker, profiled = profiled_session(tmp_path, pack_path, monkeypatch, responses,
+                                                           [True, True], ineligible_report, profiles=1)
+    outcome = policies.run_policy("typed", session)
+    # c1 was about to be submitted, was verified, and turned out ineligible; c2 is unverified but not known-bad.
+    assert profiled == [FIRST + "\n"] and outcome.code == SECOND + "\n"
+    assert actions(session, "typed_selection")[0]["states"] == {"c1": "ineligible", "c2": "correct_unprofiled"}
+    finish_and_validate(session, outcome)
