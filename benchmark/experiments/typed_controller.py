@@ -10,7 +10,9 @@ eligibility second, qualified speed last.
 This is a frozen starting controller for comparison with the ``dynamic`` and
 ``fixed`` baselines. It uses the same session, tools, and budgets, and never
 sees private feedback. Its prompts and settings are recorded by hash; they are
-not yet part of the policy-config editable surface.
+frozen. A policy configuration may replace only the base system text and add
+one guidance segment; the action protocol, states, selection rule, and
+settings are not editable.
 """
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ import json
 import re
 
 from ..taskpacks import core
+from . import policy_config as configs
 from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionError
 
 
@@ -43,14 +46,8 @@ _INTENT_FOR_STATE = {FAILED: "repair", INVALIDATED: "repair", INELIGIBLE: "make_
                      CORRECT_UNPROFILED: "optimize", PROFILE_INCONCLUSIVE: "optimize",
                      ELIGIBLE_UNTIMED: "optimize", TIMED: "optimize"}
 
-SYSTEM = (
-    "You write Triton GPU kernels for an explicitly specified task. Follow the "
-    "public input/output and mutation contract exactly. Tensor allocation and "
-    "metadata handling may use PyTorch; implement the computation in Triton. "
-    "Public checks establish correctness only. Triton eligibility and speed are "
-    "known only for candidates whose state says so. Never infer a speedup from a "
-    "correctness pass."
-)
+# The base system text is the default of the editable `system` segment (policy_config.py).
+SYSTEM = configs.TYPED_SYSTEM
 PROTOCOL = (
     "\nEach turn you receive a JSON state. `candidates` lists every checked candidate with a "
     "controller-assigned `state`: failed (public check not all-correct), invalidated (a profile "
@@ -273,8 +270,12 @@ def decode_decision(text):
     return decision
 
 
-def run_typed(session):
-    """Run the typed controller; return a PolicyOutcome whose code was checked in this session."""
+def run_typed(session, prompts=None):
+    """Run the typed controller; return a PolicyOutcome whose code was checked in this session.
+
+    ``prompts`` holds the validated editable segments of a policy configuration
+    (``system`` and ``dynamic_guidance``). ``None`` is the frozen default.
+    """
     from .policies import PolicyOutcome
 
     identity = controller_identity()
@@ -286,7 +287,8 @@ def run_typed(session):
     contract = session.task()
     case_count = len(contract["cases"])
     profiling = session.profiling_enabled
-    system = SYSTEM + PROTOCOL + (PROFILE_PROTOCOL if profiling else "")
+    base, guidance = (SYSTEM, "") if prompts is None else (prompts["system"], prompts["dynamic_guidance"])
+    system = base + PROTOCOL + (PROFILE_PROTOCOL if profiling else "") + ("\n" + guidance if guidance else "")
     known, names = {}, {}  # candidate hash -> latest evidence; hash -> stable short id in first-check order
     latest = None
     last_issue = None

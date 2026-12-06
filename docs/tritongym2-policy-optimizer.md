@@ -33,10 +33,10 @@ range before any model or evaluator call:
 | `schema_version` | `1` |
 | `kind` | `"tritongym_policy_config"` |
 | `name` | `[A-Za-z0-9][A-Za-z0-9_.-]{0,63}`; a label that is not hashed |
-| `method` | `dynamic`, `fixed`, `resampling` |
+| `method` | `dynamic`, `fixed`, `resampling`, `typed` |
 | `description` | string of at most 2000 characters; not hashed |
-| `prompts.system` | 1–8000 characters. Base system text for all methods |
-| `prompts.dynamic_guidance` | 0–4000 characters. When nonempty, it is appended after a newline to the dynamic system text, after the tool descriptions |
+| `prompts.system` | 1–8000 characters. Base system text. The default differs for `typed` (`policy_config.TYPED_SYSTEM`) |
+| `prompts.dynamic_guidance` | 0–4000 characters. When nonempty, it is appended after a newline to the dynamic or typed system text, after the tool descriptions |
 | `prompts.task_instruction` | 1–2000 characters. Prefix of the task prompt (fixed and resampling) |
 | `prompts.revision_instruction` | 1–2000 characters. Prefix that introduces earlier feedback (fixed) |
 | `prompts.last_issue_prefix` | 1–500 characters. Prefix for the last response issue (fixed) |
@@ -58,6 +58,7 @@ against `run_policy` request-for-request by a CPU test):
 | `dynamic` | `system`, `dynamic_guidance` | `recent_history_window` |
 | `fixed` | `system`, `task_instruction`, `revision_instruction`, `last_issue_prefix` | `revision_history_window`, `profile_after_correct`*, `profile_min_remaining_model_calls`* |
 | `resampling` | `system`, `task_instruction` | `profile_after_correct`*, `profile_min_remaining_model_calls`* |
+| `typed` | `system`, `dynamic_guidance` | none |
 
 \* Read only when the public profiling tool is enabled; the min-remaining
 gate is read only while `profile_after_correct` is true.

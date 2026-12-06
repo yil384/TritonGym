@@ -210,9 +210,7 @@ def resolve_policy_config(config, plan):
         raise ValueError(f"invalid policy config: {error}")
     if any(job["method"] == "leader" for job in plan["jobs"]):
         raise ValueError("policy configs cannot run Leader-SS jobs; Leader-SS keeps its frozen adapter configuration")
-    if any(job["method"] == "typed" for job in plan["jobs"]):
-        raise ValueError("policy configs cannot run typed-controller jobs; it keeps its frozen configuration")
-    methods = {job["method"] for job in plan["jobs"] if job["method"] in policies.METHODS}
+    methods = {job["method"] for job in plan["jobs"] if job["method"] in policy_configs.METHODS}
     if methods != {config["method"]}:
         raise ValueError(f"policy config for method {config['method']!r} cannot run plan methods {sorted(methods)}")
     if policy_configs.is_default(config):

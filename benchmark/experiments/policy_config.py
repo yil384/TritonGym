@@ -21,7 +21,7 @@ import re
 
 SCHEMA_VERSION = 1
 KIND = "tritongym_policy_config"
-METHODS = ("dynamic", "fixed", "resampling")
+METHODS = ("dynamic", "fixed", "resampling", "typed")
 
 # Original prompt text. policies.py builds its module constants from these, so
 # the default configuration is the original behavior by construction.
@@ -31,6 +31,16 @@ DEFAULT_SYSTEM = (
     "metadata handling may use PyTorch; implement the computation in Triton. "
     "Public checks currently establish correctness only, not Triton eligibility "
     "or performance. Never infer a speedup from a correctness pass."
+)
+# The typed controller (typed_controller.py) has its own base system text: it
+# also tells the model that eligibility and speed are known only by state.
+TYPED_SYSTEM = (
+    "You write Triton GPU kernels for an explicitly specified task. Follow the "
+    "public input/output and mutation contract exactly. Tensor allocation and "
+    "metadata handling may use PyTorch; implement the computation in Triton. "
+    "Public checks establish correctness only. Triton eligibility and speed are "
+    "known only for candidates whose state says so. Never infer a speedup from a "
+    "correctness pass."
 )
 DEFAULT_PROMPTS = {
     "system": DEFAULT_SYSTEM,
@@ -78,7 +88,15 @@ def default_config(method="dynamic", *, name="initial"):
     """Return the configuration equivalent to the original policy for method."""
     return {"schema_version": SCHEMA_VERSION, "kind": KIND, "name": name, "method": method,
             "description": "Frozen starting policy: original prompts and controller settings.",
-            "prompts": copy.deepcopy(DEFAULT_PROMPTS), "controller": copy.deepcopy(DEFAULT_CONTROLLER)}
+            "prompts": default_prompts(method), "controller": copy.deepcopy(DEFAULT_CONTROLLER)}
+
+
+def default_prompts(method):
+    """Default prompt segments for method; only the typed controller differs (its system text)."""
+    prompts = copy.deepcopy(DEFAULT_PROMPTS)
+    if method == "typed":
+        prompts["system"] = TYPED_SYSTEM
+    return prompts
 
 
 def behavior(config):
@@ -199,6 +217,10 @@ ACTIVE_FIELDS = {
                              "profile_min_remaining_model_calls")},
     "resampling": {"prompts": ("system", "task_instruction"),
                    "controller": ("profile_after_correct", "profile_min_remaining_model_calls")},
+    # The typed controller reads its base system text and one guidance segment
+    # (`dynamic_guidance`, appended after its action protocol). Its states,
+    # actions, selection rule, and settings stay in its frozen configuration.
+    "typed": {"prompts": ("system", "dynamic_guidance"), "controller": ()},
 }
 PROFILING_FIELDS = ("profile_after_correct", "profile_min_remaining_model_calls")
 
@@ -221,7 +243,8 @@ def effective_behavior(config, *, profiling=True):
     fields, error = active_fields(config["method"], profiling=profiling)
     if error:
         return None, error
-    prompts = {key: (config["prompts"][key] if key in fields["prompts"] else DEFAULT_PROMPTS[key])
+    defaults = default_prompts(config["method"])
+    prompts = {key: (config["prompts"][key] if key in fields["prompts"] else defaults[key])
                for key in PROMPT_FIELDS}
     controller = {key: (config["controller"][key] if key in fields["controller"] else DEFAULT_CONTROLLER[key])
                   for key in CONTROLLER_FIELDS}

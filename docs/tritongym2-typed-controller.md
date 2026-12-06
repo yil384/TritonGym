@@ -84,8 +84,30 @@ sources it may build on, and the legal actions.
 trace action of every run is `typed_controller_started` with the same hash.
 Version 2 is `4e369555b73cf0d52cd9485aaafec629e523cd4dfd5e161db989abffa8f51d25`.
 
-Policy configurations are rejected for `typed` jobs. The prompts are not yet
-part of the policy optimizer's editable surface.
+## What the policy optimizer may edit
+
+A policy configuration with `"method": "typed"` may change two prompt
+segments and nothing else:
+
+| Field | Effect |
+| --- | --- |
+| `prompts.system` | Replaces the base system text. Default: `policy_config.TYPED_SYSTEM`. |
+| `prompts.dynamic_guidance` | When nonempty, appended after a newline at the end of the system text, after the action and profiling protocols. Default: empty. |
+
+The action protocol, profiling-tool text, states, selection rule, state view,
+and the version 2 switches stay in `FROZEN_CONFIG` and cannot be edited. No
+controller field is read; an edit to any other field is rejected by the
+optimizer as inert. This is the same kind of surface `dynamic` has.
+
+The default configuration is the frozen controller: it sends byte-identical
+model requests and is normalized to "no configuration", so run identities do
+not change. A non-default configuration is recorded as `policy_config` and
+`policy_config_sha256` in the run metadata next to the unchanged
+`typed_controller` hash, so a tuned run cannot be mistaken for the frozen one.
+
+No optimizer run on `typed` has been executed with a real model. One CPU test
+runs the bounded optimizer on `typed` with scripted inner and outer models.
+A fair comparison must give `dynamic` the same optimizer budget.
 
 ## Trace records
 

@@ -70,9 +70,10 @@ every method. The [compatibility record](tritongym2-leader-adapter.md) lists
 each change from `benchmark/agents/leader_agent.py`. Report the method as
 "Leader-SS (shared-session adaptation)", not as the historical agent.
 
-`typed` is likewise scheduled only with `--methods ... typed`. Its prompts and
-settings are frozen and recorded by hash in the run identity and trace, and it
-accepts no policy configuration. See the
+`typed` is likewise scheduled only with `--methods ... typed`. Its action
+protocol, states, selection rule, and settings are frozen and recorded by hash
+in the run identity and trace. A policy configuration may change only its base
+system text and one guidance segment. See the
 [typed controller record](tritongym2-typed-controller.md) for its states,
 actions, selection rule, and pilot results.
 

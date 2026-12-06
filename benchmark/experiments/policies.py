@@ -146,10 +146,15 @@ def run_policy(method, session, config=None):
         from .leader_adapter import run_leader
         return run_leader(session)
     if method == "typed":
-        if config is not None:
-            raise ValueError("the typed controller uses its frozen configuration; policy configs are not supported")
         from .typed_controller import run_typed
-        return run_typed(session)
+        if config is None:
+            return run_typed(session)
+        config, error = configs.validate_policy_config(config)
+        if error:
+            raise ValueError(f"invalid policy config: {error}")
+        if config["method"] != method:
+            raise ValueError("policy config method differs from the run method")
+        return run_typed(session, config["prompts"])
     if method not in METHODS:
         raise ValueError(f"unsupported policy: {method}")
     if config is None:

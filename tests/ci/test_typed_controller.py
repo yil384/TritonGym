@@ -54,10 +54,49 @@ def test_configuration_is_pinned_by_hash_and_opt_in():
     assert "typed" in policies.ALL_METHODS and "typed" not in policies.METHODS
 
 
-def test_policy_config_is_rejected(tmp_path, pack_path, monkeypatch):
+def test_default_policy_config_is_the_frozen_controller(tmp_path, pack_path, monkeypatch):
+    from benchmark.experiments import policy_config as pc
+
+    default = pc.default_config("typed")
+    assert default["prompts"]["system"] == typed.SYSTEM and default["prompts"]["dynamic_guidance"] == ""
+    assert pc.is_default(default) and typed.controller_identity()["config"]["prompts"]["system"] == typed.SYSTEM
+    requests = []
+    for name, config in (("plain", None), ("default", default)):
+        session, backend, _ = start(tmp_path, pack_path, monkeypatch, [write("new_approach", FIRST)], [True],
+                                    calls=1, name=name)
+        policies.run_policy("typed", session, config)
+        requests.append(backend.calls)
+    assert requests[0] == requests[1]
+
+
+def test_policy_config_edits_only_system_text_and_guidance(tmp_path, pack_path, monkeypatch):
+    from benchmark.experiments import policy_config as pc
+
+    config = pc.default_config("typed", name="edited")
+    config["prompts"]["system"] = "Edited base text."
+    config["prompts"]["dynamic_guidance"] = "Profile the first correct candidate."
+    session, backend, _ = start(tmp_path, pack_path, monkeypatch, [write("new_approach", FIRST)], [True], calls=1)
+    policies.run_policy("typed", session, config)
+    assert backend.calls[0]["system"] == ("Edited base text." + typed.PROTOCOL
+                                          + "\nProfile the first correct candidate.")
+    assert pc.ACTIVE_FIELDS["typed"] == {"prompts": ("system", "dynamic_guidance"), "controller": ()}
+    assert pc.editable_surface("typed")["controller"] == {}
+    # A field the typed controller never reads does not change its effective identity.
+    inert = pc.default_config("typed", name="inert")
+    inert["prompts"]["task_instruction"] = "unused"
+    inert["controller"]["recent_history_window"] = 5
+    assert pc.effective_sha256(inert)[0] == pc.effective_sha256(pc.default_config("typed"))[0]
+    assert pc.effective_sha256(config)[0] != pc.effective_sha256(pc.default_config("typed"))[0]
+
+
+def test_policy_config_for_another_method_is_rejected(tmp_path, pack_path, monkeypatch):
+    from benchmark.experiments import policy_config as pc
+
     session, backend, _ = start(tmp_path, pack_path, monkeypatch, [], [], calls=2)
-    with pytest.raises(ValueError, match="frozen configuration"):
-        policies.run_policy("typed", session, {"method": "dynamic"})
+    with pytest.raises(ValueError, match="method differs"):
+        policies.run_policy("typed", session, pc.default_config("dynamic"))
+    with pytest.raises(ValueError, match="invalid policy config"):
+        policies.run_policy("typed", session, {"method": "typed"})
     assert backend.calls == []
 
 
@@ -314,12 +353,23 @@ def test_profiling_fields_are_rejected_when_profiling_is_disabled(tmp_path, pack
     finish_and_validate(session, outcome)
 
 
-def test_runner_refuses_policy_configs_for_typed_jobs(tmp_path):
-    from benchmark.experiments import policy_config
+def test_runner_records_an_edited_typed_policy_config(tmp_path):
+    from benchmark.experiments import policy_config as pc
 
-    _, _, plan = _plan(tmp_path, ("typed",))
-    with pytest.raises(ValueError, match="typed-controller"):
-        runner.resolve_policy_config(policy_config.default_config("dynamic", name="edited"), plan)
+    path, pack, plan = _plan(tmp_path, ("typed",))
+    with pytest.raises(ValueError, match="cannot run plan methods"):
+        runner.resolve_policy_config(pc.default_config("dynamic", name="edited"), plan)
+    assert runner.resolve_policy_config(pc.default_config("typed"), plan) == (None, None)
+    edited = pc.default_config("typed", name="edited")
+    edited["prompts"]["dynamic_guidance"] = "Profile the first correct candidate."
+    out = tmp_path / "runs"
+    summary = runner.execute_plan(path, pack, out, lambda job: runner.ScriptedBackend(FIXTURE, job),
+                                  execution_mode="offline_smoke", policy_config=edited)
+    assert summary["counts"]["completed"] == summary["counts"]["planned"]
+    for job in plan["jobs"]:
+        metadata = report.read_completed_run(out / job["run_id"], expected_job=job)["identity"]["metadata"]
+        assert metadata["typed_controller"] == typed.controller_identity()
+        assert metadata["policy_config_sha256"] == pc.policy_sha256(edited)
 
 
 def test_five_method_scripted_smoke_validates_in_reporter(tmp_path):
@@ -365,3 +415,50 @@ def test_final_verification_falls_back_when_the_candidate_is_ineligible(tmp_path
     assert profiled == [FIRST + "\n"] and outcome.code == SECOND + "\n"
     assert actions(session, "typed_selection")[0]["states"] == {"c1": "ineligible", "c2": "correct_unprofiled"}
     finish_and_validate(session, outcome)
+
+
+def test_bounded_optimizer_can_edit_the_typed_guidance(tmp_path, monkeypatch):
+    """Offline wiring only: the outer optimizer proposes guidance for `typed`, and it is screened and promoted."""
+    from benchmark.experiments import optimizer, policy_config as pc
+    from benchmark.experiments.models import ModelReply
+    from tests.ci import test_policy_optimizer as outer
+
+    class TypedInner:
+        def __init__(self, job):
+            self.job, self.calls = job, 0
+
+        def identity(self):
+            return {"provider": "fake", "model": self.job["model"], "variant": "typed-prompt-sensitive"}
+
+        def complete(self, system, prompt):
+            self.calls += 1
+            code = outer.CANDIDATES[self.job["task"]][1 if "PROMOTE-ME" in system else 0]
+            decision = (write("new_approach", code) if self.calls == 1
+                        else json.dumps({"action": "stop", "reason": "fixture"}))
+            return ModelReply(decision, {"input_tokens": 5, "output_tokens": 2, "reasoning_tokens": 0},
+                              model=self.job["model"], response_id="fake", stop_reason="stop")
+
+    def edit(manifest, plan):
+        initial = pc.default_config("typed")
+        manual = pc.default_config("typed", name="manual-typed")
+        manual["prompts"]["dynamic_guidance"] = "Read the listed eligibility problems before writing."
+        for name, config in (("initial", initial), ("manual", manual)):
+            (tmp_path / f"typed-{name}.json").write_text(json.dumps(config))
+            manifest["anchors"][name] = {"path": f"typed-{name}.json", "policy_sha256": pc.policy_sha256(config)}
+        manifest["method"] = "typed"
+        manifest["screening_run_ids"] = [job["run_id"] for job in plan["jobs"] if job["split"] == "development"]
+        manifest["selection_run_ids"] = [job["run_id"] for job in plan["jobs"]
+                                         if job["split"] == "selection_validation"]
+
+    monkeypatch.setattr(core, "check_candidate", outer.checker)
+    proposal = json.dumps({"motivation": "Traces show a wrong first candidate.",
+                           "prompts": {"dynamic_guidance": "PROMOTE-ME: check boundary masking first."},
+                           "controller": {}})
+    refused = json.dumps({"motivation": "m", "prompts": {}, "controller": {"recent_history_window": 2}})
+    result = outer.run(tmp_path, outer.ListOuter([proposal, refused, proposal, proposal]), inner=TypedInner,
+                       setup_result=outer.setup(tmp_path, edit=edit, methods=("typed",)))
+    assert result["promoted"]
+    assert "inert_field:controller.recent_history_window" in [item["rejection_reason"]
+                                                              for item in result["proposals"]]
+    surface = json.loads(next((tmp_path / "opt/outer").glob("*.prompt.txt")).read_text())["editable_surface"]
+    assert set(surface["prompts"]) == {"system", "dynamic_guidance"} and surface["controller"] == {}
