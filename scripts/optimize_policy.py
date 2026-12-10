@@ -25,7 +25,7 @@ def _http(provider, model, args, prefix):
                             api_version=getattr(args, prefix + "api_version"),
                             temperature=getattr(args, prefix + "temperature"),
                             max_output_tokens=getattr(args, prefix + "max_output_tokens"),
-                            timeout=args.model_timeout)
+                            timeout=args.model_timeout, thinking=getattr(args, prefix + "thinking"))
 
 
 def main(argv=None):
@@ -46,6 +46,8 @@ def main(argv=None):
         parser.add_argument(f"--{prefix}api-version")
         parser.add_argument(f"--{prefix}temperature", type=float, default=None)
         parser.add_argument(f"--{prefix}max-output-tokens", type=int, default=4096)
+        parser.add_argument(f"--{prefix}thinking", choices=("enabled", "disabled"),
+                            help="DeepSeek only: switch hidden reasoning, which counts against the output-token cap.")
     parser.add_argument("--model-timeout", type=float, default=60)
     parser.add_argument("--check-timeout", type=float, default=30)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
@@ -64,6 +66,8 @@ def main(argv=None):
         if args.provider == "scripted":
             if args.fixture is None or args.outer_fixture is None:
                 raise ValueError("offline smoke requires --fixture and --outer-fixture")
+            if args.thinking or args.outer_thinking:
+                raise ValueError("model API options do not apply to a scripted fixture")
             inner = lambda job: runner.ScriptedBackend(args.fixture, job)  # noqa: E731
             outer = optimizer.ScriptedOuterBackend(args.outer_fixture,
                                                    model=args.outer_model or "scripted-outer")
