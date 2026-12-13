@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "kind": "tritongym_policy_optimizer_manifest",
+  "name": "rsi-cycle1-typed",
+  "description": "First matched optimizer cycle for typed and dynamic. Tasks, budgets, objective, and rules as decided by Yichen Lin on 2026-12-12.",
+  "method": "typed",
+  "plan_id": "ea84e01f3c2e1e978180",
+  "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+  "anchors": {
+    "initial": {
+      "path": "typed-initial.json",
+      "policy_sha256": "305c587d9a075705c0b731ce677294249501466c9768994c6d6e2434e8fd4cc2"
+    },
+    "manual": {
+      "path": "typed-manual.json",
+      "policy_sha256": "ea9efa32c83f331adc823affe7ac89d6a7fca06d5dd9967738610dfe869fed1b"
+    }
+  },
+  "search": {
+    "rounds": 1,
+    "proposals_per_round": 2,
+    "finalists": 1
+  },
+  "screening_run_ids": [
+    "ea84e01f3c2e1e978180-add-typed-r001",
+    "ea84e01f3c2e1e978180-add-typed-r002",
+    "ea84e01f3c2e1e978180-add-typed-r003",
+    "ea84e01f3c2e1e978180-log_softmax-typed-r001",
+    "ea84e01f3c2e1e978180-log_softmax-typed-r002",
+    "ea84e01f3c2e1e978180-log_softmax-typed-r003",
+    "ea84e01f3c2e1e978180-matmul-typed-r001",
+    "ea84e01f3c2e1e978180-matmul-typed-r002",
+    "ea84e01f3c2e1e978180-matmul-typed-r003"
+  ],
+  "selection_run_ids": [
+    "ea84e01f3c2e1e978180-dequantize_rowwise-typed-r001",
+    "ea84e01f3c2e1e978180-dequantize_rowwise-typed-r002",
+    "ea84e01f3c2e1e978180-dequantize_rowwise-typed-r003",
+    "ea84e01f3c2e1e978180-token_attn_llama2-typed-r001",
+    "ea84e01f3c2e1e978180-token_attn_llama2-typed-r002",
+    "ea84e01f3c2e1e978180-token_attn_llama2-typed-r003"
+  ],
+  "objective": {
+    "name": "public_correct_and_eligible_task_rate"
+  },
+  "correctness_constraint": "no_public_correctness_regression_vs_incumbent",
+  "tie_rule": "keep_incumbent",
+  "budgets": {
+    "screening": {
+      "max_model_calls": 360,
+      "max_evaluation_batches": 360,
+      "max_individual_case_checks": 1440,
+      "max_profile_calls": 108
+    },
+    "selection_validation": {
+      "max_model_calls": 120,
+      "max_evaluation_batches": 120,
+      "max_individual_case_checks": 480,
+      "max_profile_calls": 36
+    },
+    "outer": {
+      "max_outer_model_calls": 2
+    }
+  },
+  "profiling": {
+    "config_path": "profile.json",
+    "qualification_evidence": {
+      "path": "../../benchmark/taskpacks/evidence/development-selection-oracle-eligibility-485ad41.json",
+      "sha256": "7c132b2b5304eb7303366c3c81afdf63dd291808ea579d2f8835c757abd94859"
+    }
+  },
+  "trace_context": {
+    "max_runs": 9,
+    "max_characters_per_run": 4000
+  },
+  "editable_fields": {
+    "prompts": [
+      "system",
+      "dynamic_guidance"
+    ],
+    "controller": []
+  }
+}

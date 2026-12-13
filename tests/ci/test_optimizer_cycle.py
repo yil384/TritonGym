@@ -200,3 +200,15 @@ def test_default_policies_keep_their_frozen_identities(cycle):
     assert pc.policy_sha256(pc.default_config("dynamic")) == (
         "6e42776bd2ca1dcb885c220278d15b9b2372c086e76cca1f25bc0769705a95df")
     assert optimizer.OBJECTIVES[2] == "public_correct_and_eligible_task_rate"
+
+
+def test_committed_first_cycle_is_frozen_and_passes_the_pre_run_check():
+    path = ROOT / "experiments/rsi-cycle1/cycle.json"
+    report, errors = cycles.check(path)
+    assert errors == [] and report["status"] == "ready"
+    data = json.loads(path.read_text())
+    assert data["tasks"]["tuning"] == TUNING and data["tasks"]["selection"] == SELECTION
+    assert data["repeats_per_task"] == 3 and data["admission"]["waived_statuses"] == ["timing_qualified"]
+    assert data["per_run_limits"] == {"max_model_calls": 10, "max_evaluation_batches": 10, "max_profile_calls": 3}
+    assert {task: row["blocking"] for task, row in report["admission"].items()} == {
+        task: [] for task in TUNING + SELECTION}

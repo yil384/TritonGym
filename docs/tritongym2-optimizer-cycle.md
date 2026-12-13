@@ -85,9 +85,30 @@ The check does not bind the model command line. The inner and outer model
 settings in `cycle.json` are the declared settings; the run records what was
 actually used in each `identity.json` and in `optimizer.json`.
 
+## First cycle: `experiments/rsi-cycle1/`
+
+Frozen on 2026-12-12. `check` reports `ready`.
+
+- Oracles for the two selection tasks are
+  `examples/experiments/oracles/dequantize_rowwise.py` and
+  `token_attn_llama2.py`. Both read their inputs through strides and make no
+  host-side copy.
+- On the lab H100 (2026-12-13, Triton 3.6.0) both passed every public case
+  through `gpu_validate --oracle-dir`, and a self-profile through the shared
+  scorer reported `eligible_under_runtime_policy_v1` with CUDA kernel events
+  on every case. Evidence:
+  `benchmark/taskpacks/evidence/development-gpu-oracles-485ad41.json` and
+  `development-selection-oracle-eligibility-485ad41.json`. `admission.json`
+  records `gpu_oracle_checked` for both tasks.
+- The timing in that self-profile used permissive smoke settings and is not a
+  timing qualification. `timing_qualified` stays false and is waived for this
+  cycle as described above.
+- `prior_use_of_selection_tasks` is "none".
+
 ## Not yet done
 
-- The two selection tasks have no independent Triton oracle admitted on the
-  GPU (`gpu_oracle_checked` is false), so the first cycle is currently
-  refused by the check. That is intended.
-- No live optimizer run.
+- No live optimizer run. The model command line (provider, model, temperature,
+  output cap, thinking switch) must match `inner_model` and `outer_model` in
+  `cycle.json`.
+- Timing qualification of the selection tasks, needed before speed is used
+  for selection.
