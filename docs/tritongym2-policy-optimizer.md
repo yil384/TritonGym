@@ -132,6 +132,21 @@ Validation enforces these rules:
   The faster objective also requires `profiling`, which contains a
   `config_path` and hash-pinned `qualification_evidence`. Weighted mixes of
   time, tokens, and calls are rejected.
+- A third objective, `public_correct_and_eligible_task_rate`, takes no
+  parameters and also requires `profiling`. A run succeeds only if its
+  submission is public-correct **and** the latest profile of that submission
+  reports `candidate_correctness: true` and
+  `triton_eligibility: eligible_under_runtime_policy_v1`, which the scorer
+  sets only after every public case passed the runtime eligibility policy.
+  An unprofiled, inconclusive, or ineligible submission is a failure. Timing
+  stability (`qualified`) is not required, so this objective can be used
+  before a task is timing-qualified; speed stays diagnostic.
+- Optional `editable_fields` (`{"prompts": [...], "controller": [...]}`)
+  narrows what the optimizer may change to a subset of the fields the method
+  reads. A proposal that edits any other active field is rejected as
+  `frozen_field:<section>.<name>`, the outer model is shown only the narrowed
+  surface, and the `manual` anchor may not differ from `initial` in a frozen
+  field. Without it the whole active surface stays editable, as before.
 
 Objectives are exact fractions. Repeats are averaged within each task, then
 tasks are averaged. Failed, evaluator-error, and model-error runs count as
@@ -150,6 +165,8 @@ promotion comparison inconclusive (see step 6).
    parent's development objective, and summaries of **its development
    traces only**. `development_trace_context` refuses any run that is not a
    screening job in the development split. Selection traces are never read.
+   Profile events in that summary carry `status`, `qualified`,
+   `triton_eligibility`, and `speedup_vs_oracle`.
 3. Each proposal records:
    - parent hash
    - raw outer response
@@ -262,6 +279,10 @@ variables.
   needed: a GEPA-style reflective prompt-optimization baseline, an
   AFlow-style offline workflow selection, and held-out-family or
   KernelBench transfer of the frozen selected policy.
+- **Eligibility objective.** Implemented and unit-tested with scripted
+  profile reports. It has not been used in a live run. See
+  [the optimizer cycle](tritongym2-optimizer-cycle.md) for the pre-run
+  checks a matched `typed`/`dynamic` cycle must pass.
 - **Fixed-method coverage.** `fixed` and `resampling` configs are validated
   and runnable, but the optimizer's editable surface has been exercised
   mainly on `dynamic`.
