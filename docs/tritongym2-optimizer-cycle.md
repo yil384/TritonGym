@@ -53,14 +53,21 @@ CUDA_VISIBLE_DEVICES="" python scripts/optimizer_cycle.py build \
   --tuning add log_softmax matmul \
   --selection dequantize_rowwise token_attn_llama2 \
   --oracle add=examples/experiments/oracles/add.py ... \
-  --qualification-evidence <GPU oracle evidence file>
+  --qualification-evidence <GPU eligibility evidence file> \
+  --oracle-evidence <gpu_validate report showing every oracle gpu_correct>
 ```
 
 It writes, in one new directory: the default and manual policy of each
 method (the manual policy changes only the guidance paragraph), one plan and
 one optimizer manifest per method, the shared profile configuration, and
-`cycle.json`. It refuses a task outside its split, a missing oracle, and an
-existing output directory. A frozen cycle is never rebuilt in place.
+`cycle.json`. It refuses a task outside its split, a missing oracle, an oracle
+that is not the source the GPU evidence reports correct, and an existing
+output directory. A frozen cycle is never rebuilt in place.
+
+`cycle.json` also records the inner and outer model settings (provider, model,
+temperature, output-token limit, thinking mode), the shared timeouts (model
+request, correctness check, profile call), and the hash of every oracle source
+together with the GPU evidence file.
 
 ## Check before any live run
 
@@ -72,6 +79,12 @@ Exit status 0 means ready, 1 means refused. The check:
 
 - recomputes the hash of the pack, the split manifest, both plans, both
   optimizer manifests, the profile configuration, and its evidence file;
+- recomputes the hash of every oracle source, confirms the profile
+  configuration loads exactly those files, and confirms the pinned GPU
+  evidence reports each of them `gpu_correct` with the same hash, so a changed
+  oracle cannot run on stale evidence;
+- validates the recorded model settings and timeouts, and confirms the
+  profile timeout equals the recorded one;
 - validates both optimizer manifests with the optimizer's own loader;
 - runs the split manifest's `check_plan` on each plan, confirms each declared
   task runs exactly the declared number of times in the right stage, and that
@@ -81,13 +94,30 @@ Exit status 0 means ready, 1 means refused. The check:
 - reads `benchmark/taskpacks/admission.json` and refuses any task that lacks
   a status its split requires, apart from the recorded waiver.
 
-The check does not bind the model command line. The inner and outer model
-settings in `cycle.json` are the declared settings; the run records what was
-actually used in each `identity.json` and in `optimizer.json`.
+## Launch
+
+```bash
+python scripts/optimize_policy.py --cycle experiments/<name>/cycle.json \
+  --method typed --output reports/<name>/typed --execute
+```
+
+With `--cycle`, the launch command runs the check above first and stops if it
+is refused. The manifest, plan, pack, provider, model, temperature,
+output-token limit, thinking mode, model and check timeouts, and device all
+come from `cycle.json`. A flag that disagrees with the cycle is refused, and
+so are `--base-url`, `--api-version`, and fixtures, which the cycle does not
+record. All of this happens before a model backend is built, so a mismatch
+costs no model call. Only `--output`, `--api-key-env`, `--resume`, and
+`--execute` are free. The run prints the cycle hash, and each run's
+`identity.json` records the settings actually used.
 
 ## First cycle: `experiments/rsi-cycle1/`
 
-Frozen on 2026-12-12. `check` reports `ready`.
+First frozen on 2026-12-12 and refrozen on 2026-12-14 after review, to pin the
+five oracle sources with their GPU evidence and to record the shared
+timeouts. Only `cycle.json` changed; the plans, optimizer manifests, policies,
+and profile configuration are byte-identical, and nothing was run between the
+two freezes. `check` reports `ready`.
 
 - Oracles for the two selection tasks are
   `examples/experiments/oracles/dequantize_rowwise.py` and
@@ -107,8 +137,6 @@ Frozen on 2026-12-12. `check` reports `ready`.
 
 ## Not yet done
 
-- No live optimizer run. The model command line (provider, model, temperature,
-  output cap, thinking switch) must match `inner_model` and `outer_model` in
-  `cycle.json`.
+- No live optimizer run.
 - Timing qualification of the selection tasks, needed before speed is used
   for selection.

@@ -5,8 +5,10 @@ A cycle runs the bounded policy optimizer once per method on the same tasks,
 budgets, models, objective, and editable fields. ``build`` writes the policies,
 plans, optimizer manifests, profile configuration, and one ``cycle.json`` that
 pins them by hash. ``check`` must pass before any live run: it re-validates
-every pinned file, the split assignment, and task admission. Neither command
-calls a model, an evaluator, or the GPU.
+every pinned file, the oracle sources and their GPU evidence, the split
+assignment, and task admission. Neither command calls a model, an evaluator,
+or the GPU. A live run is started with ``scripts/optimize_policy.py --cycle``,
+which runs ``check`` and takes its model settings and timeouts from the cycle.
 
     python scripts/optimizer_cycle.py build --output experiments/<name> ...
     python scripts/optimizer_cycle.py check --cycle experiments/<name>/cycle.json
@@ -38,6 +40,11 @@ INVENTORY = "benchmark/taskpacks/admission.json"
 WAIVABLE = {"timing_qualified"}
 SPEED_OBJECTIVE = optimizer.OBJECTIVES[1]
 EDITABLE = {"prompts": ["system", "dynamic_guidance"], "controller": []}
+MODEL_FIELDS = {"provider", "model", "temperature", "max_output_tokens", "thinking"}
+TIMEOUT_FIELDS = {"model_seconds", "check_seconds", "profile_seconds"}
+DEFAULT_MODEL = {"provider": "deepseek", "model": "deepseek-flash", "temperature": 0.7,
+                 "max_output_tokens": 4096, "thinking": "disabled"}
+DEFAULT_TIMEOUTS = {"model_seconds": 60, "check_seconds": 30, "profile_seconds": 900}
 RULES = [
     "Only tuning (development) traces are shown to the outer model. Selection-task traces are never read "
     "for prompt editing.",
@@ -84,14 +91,56 @@ def _pin(base, path, **extra):
     return {"path": os.path.relpath(path, base), "sha256": _sha256(path), **extra}
 
 
+def _model_error(label, model):
+    if not isinstance(model, dict) or set(model) != MODEL_FIELDS:
+        return f"{label} must record exactly {sorted(MODEL_FIELDS)}"
+    if model["provider"] not in ("deepseek", "anthropic") or not isinstance(model["model"], str) or not model["model"]:
+        return f"{label} must name an HTTP provider and an exact model"
+    if model["temperature"] is not None and (type(model["temperature"]) not in (int, float)
+                                             or not 0 <= model["temperature"] <= 2):
+        return f"{label} temperature must be null or in [0, 2]"
+    if type(model["max_output_tokens"]) is not int or model["max_output_tokens"] < 1:
+        return f"{label} max_output_tokens must be a positive integer"
+    if model["thinking"] not in (None, "enabled", "disabled"):
+        return f"{label} thinking must be null, enabled, or disabled"
+    return None
+
+
+def _timeouts_error(timeouts):
+    if not isinstance(timeouts, dict) or set(timeouts) != TIMEOUT_FIELDS or any(
+            type(value) not in (int, float) or not 0 < value <= 3600 for value in timeouts.values()):
+        return f"timeouts must record {sorted(TIMEOUT_FIELDS)} as seconds in (0, 3600]"
+    return None
+
+
+def _evidence_errors(evidence_path, hashes):
+    """Each oracle must be the exact source that the GPU evidence reports correct."""
+    try:
+        rows = json.loads(Path(evidence_path).read_text(encoding="utf-8"))["tasks"]
+        checked = {row["task_id"]: row for row in rows}
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["oracle GPU evidence cannot be read"]
+    return [f"oracle {task} is not the source that the GPU evidence reports correct"
+            for task, digest in sorted(hashes.items())
+            if checked.get(task, {}).get("gpu_correct") is not True
+            or checked[task].get("oracle_sha256") != digest]
+
+
 def build(output, *, name, tuning, selection, oracles, evidence, description="", root=ROOT,
           inner=None, outer=None, repeats=3, max_model_calls=10, max_evaluations=10, max_profile_calls=3,
           rounds=1, proposals=2, finalists=1, objective=optimizer.OBJECTIVES[2],
-          waived=("timing_qualified",), prior_use_of_selection_tasks="none", frozen_on=None):
+          waived=("timing_qualified",), prior_use_of_selection_tasks="none", frozen_on=None,
+          oracle_evidence=None, timeouts=None, history=()):
     """Write one cycle directory; raises ValueError on an inconsistent request."""
     output, root = Path(output), Path(root)
     if output.exists():
         raise ValueError("output already exists; a frozen cycle is never rebuilt in place")
+    inner = dict(inner or DEFAULT_MODEL)
+    outer = dict(outer or inner)
+    timeouts = dict(timeouts or DEFAULT_TIMEOUTS)
+    for error in (_model_error("inner_model", inner), _model_error("outer_model", outer), _timeouts_error(timeouts)):
+        if error:
+            raise ValueError(error)
     split, error = split_manifest.load_manifest(root / SPLIT)
     if error:
         raise ValueError(f"invalid split manifest: {error}")
@@ -107,20 +156,21 @@ def build(output, *, name, tuning, selection, oracles, evidence, description="",
     families = sorted({pack_tasks[task]["family"] for task in selection})
     if any(pack_tasks[task]["family"] in families for task in tuning):
         raise ValueError("a tuning task shares a family with a selection task")
+    if oracle_evidence is not None:
+        gaps = _evidence_errors(oracle_evidence, {task: _sha256(oracles[task]) for task in tasks})
+        if gaps:
+            raise ValueError("; ".join(gaps))
     output.mkdir(parents=True)
     profile_path = output / "profile.json"
     _write(profile_path, {
         "schema_version": 1, "max_profile_calls": max_profile_calls,
         "settings": {"warmup_iterations": 5, "measured_iterations": 20, "max_relative_iqr": 0.25},
-        "timeout": 900, "max_input_elements": 8388608,
+        "timeout": timeouts["profile_seconds"], "max_input_elements": 8388608,
         "oracles": {task: os.path.relpath(Path(oracles[task]).resolve(), output.resolve()) for task in tasks}})
     evidence = Path(evidence)
     profiling = {"config_path": "profile.json",
                  "qualification_evidence": _pin(output, evidence)}
     candidates = 2 + rounds * proposals
-    inner = inner or {"provider": "deepseek", "model": "deepseek-flash", "temperature": 0.7,
-                      "max_output_tokens": 4096, "thinking": "disabled"}
-    outer = outer or dict(inner)
     methods = {}
     for method in ("typed", "dynamic"):
         initial = configs.default_config(method, name=f"{method}-initial")
@@ -187,11 +237,15 @@ def build(output, *, name, tuning, selection, oracles, evidence, description="",
         "repeats_per_task": repeats,
         "per_run_limits": {"max_model_calls": max_model_calls, "max_evaluation_batches": max_evaluations,
                            "max_profile_calls": max_profile_calls},
-        "editable_fields": EDITABLE, "inner_model": inner, "outer_model": outer,
+        "editable_fields": EDITABLE, "inner_model": inner, "outer_model": outer, "timeouts": timeouts,
         "profiling": {"config": _pin(output, profile_path),
                       "qualification_evidence": profiling["qualification_evidence"]},
+        "oracles": {"gpu_evidence": None if oracle_evidence is None else _pin(output, oracle_evidence),
+                    "sources": {task: _pin(output, oracles[task]) for task in tasks}},
         "methods": methods,
     }
+    if history:
+        cycle["history"] = list(history)
     _write(output / "cycle.json", cycle)
     return cycle
 
@@ -224,8 +278,12 @@ def check(cycle_path, *, root=ROOT, inventory_path=None):
         tuning, selection, reserved = tasks["tuning"], tasks["selection"], tasks["reserved_final"]
         waived = set(cycle["admission"]["waived_statuses"])
         objective, limits = cycle["objective"], cycle["per_run_limits"]
-    except (KeyError, TypeError):
+        models, timeouts = (cycle["inner_model"], cycle["outer_model"]), cycle["timeouts"]
+        sources, gpu_evidence = dict(cycle["oracles"]["sources"]), cycle["oracles"]["gpu_evidence"]
+    except (KeyError, TypeError, ValueError):
         return None, errors + ["cycle manifest is incomplete"]
+    errors += [error for error in (_model_error("inner_model", models[0]), _model_error("outer_model", models[1]),
+                                   _timeouts_error(timeouts)) if error]
     if not pinned(cycle["pack"], root, "task pack") or not pinned(cycle["split_manifest"], root, "split manifest"):
         return None, errors
     split, error = split_manifest.load_manifest(root / cycle["split_manifest"]["path"])
@@ -248,8 +306,26 @@ def check(cycle_path, *, root=ROOT, inventory_path=None):
         errors.append(f"only {sorted(WAIVABLE)} may be waived, not {sorted(waived - WAIVABLE)}")
     if waived and objective.get("name") == SPEED_OBJECTIVE:
         errors.append("timing qualification cannot be waived when speed is the objective")
-    pinned(cycle["profiling"]["config"], base, "profile configuration")
+    profile_ok = pinned(cycle["profiling"]["config"], base, "profile configuration")
     pinned(cycle["profiling"]["qualification_evidence"], base, "profiling qualification evidence")
+    # Oracles: the profile configuration must load exactly the pinned sources, and
+    # those sources must be the ones the GPU evidence was produced from.
+    if set(sources) != set(tuning + selection):
+        errors.append("oracles must be pinned for exactly the tuning and selection tasks")
+    intact = [pinned(entry, base, f"oracle {task}") for task, entry in sorted(sources.items())]
+    if profile_ok:
+        try:
+            profile = json.loads((base / cycle["profiling"]["config"]["path"]).read_text(encoding="utf-8"))
+            loaded = {task: (base / path).resolve() for task, path in profile["oracles"].items()}
+            if all(intact) and loaded != {task: (base / entry["path"]).resolve() for task, entry in sources.items()}:
+                errors.append("the profile configuration does not load the pinned oracle sources")
+            if not _timeouts_error(timeouts) and profile.get("timeout") != timeouts["profile_seconds"]:
+                errors.append("profile timeout differs from the cycle timeouts")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            errors.append("profile configuration cannot be read")
+    if gpu_evidence is not None and all(intact) and pinned(gpu_evidence, base, "oracle GPU evidence"):
+        errors += _evidence_errors(base / gpu_evidence["path"],
+                                   {task: entry["sha256"] for task, entry in sources.items()})
 
     matched, reservations = {}, {}
     for method, entry in sorted(methods.items()):
@@ -314,9 +390,42 @@ def check(cycle_path, *, root=ROOT, inventory_path=None):
             if blocking:
                 errors.append(f"task {task} is not admitted for its split: missing {blocking}")
     report = {"cycle": cycle.get("name"), "status": "refused" if errors else "ready",
+              "cycle_sha256": _sha256(cycle_path), "inner_model": models[0], "outer_model": models[1],
+              "timeouts": timeouts,
+              "oracle_sha256": {task: entry.get("sha256") for task, entry in sorted(sources.items())
+                                if isinstance(entry, dict)},
+              "oracle_gpu_evidence": "not_pinned" if gpu_evidence is None else "pinned",
               "split_manifest_status": split["status"], "admission": admission,
               "maximum_reservations": reservations, "execution_status": "not_run", "errors": errors}
     return report, errors
+
+
+def launch_settings(cycle_path, method, *, root=ROOT, inventory_path=None):
+    """Check the cycle and return the only settings a live run of ``method`` may use.
+
+    Raises ValueError when the cycle is refused. Nothing is called or executed.
+    """
+    report, errors = check(cycle_path, root=root, inventory_path=inventory_path)
+    if errors:
+        raise ValueError("cycle check refused the run: " + "; ".join(errors))
+    cycle_path = Path(cycle_path).resolve()
+    cycle = json.loads(cycle_path.read_text(encoding="utf-8"))
+    if method not in cycle["methods"]:
+        raise ValueError(f"method {method!r} is not part of the cycle")
+    entry, inner, outer, timeouts = cycle["methods"][method], cycle["inner_model"], cycle["outer_model"], \
+        cycle["timeouts"]
+    return {
+        "manifest": (cycle_path.parent / entry["manifest"]["path"]).resolve(),
+        "plan": (cycle_path.parent / entry["plan"]["path"]).resolve(),
+        "pack": (Path(root) / cycle["pack"]["path"]).resolve(),
+        "provider": inner["provider"], "temperature": inner["temperature"],
+        "max_output_tokens": inner["max_output_tokens"], "thinking": inner["thinking"],
+        "outer_provider": outer["provider"], "outer_model": outer["model"],
+        "outer_temperature": outer["temperature"], "outer_max_output_tokens": outer["max_output_tokens"],
+        "outer_thinking": outer["thinking"],
+        "model_timeout": timeouts["model_seconds"], "check_timeout": timeouts["check_seconds"],
+        "device": "cuda", "cycle_sha256": report["cycle_sha256"],
+    }
 
 
 def main(argv=None):
@@ -332,6 +441,9 @@ def main(argv=None):
     make.add_argument("--oracle", nargs="+", required=True, metavar="TASK=PATH",
                       help="One reviewed Triton oracle per tuning and selection task.")
     make.add_argument("--qualification-evidence", type=Path, required=True)
+    make.add_argument("--oracle-evidence", type=Path, required=True,
+                      help="gpu_validate report that shows every oracle gpu_correct; pinned with the oracle hashes.")
+    make.add_argument("--history", nargs="*", default=[], help="Dated notes on earlier freezes of this cycle.")
     make.add_argument("--prior-use-of-selection-tasks", default="none")
     verify = sub.add_parser("check", help="Refuse a cycle that is not ready to run.")
     verify.add_argument("--cycle", type=Path, required=True)
@@ -342,7 +454,8 @@ def main(argv=None):
             oracles = dict(item.split("=", 1) for item in args.oracle)
             build(args.output, name=args.name, description=args.description, tuning=args.tuning,
                   selection=args.selection, oracles=oracles, evidence=args.qualification_evidence,
-                  prior_use_of_selection_tasks=args.prior_use_of_selection_tasks, frozen_on=args.frozen_on)
+                  prior_use_of_selection_tasks=args.prior_use_of_selection_tasks, frozen_on=args.frozen_on,
+                  oracle_evidence=args.oracle_evidence, history=args.history)
             args.cycle, args.inventory = args.output / "cycle.json", None
         report, errors = check(args.cycle, inventory_path=args.inventory)
     except (ValueError, OSError) as exc:

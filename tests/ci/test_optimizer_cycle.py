@@ -7,7 +7,7 @@ import pytest
 
 from benchmark.experiments import optimizer, policy_config as pc
 from benchmark.taskpacks import core
-from scripts import optimizer_cycle as cycles
+from scripts import optimize_policy, optimizer_cycle as cycles
 
 ROOT = core.REPO_ROOT
 TUNING = ["add", "log_softmax", "matmul"]
@@ -176,6 +176,12 @@ def test_build_refuses_tasks_outside_their_split(tmp_path, tuning, selection, me
 def test_build_needs_one_oracle_per_task_and_never_overwrites(built, tmp_path):
     oracles = _oracles(tmp_path)
     oracles.pop("token_attn_llama2")
+    with pytest.raises(ValueError, match="thinking must be"):
+        cycles.build(tmp_path / "cycle", name="bad", tuning=TUNING, selection=SELECTION, oracles=_oracles(tmp_path),
+                     evidence=EVIDENCE, frozen_on="2026-12-12", inner={**cycles.DEFAULT_MODEL, "thinking": "on"})
+    with pytest.raises(ValueError, match="timeouts must record"):
+        cycles.build(tmp_path / "cycle", name="bad", tuning=TUNING, selection=SELECTION, oracles=_oracles(tmp_path),
+                     evidence=EVIDENCE, frozen_on="2026-12-12", timeouts={"model_seconds": 60})
     with pytest.raises(ValueError, match="oracles must name exactly"):
         cycles.build(tmp_path / "cycle", name="bad", tuning=TUNING, selection=SELECTION, oracles=oracles,
                      evidence=EVIDENCE, frozen_on="2026-12-12")
@@ -202,6 +208,174 @@ def test_default_policies_keep_their_frozen_identities(cycle):
     assert optimizer.OBJECTIVES[2] == "public_correct_and_eligible_task_rate"
 
 
+def _gpu_evidence(path, oracles, **wrong):
+    rows = [{"task_id": task, "gpu_correct": True,
+             "oracle_sha256": wrong.get(task, hashlib.sha256(source.read_bytes()).hexdigest())}
+            for task, source in oracles.items()]
+    path.write_text(json.dumps({"tasks": rows}))
+    return path
+
+
+def test_a_changed_oracle_is_refused(cycle, tmp_path):
+    inventory = _admitted_inventory(tmp_path / "inventory.json")
+    report, errors = cycles.check(cycle, inventory_path=inventory)
+    assert errors == [] and set(report["oracle_sha256"]) == set(TUNING + SELECTION)
+    oracle = tmp_path / "oracles" / "token_attn_llama2.py"
+    oracle.write_text(oracle.read_text() + "# faster\n")
+    assert "oracle token_attn_llama2 changed since the cycle was frozen" in cycles.check(
+        cycle, inventory_path=inventory)[1]
+
+
+def test_profile_configuration_must_load_the_pinned_oracles(cycle, tmp_path):
+    other = tmp_path / "oracles" / "other.py"
+    other.write_text((tmp_path / "oracles" / "token_attn_llama2.py").read_text())
+    digest = _edit(cycle.parent / "profile.json",
+                   lambda data: data["oracles"].update(token_attn_llama2="../oracles/other.py"))
+    _edit(cycle, lambda data: data["profiling"]["config"].update(sha256=digest))
+    errors = cycles.check(cycle, inventory_path=_admitted_inventory(tmp_path / "inventory.json"))[1]
+    assert "the profile configuration does not load the pinned oracle sources" in errors
+
+
+def test_oracles_must_be_the_sources_the_gpu_evidence_reports_correct(tmp_path):
+    (tmp_path / "oracles").mkdir()
+    oracles = _oracles(tmp_path / "oracles")
+    with pytest.raises(ValueError, match="oracle matmul is not the source that the GPU evidence reports correct"):
+        cycles.build(tmp_path / "stale", name="stale", tuning=TUNING, selection=SELECTION, oracles=oracles,
+                     evidence=EVIDENCE, frozen_on="2026-12-12",
+                     oracle_evidence=_gpu_evidence(tmp_path / "stale-evidence.json", oracles, matmul="0" * 64))
+    assert not (tmp_path / "stale").exists()
+    evidence = _gpu_evidence(tmp_path / "gpu-evidence.json", oracles)
+    cycles.build(tmp_path / "cycle", name="pinned", tuning=TUNING, selection=SELECTION, oracles=oracles,
+                 evidence=EVIDENCE, frozen_on="2026-12-12", oracle_evidence=evidence)
+    path, inventory = tmp_path / "cycle" / "cycle.json", _admitted_inventory(tmp_path / "inventory.json")
+    report, errors = cycles.check(path, inventory_path=inventory)
+    assert errors == [] and report["oracle_gpu_evidence"] == "pinned"
+    # Evidence regenerated for a different oracle, with the pin updated to match, is still refused.
+    _gpu_evidence(evidence, oracles, add="1" * 64)
+    assert "oracle GPU evidence changed since the cycle was frozen" in cycles.check(path, inventory_path=inventory)[1]
+    _edit(path, lambda data: data["oracles"]["gpu_evidence"].update(
+        sha256=hashlib.sha256(evidence.read_bytes()).hexdigest()))
+    assert "oracle add is not the source that the GPU evidence reports correct" in cycles.check(
+        path, inventory_path=inventory)[1]
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda data: data["inner_model"].pop("thinking"), "inner_model must record exactly"),
+    (lambda data: data["outer_model"].update(temperature="hot"), "outer_model temperature must be"),
+    (lambda data: data.pop("timeouts"), "cycle manifest is incomplete"),
+    (lambda data: data["timeouts"].update(profile_seconds=120), "profile timeout differs from the cycle timeouts"),
+    (lambda data: data["timeouts"].update(check_seconds=0), "timeouts must record"),
+    (lambda data: data["oracles"]["sources"].pop("add"), "oracles must be pinned for exactly"),
+    (lambda data: data.pop("oracles"), "cycle manifest is incomplete"),
+])
+def test_model_settings_timeouts_and_oracle_pins_are_required(cycle, tmp_path, change, message):
+    _edit(cycle, change)
+    errors = cycles.check(cycle, inventory_path=_admitted_inventory(tmp_path / "inventory.json"))[1]
+    assert any(message in error for error in errors)
+
+
+class _NoModel:
+    """Stands in for the HTTP backend; records how it was built and can never be called."""
+    built = []
+
+    def __init__(self, provider, model, **settings):
+        type(self).built.append({"provider": provider, "model": model, **settings})
+
+    def complete(self, system, prompt):
+        raise AssertionError("a model call was made")
+
+
+@pytest.fixture
+def launch(cycle, tmp_path, monkeypatch):
+    """Run the launch command on the test cycle; any model construction or optimizer run is recorded."""
+    _NoModel.built = []
+    started = []
+    monkeypatch.setattr(optimize_policy, "HTTPModelBackend", _NoModel)
+
+    def run_optimizer(*args, **kwargs):
+        started.append(kwargs)
+        return {"selected_policy_sha256": None, "promoted": False,
+                "costs": {"outer_search": {"outer_model": {"calls": 0, "failed_calls": 0}}}}
+
+    monkeypatch.setattr(optimize_policy.optimizer, "run_optimizer", run_optimizer)
+    monkeypatch.setattr(cycles, "INVENTORY", str(_admitted_inventory(tmp_path / "inventory.json")))
+
+    def run(*flags, method="typed"):
+        code = optimize_policy.main(["--cycle", str(cycle), "--method", method,
+                                     "--output", str(tmp_path / "out"), *flags])
+        return code, list(_NoModel.built), started
+    return run
+
+
+def test_cycle_launch_takes_model_settings_and_timeouts_from_the_cycle(launch, cycle, capsys):
+    code, built, started = launch(method="dynamic")
+    out = json.loads(capsys.readouterr().out)
+    assert code == 0 and started == [] and out["execution_status"] == "not_run"
+    assert out["cycle_sha256"] == hashlib.sha256(cycle.read_bytes()).hexdigest()
+    # Fifteen inner jobs and one outer model, all built from the cycle and never called.
+    assert len(built) == 16 and all(model == {
+        "provider": "deepseek", "model": "deepseek-flash", "api_key_env": None, "base_url": None,
+        "api_version": None, "temperature": 0.7, "max_output_tokens": 4096, "timeout": 60,
+        "thinking": "disabled"} for model in built)
+    # Repeating the frozen values explicitly is accepted.
+    assert launch("--temperature", "0.7", "--thinking", "disabled", "--model-timeout", "60",
+                  "--outer-model", "deepseek-flash", "--device", "cuda")[0] == 0
+
+
+@pytest.mark.parametrize("flags, message", [
+    (["--temperature", "0.2"], "--temperature differs from the frozen cycle"),
+    (["--outer-temperature", "0"], "--outer-temperature differs from the frozen cycle"),
+    (["--max-output-tokens", "8192"], "--max-output-tokens differs from the frozen cycle"),
+    (["--outer-max-output-tokens", "1024"], "--outer-max-output-tokens differs from the frozen cycle"),
+    (["--thinking", "enabled"], "--thinking differs from the frozen cycle"),
+    (["--outer-thinking", "enabled"], "--outer-thinking differs from the frozen cycle"),
+    (["--provider", "anthropic"], "--provider differs from the frozen cycle"),
+    (["--outer-model", "deepseek-pro"], "--outer-model differs from the frozen cycle"),
+    (["--model-timeout", "600"], "--model-timeout differs from the frozen cycle"),
+    (["--check-timeout", "5"], "--check-timeout differs from the frozen cycle"),
+    (["--device", "cpu"], "--device differs from the frozen cycle"),
+    (["--manifest", "examples/policies/offline-smoke-manifest.json"], "--manifest differs from the frozen cycle"),
+    (["--base-url", "https://example.invalid"], "not allowed with --cycle"),
+    (["--outer-fixture", "fixture.json"], "not allowed with --cycle"),
+])
+def test_a_model_setting_mismatch_is_rejected_before_any_model_call(launch, capsys, flags, message):
+    code, built, started = launch(*flags, "--execute")
+    assert code == 2 and built == [] and started == []
+    assert message in capsys.readouterr().err
+
+
+def test_a_changed_oracle_or_model_setting_in_the_cycle_is_rejected_before_any_model_call(
+        launch, cycle, tmp_path, capsys):
+    oracle = tmp_path / "oracles" / "dequantize_rowwise.py"
+    original = oracle.read_text()
+    oracle.write_text(original + "\n")
+    code, built, started = launch("--execute")
+    assert code == 2 and built == [] and started == []
+    assert "oracle dequantize_rowwise changed since the cycle was frozen" in capsys.readouterr().err
+    oracle.write_text(original)
+    # A plan that names another inner model no longer matches the cycle, even with its pin updated.
+    digest = _edit(cycle.parent / "typed-plan.json",
+                   lambda data: [job.update(model="deepseek-pro") for job in data["jobs"]])
+    _edit(cycle, lambda data: data["methods"]["typed"]["plan"].update(sha256=digest))
+    code, built, started = launch("--execute")
+    assert code == 2 and built == [] and started == []
+    assert "cycle check refused the run" in capsys.readouterr().err
+
+
+def test_an_intact_cycle_reaches_the_optimizer_with_the_frozen_settings(launch):
+    code, built, started = launch("--execute")
+    assert code == 0 and built[-1]["temperature"] == 0.7 and built[-1]["thinking"] == "disabled"
+    assert built[-1]["timeout"] == 60 and len(started) == 1
+    assert started[0]["timeout"] == 30 and started[0]["device"] == "cuda"
+
+
+def test_launch_without_a_cycle_still_needs_its_own_arguments(tmp_path, capsys):
+    assert optimize_policy.main(["--output", str(tmp_path / "out"), "--provider", "deepseek"]) == 2
+    assert "required without --cycle: ['manifest', 'plan', 'outer_provider']" in capsys.readouterr().err
+    assert optimize_policy.main(["--output", str(tmp_path / "out"), "--method", "typed"]) == 2
+    assert "--method applies only with --cycle" in capsys.readouterr().err
+
+
 def test_committed_first_cycle_is_frozen_and_passes_the_pre_run_check():
     path = ROOT / "experiments/rsi-cycle1/cycle.json"
     report, errors = cycles.check(path)
@@ -212,3 +386,11 @@ def test_committed_first_cycle_is_frozen_and_passes_the_pre_run_check():
     assert data["per_run_limits"] == {"max_model_calls": 10, "max_evaluation_batches": 10, "max_profile_calls": 3}
     assert {task: row["blocking"] for task, row in report["admission"].items()} == {
         task: [] for task in TUNING + SELECTION}
+    assert data["inner_model"] == data["outer_model"] == {
+        "provider": "deepseek", "model": "deepseek-flash", "temperature": 0.7, "max_output_tokens": 4096,
+        "thinking": "disabled"}
+    assert data["timeouts"] == {"model_seconds": 60, "check_seconds": 30, "profile_seconds": 900}
+    assert report["oracle_gpu_evidence"] == "pinned"
+    for task in TUNING + SELECTION:  # the pinned sources are the committed example oracles
+        source = ROOT / f"examples/experiments/oracles/{task}.py"
+        assert report["oracle_sha256"][task] == hashlib.sha256(source.read_bytes()).hexdigest()

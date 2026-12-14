@@ -3,7 +3,7 @@
   "kind": "tritongym_optimizer_cycle_manifest",
   "name": "rsi-cycle1",
   "status": "frozen",
-  "frozen_on": "2026-12-12",
+  "frozen_on": "2026-12-14",
   "description": "First matched optimizer cycle for typed and dynamic. Tasks, budgets, objective, and rules as decided by Yichen Lin on 2026-12-12.",
   "split_manifest": {
     "path": "benchmark/splits/proposal-v1.json",
@@ -82,6 +82,11 @@
     "max_output_tokens": 4096,
     "thinking": "disabled"
   },
+  "timeouts": {
+    "model_seconds": 60,
+    "check_seconds": 30,
+    "profile_seconds": 900
+  },
   "profiling": {
     "config": {
       "path": "profile.json",
@@ -90,6 +95,34 @@
     "qualification_evidence": {
       "path": "../../benchmark/taskpacks/evidence/development-selection-oracle-eligibility-485ad41.json",
       "sha256": "7c132b2b5304eb7303366c3c81afdf63dd291808ea579d2f8835c757abd94859"
+    }
+  },
+  "oracles": {
+    "gpu_evidence": {
+      "path": "../../benchmark/taskpacks/evidence/development-gpu-oracles-485ad41.json",
+      "sha256": "8506cda2e95a2d4d8004eb8dcfe8ee9cae2672621b010c4824067c779261c5d8"
+    },
+    "sources": {
+      "add": {
+        "path": "../../examples/experiments/oracles/add.py",
+        "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+      },
+      "log_softmax": {
+        "path": "../../examples/experiments/oracles/log_softmax.py",
+        "sha256": "52e091735852c0bfecc0dba9cb20863319c8f9fe4a57221f70381450181e3898"
+      },
+      "matmul": {
+        "path": "../../examples/experiments/oracles/matmul.py",
+        "sha256": "ac17cdadeff452735d4f8a5bbfc1dc996e03ce9a7bb9df3396c4dbe935a2f790"
+      },
+      "dequantize_rowwise": {
+        "path": "../../examples/experiments/oracles/dequantize_rowwise.py",
+        "sha256": "d1e97480d8a6c45487a02003fae4c4c30c827e6692b3ec883cf92e6bb62160e7"
+      },
+      "token_attn_llama2": {
+        "path": "../../examples/experiments/oracles/token_attn_llama2.py",
+        "sha256": "190bca04c45e5fa98155d26db83defec9d98ab3348924dbdab8ee84d16809641"
+      }
     }
   },
   "methods": {
@@ -135,5 +168,9 @@
         }
       }
     }
-  }
+  },
+  "history": [
+    "2026-12-12: first frozen (commit 78d35df).",
+    "2026-12-14: refrozen after review of PR 25 to pin the five oracle sources with their GPU evidence and to record the shared timeouts. Tasks, budgets, objective, editable fields, model settings, plans, optimizer manifests, policies, and profile configuration are unchanged; no model, evaluator, or optimizer run happened between the two freezes."
+  ]
 }
