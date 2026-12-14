@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "kind": "tritongym_optimizer_cycle_manifest",
+  "name": "rsi-cycle1",
+  "status": "frozen",
+  "frozen_on": "2026-12-14",
+  "description": "First matched optimizer cycle for typed and dynamic. Tasks, budgets, objective, and rules as decided by Yichen Lin on 2026-12-12.",
+  "split_manifest": {
+    "path": "benchmark/splits/proposal-v1.json",
+    "proposal_id": "tritongym2-split-proposal-v1",
+    "status": "proposed_not_frozen",
+    "sha256": "9812001f50bdbaf62dfb4d24ddb2333d82fa2f788209fde98dee5050a87001d1"
+  },
+  "pack": {
+    "path": "benchmark/taskpacks/development.json",
+    "sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1"
+  },
+  "tasks": {
+    "tuning": [
+      "add",
+      "log_softmax",
+      "matmul"
+    ],
+    "selection": [
+      "dequantize_rowwise",
+      "token_attn_llama2"
+    ],
+    "reserved_final": [
+      "cache_transform",
+      "embedding",
+      "paged_kv_cache_update",
+      "segmented_sum"
+    ]
+  },
+  "prior_use_of_selection_tasks": "none: neither selection task was run or used to adjust a controller or prompt before this freeze",
+  "rules": [
+    "Only tuning (development) traces are shown to the outer model. Selection-task traces are never read for prompt editing.",
+    "Selection tasks choose the final policy. Their results are selection data and must not be presented as untouched test results.",
+    "Reserved final tasks and KernelBench are not scheduled, read, or reported in this cycle.",
+    "Controller logic and every controller setting are frozen. The optimizer may change only the system text and one guidance paragraph of each method.",
+    "Both methods use the same optimizer search, budgets, inner and outer model settings, per-run limits, and objective.",
+    "Speed is diagnostic only. It is not part of the objective or the promotion rule."
+  ],
+  "admission": {
+    "waived_statuses": [
+      "timing_qualified"
+    ],
+    "reason": "Eligibility-only cycle: speed does not screen, select, or promote a policy, so timing qualification of the selection tasks waits until speed is used for selection."
+  },
+  "objective": {
+    "name": "public_correct_and_eligible_task_rate"
+  },
+  "search": {
+    "rounds": 1,
+    "proposals_per_round": 2,
+    "finalists": 1
+  },
+  "repeats_per_task": 3,
+  "per_run_limits": {
+    "max_model_calls": 10,
+    "max_evaluation_batches": 10,
+    "max_profile_calls": 3
+  },
+  "editable_fields": {
+    "prompts": [
+      "system",
+      "dynamic_guidance"
+    ],
+    "controller": []
+  },
+  "inner_model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "temperature": 0.7,
+    "max_output_tokens": 4096,
+    "thinking": "disabled"
+  },
+  "outer_model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "temperature": 0.7,
+    "max_output_tokens": 4096,
+    "thinking": "disabled"
+  },
+  "timeouts": {
+    "model_seconds": 60,
+    "check_seconds": 30,
+    "profile_seconds": 900
+  },
+  "profiling": {
+    "config": {
+      "path": "profile.json",
+      "sha256": "68d023dbf373e2557350e1c406b4a6cd6de52e576d3a5381d91198fd0d4f37dd"
+    },
+    "qualification_evidence": {
+      "path": "../../benchmark/taskpacks/evidence/development-selection-oracle-eligibility-485ad41.json",
+      "sha256": "7c132b2b5304eb7303366c3c81afdf63dd291808ea579d2f8835c757abd94859"
+    }
+  },
+  "oracles": {
+    "gpu_evidence": {
+      "path": "../../benchmark/taskpacks/evidence/development-gpu-oracles-485ad41.json",
+      "sha256": "8506cda2e95a2d4d8004eb8dcfe8ee9cae2672621b010c4824067c779261c5d8"
+    },
+    "sources": {
+      "add": {
+        "path": "../../examples/experiments/oracles/add.py",
+        "sha256": "364aaaaa4030cf673e8768ca1988e53c02aa2a4c718154c8aea11588f32d77b7"
+      },
+      "log_softmax": {
+        "path": "../../examples/experiments/oracles/log_softmax.py",
+        "sha256": "52e091735852c0bfecc0dba9cb20863319c8f9fe4a57221f70381450181e3898"
+      },
+      "matmul": {
+        "path": "../../examples/experiments/oracles/matmul.py",
+        "sha256": "ac17cdadeff452735d4f8a5bbfc1dc996e03ce9a7bb9df3396c4dbe935a2f790"
+      },
+      "dequantize_rowwise": {
+        "path": "../../examples/experiments/oracles/dequantize_rowwise.py",
+        "sha256": "d1e97480d8a6c45487a02003fae4c4c30c827e6692b3ec883cf92e6bb62160e7"
+      },
+      "token_attn_llama2": {
+        "path": "../../examples/experiments/oracles/token_attn_llama2.py",
+        "sha256": "190bca04c45e5fa98155d26db83defec9d98ab3348924dbdab8ee84d16809641"
+      }
+    }
+  },
+  "methods": {
+    "typed": {
+      "manifest": {
+        "path": "typed-manifest.json",
+        "sha256": "97a58579be567936a271f7c6acd238e9880ae7cff60f9838fd40db95339480de"
+      },
+      "plan": {
+        "path": "typed-plan.json",
+        "sha256": "94f176ec8b750c10405f2dec1ab4de08a9e31e89b94e5d22f8c2e4caf39f95fc",
+        "plan_id": "ea84e01f3c2e1e978180"
+      },
+      "anchors": {
+        "initial": {
+          "path": "typed-initial.json",
+          "policy_sha256": "305c587d9a075705c0b731ce677294249501466c9768994c6d6e2434e8fd4cc2"
+        },
+        "manual": {
+          "path": "typed-manual.json",
+          "policy_sha256": "ea9efa32c83f331adc823affe7ac89d6a7fca06d5dd9967738610dfe869fed1b"
+        }
+      }
+    },
+    "dynamic": {
+      "manifest": {
+        "path": "dynamic-manifest.json",
+        "sha256": "6df7bb14f53f46791fab0dc3285df6a009e0e14eab96624508eb64e66b594f69"
+      },
+      "plan": {
+        "path": "dynamic-plan.json",
+        "sha256": "e833b1416f6669dd56c8d73cc73acd6249fcdde5c2e88c5e48f91ef4b89d8338",
+        "plan_id": "264cef1933ebc6fbb0c8"
+      },
+      "anchors": {
+        "initial": {
+          "path": "dynamic-initial.json",
+          "policy_sha256": "6e42776bd2ca1dcb885c220278d15b9b2372c086e76cca1f25bc0769705a95df"
+        },
+        "manual": {
+          "path": "dynamic-manual.json",
+          "policy_sha256": "23a296720931b085bd2ed43e4036cf8b5cba46b62223c685b1d8c0aff9778f02"
+        }
+      }
+    }
+  },
+  "history": [
+    "2026-12-12: first frozen (commit 78d35df).",
+    "2026-12-14: refrozen after review of PR 25 to pin the five oracle sources with their GPU evidence and to record the shared timeouts. Tasks, budgets, objective, editable fields, model settings, plans, optimizer manifests, policies, and profile configuration are unchanged; no model, evaluator, or optimizer run happened between the two freezes."
+  ]
+}
