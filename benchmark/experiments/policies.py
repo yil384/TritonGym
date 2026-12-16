@@ -17,7 +17,8 @@ from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionErr
 
 METHODS = ("dynamic", "fixed", "resampling")
 # Leader-SS is opt-in and dispatched to its shared-session adapter (leader_adapter.py).
-ALL_METHODS = METHODS + ("leader",)
+# The typed state/action controller is opt-in and dispatched to typed_controller.py.
+ALL_METHODS = METHODS + ("leader", "typed")
 SYSTEM = (
     "You write Triton GPU kernels for an explicitly specified task. Follow the "
     "public input/output and mutation contract exactly. Tensor allocation and "
@@ -144,6 +145,16 @@ def run_policy(method, session, config=None):
             raise ValueError("Leader-SS uses its frozen adapter configuration; policy configs are not supported")
         from .leader_adapter import run_leader
         return run_leader(session)
+    if method == "typed":
+        from .typed_controller import run_typed
+        if config is None:
+            return run_typed(session)
+        config, error = configs.validate_policy_config(config)
+        if error:
+            raise ValueError(f"invalid policy config: {error}")
+        if config["method"] != method:
+            raise ValueError("policy config method differs from the run method")
+        return run_typed(session, config["prompts"])
     if method not in METHODS:
         raise ValueError(f"unsupported policy: {method}")
     if config is None:

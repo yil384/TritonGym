@@ -21,6 +21,12 @@ from benchmark.taskpacks import core, scoring
 
 EXAMPLES = core.REPO_ROOT / "examples/experiments"
 TASK_IDS = ("add", "log_softmax", "matmul")
+# Oracles for the selection tasks of the first optimizer cycle. They are not in
+# the example profile manifest; the timing-qualification gate does not cover them.
+SELECTION_ORACLE_IDS = ("dequantize_rowwise", "token_attn_llama2")
+# Oracles added for the second optimizer cycle (development split). Same status as above.
+CYCLE2_ORACLE_IDS = ("masked_softmax", "adam_update")
+ORACLE_IDS = TASK_IDS + SELECTION_ORACLE_IDS + CYCLE2_ORACLE_IDS
 PACK = core.REPO_ROOT / "benchmark/taskpacks/development.json"
 
 
@@ -91,7 +97,7 @@ def test_example_manifest_is_complete_bounded_and_does_not_import_oracles():
         assert "unadmitted_example" in config["oracle_code"]
 
 
-@pytest.mark.parametrize("task_id", TASK_IDS)
+@pytest.mark.parametrize("task_id", ORACLE_IDS)
 def test_example_import_and_host_contract_cover_all_public_cases(task_id, host_only_triton, monkeypatch):
     module = _load(EXAMPLES / f"oracles/{task_id}.py", f"host_example_{task_id}")
     assert module.ADMISSION_STATUS == "unadmitted_example"
@@ -116,7 +122,7 @@ def test_example_import_and_host_contract_cover_all_public_cases(task_id, host_o
                for grid, _, _ in kernels[0].calls)
 
 
-@pytest.mark.parametrize("task_id", TASK_IDS)
+@pytest.mark.parametrize("task_id", ORACLE_IDS)
 def test_examples_reject_cpu_inputs_instead_of_silent_torch_fallback(task_id, host_only_triton):
     module = _load(EXAMPLES / f"oracles/{task_id}.py", f"reject_cpu_example_{task_id}")
     pack = core.load_pack(PACK)
@@ -166,7 +172,7 @@ def _assert_unqualified_timing_withholds_speedup(report):
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="example oracle admission requires a real CUDA GPU")
-@pytest.mark.parametrize("task_id", TASK_IDS)
+@pytest.mark.parametrize("task_id", ORACLE_IDS)
 def test_real_cuda_example_oracle_admission(task_id):
     """Correctness, actual Triton evidence, and bounded profiling on all cases.
 

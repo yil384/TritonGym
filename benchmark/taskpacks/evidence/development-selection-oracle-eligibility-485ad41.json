@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "purpose": "oracle correctness and runtime Triton-eligibility evidence; timing is diagnostic only and not a qualification",
+  "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+  "protocol_version": "tritongym-2-development-v2",
+  "commit": null,
+  "environment": {
+    "python": "3.13.9",
+    "torch": "2.10.0+cu128",
+    "cuda_runtime": "12.8",
+    "cuda_available": true,
+    "triton": "3.6.0",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "compute_capability": [
+      9,
+      0
+    ],
+    "memory_bytes": 85017493504
+  },
+  "scorer_sources": {
+    "scorer_sha256": "6fb2954138b92f9b5943548a4d1637128fafbb1e9f2245c06be67375e9e51c8d",
+    "eligibility_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+    "checker_sha256": "d45fe388c5e4f7fd7740476a394115629a082f454bd70cc01350ffa6bc9aa00e"
+  },
+  "settings": {
+    "warmup_iterations": 1,
+    "measured_iterations": 5,
+    "max_relative_iqr": 1.0
+  },
+  "tasks": [
+    {
+      "task_id": "dequantize_rowwise",
+      "oracle_path": "examples/experiments/oracles/dequantize_rowwise.py",
+      "oracle_sha256": "d1e97480d8a6c45487a02003fae4c4c30c827e6692b3ec883cf92e6bb62160e7",
+      "task_definition_sha256": "99e4b57cbc7062005a161c45ee5de017b453dbc8e53ff77cc55d63ce493dec78",
+      "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "all_correct": true,
+      "case_status": {
+        "int8_domain": "correct",
+        "tail_columns": "correct",
+        "one_row": "correct",
+        "strided_int8": "correct"
+      },
+      "profile_status": "profiled",
+      "candidate_correctness": true,
+      "triton_eligibility": "eligible_under_runtime_policy_v1",
+      "timing_status": "measured",
+      "cases_profiled": [
+        "int8_domain",
+        "tail_columns",
+        "one_row",
+        "strided_int8"
+      ],
+      "every_case_eligible_with_cuda_kernel_events": true,
+      "case_eligibility": {
+        "int8_domain": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided",
+              "duration_us": 1.024000000000342
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "tail_columns": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided",
+              "duration_us": 1.05600000000004
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "one_row": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided",
+              "duration_us": 1.0559999999995853
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "strided_int8": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_dequantize_rowwise_strided",
+              "duration_us": 1.024000000000342
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        }
+      }
+    },
+    {
+      "task_id": "token_attn_llama2",
+      "oracle_path": "examples/experiments/oracles/token_attn_llama2.py",
+      "oracle_sha256": "190bca04c45e5fa98155d26db83defec9d98ab3348924dbdab8ee84d16809641",
+      "task_definition_sha256": "73b8694e0272e09645613881da6232b397814d2e3b52557bc46456e44b3b7919",
+      "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "all_correct": true,
+      "case_status": {
+        "indexed_scores": "correct",
+        "half_longer_cache": "correct",
+        "strided_short_sequence": "correct",
+        "zero_lengths": "correct"
+      },
+      "profile_status": "profiled",
+      "candidate_correctness": true,
+      "triton_eligibility": "eligible_under_runtime_policy_v1",
+      "timing_status": "measured",
+      "cases_profiled": [
+        "indexed_scores",
+        "half_longer_cache",
+        "strided_short_sequence",
+        "zero_lengths"
+      ],
+      "every_case_eligible_with_cuda_kernel_events": true,
+      "case_eligibility": {
+        "indexed_scores": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_token_attn_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_token_attn_strided",
+              "duration_us": 1.8240000000000691
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "half_longer_cache": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_token_attn_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_token_attn_strided",
+              "duration_us": 1.7280000000000655
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "strided_short_sequence": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_token_attn_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_token_attn_strided",
+              "duration_us": 1.5040000000003602
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "zero_lengths": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_token_attn_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_token_attn_strided",
+              "duration_us": 1.6320000000000618
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        }
+      }
+    }
+  ],
+  "all_correct_and_eligible": true
+}

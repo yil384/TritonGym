@@ -150,6 +150,15 @@ BAD_MANIFESTS = {
     "tie_rule": _set(("tie_rule",), "prefer_challenger"),
     "trace_context": _set(("trace_context", "max_runs"), 0),
     "method": _set(("method",), "fixed"),
+    "eligible_without_profiling": _set(("objective",), {"name": "public_correct_and_eligible_task_rate"}),
+    "eligible_with_parameters": _set(("objective",), {"name": "public_correct_and_eligible_task_rate",
+                                                      "speedup_threshold": 1.0}),
+    "editable_field_not_read": _set(("editable_fields",), {"prompts": ["task_instruction"], "controller": []}),
+    "editable_nothing": _set(("editable_fields",), {"prompts": [], "controller": []}),
+    "editable_missing_section": _set(("editable_fields",), {"prompts": ["system"]}),
+    # The example manual anchor lengthens the history window, which this freezes.
+    "editable_freezes_a_manual_change": _set(("editable_fields",), {"prompts": ["system", "dynamic_guidance"],
+                                                                    "controller": []}),
 }
 
 
@@ -569,3 +578,93 @@ def test_cli_rejects_mixed_scripted_and_live_models(tmp_path, capsys):
                                  "--provider", "scripted", "--fixture", str(FIXTURE),
                                  "--outer-provider", "anthropic", "--outer-model", "x", "--device", "cpu"])
     assert code == 2 and "used together" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- eligibility objective, frozen fields
+
+
+def test_eligibility_objective_counts_only_confirmed_eligible_submissions():
+    usage = {"model_calls": 1, "model_calls_failed": 0, "evaluation_batches": 1, "individual_case_checks": 4,
+             "known_input_tokens": 1, "known_output_tokens": 1, "known_reasoning_tokens": 0,
+             "input_tokens_unknown_calls": 0, "output_tokens_unknown_calls": 0,
+             "reasoning_tokens_unknown_calls": 0, "wall_seconds": 1.0, "profiling": {"profile_calls": 1}}
+
+    def profile(eligibility, *, qualified=False, correct=True):
+        return {"status": "profiled" if qualified else "other", "qualified": qualified,
+                "candidate_correctness": correct, "timing_status": "measured" if qualified else "unstable",
+                "triton_eligibility": eligibility}
+
+    def row(task, status, public_profile):
+        return {"run_id": task, "task": task, "status": status, "usage": usage, "public_profile": public_profile}
+
+    rows = [row("timed", "public_correct", profile(optimizer.ELIGIBLE, qualified=True)),
+            # Timing instability does not matter for this objective.
+            row("unstable", "public_correct", profile(optimizer.ELIGIBLE)),
+            row("ineligible", "public_correct", profile("ineligible", correct=None)),
+            row("unprofiled", "public_correct", None),
+            row("inconclusive", "public_correct", profile("inconclusive", correct=None)),
+            row("not_checked", "public_correct", profile("not_checked", correct=None)),
+            # Eligibility evidence for a submission that is not public-correct never counts.
+            row("wrong", "candidate_failed", profile(optimizer.ELIGIBLE))]
+    objective = {"name": "public_correct_and_eligible_task_rate"}
+    outcome, error = optimizer.stage_outcome({"runs": rows}, [item["run_id"] for item in rows], objective)
+    assert error is None
+    assert (outcome["objective"]["numerator"], outcome["objective"]["denominator"]) == (2, 7)
+    assert (outcome["correct_rate"]["numerator"], outcome["correct_rate"]["denominator"]) == (6, 7)
+    assert outcome["usage"]["profile_calls"] == 7
+    for name in ("ineligible", "unprofiled", "inconclusive", "not_checked", "wrong"):
+        assert optimizer.stage_outcome({"runs": rows}, [name], objective)[0]["objective"]["value"] == 0
+    # Repeats are averaged within a task before tasks are averaged.
+    repeats = [dict(rows[0], run_id="a1", task="a"), dict(rows[2], run_id="a2", task="a"),
+               dict(rows[3], run_id="a3", task="a"), dict(rows[1], run_id="b1", task="b")]
+    outcome, _ = optimizer.stage_outcome({"runs": repeats}, ["a1", "a2", "a3", "b1"], objective)
+    assert (outcome["objective"]["numerator"], outcome["objective"]["denominator"]) == (2, 3)
+
+
+def _freeze_controller(tmp_path):
+    def edit(manifest, plan):
+        manual = json.loads((EXAMPLES / "manual.json").read_text())
+        manual["controller"] = pc.default_config("dynamic")["controller"]
+        (tmp_path / "manual-frozen.json").write_text(json.dumps(manual))
+        manifest["anchors"]["manual"] = {"path": "manual-frozen.json", "policy_sha256": pc.policy_sha256(manual)}
+        manifest["editable_fields"] = {"prompts": ["system", "dynamic_guidance"], "controller": []}
+    return edit
+
+
+def test_manifest_without_editable_fields_keeps_the_whole_active_surface(tmp_path):
+    path, plan_path, pack, plan, manifest = setup(tmp_path)
+    bundle, error = optimizer.load_manifest(path, plan_path, pack)
+    assert error is None and "editable_fields" not in bundle["manifest"]
+    assert bundle["editable"] == {"prompts": ["system", "dynamic_guidance"], "controller": ["recent_history_window"]}
+
+
+def test_frozen_fields_are_rejected_in_proposals():
+    editable = {"prompts": ["dynamic_guidance"], "controller": []}
+    parent = pc.default_config()
+    for update, reason in (({"controller": {"recent_history_window": 2}}, "frozen_field:controller.recent_history_window"),
+                           ({"prompts": {"system": "A different system text."}}, "frozen_field:prompts.system"),
+                           # A field the method never reads is still reported as inert, not frozen.
+                           ({"prompts": {"task_instruction": "X"}}, "inert_field:prompts.task_instruction")):
+        config, error = optimizer.parse_proposal(json.dumps({"motivation": "m", **update}), parent, name="p",
+                                                 editable=editable)
+        assert config is None and error == reason
+    config, error = optimizer.parse_proposal(
+        json.dumps({"motivation": "m", "prompts": {"dynamic_guidance": "Check edges first."}}), parent, name="p",
+        editable=editable)
+    assert error is None and config["controller"] == parent["controller"]
+
+
+def test_frozen_controller_run_hides_and_rejects_the_history_window(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "check_candidate", checker)
+    prompts_only = json.dumps({"motivation": VALID["motivation"], "prompts": VALID["prompts"]})
+    result = run(tmp_path, ListOuter([json.dumps(VALID), prompts_only, json.dumps(VALID), prompts_only]),
+                 edit=_freeze_controller(tmp_path))
+    assert [(item["status"], item["rejection_reason"]) for item in result["proposals"]] == [
+        ("invalid", "frozen_field:controller.recent_history_window"), ("valid", None),
+        ("invalid", "frozen_field:controller.recent_history_window"), ("invalid", "duplicate_policy")]
+    assert result["promoted"]
+    selected = json.loads((tmp_path / "opt/selected_policy.json").read_text())
+    assert selected["controller"] == pc.default_config("dynamic")["controller"]
+    for prompt in (tmp_path / "opt/outer").glob("*.prompt.txt"):
+        surface = json.loads(prompt.read_text())["editable_surface"]
+        assert set(surface["prompts"]) == {"system", "dynamic_guidance"} and surface["controller"] == {}

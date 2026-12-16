@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "max_profile_calls": 3,
+  "settings": {
+    "warmup_iterations": 5,
+    "measured_iterations": 20,
+    "max_relative_iqr": 0.25
+  },
+  "timeout": 900,
+  "max_input_elements": 8388608,
+  "oracles": {
+    "add": "../../examples/experiments/oracles/add.py",
+    "log_softmax": "../../examples/experiments/oracles/log_softmax.py",
+    "matmul": "../../examples/experiments/oracles/matmul.py",
+    "dequantize_rowwise": "../../examples/experiments/oracles/dequantize_rowwise.py",
+    "token_attn_llama2": "../../examples/experiments/oracles/token_attn_llama2.py"
+  }
+}
