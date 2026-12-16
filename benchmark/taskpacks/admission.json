@@ -213,9 +213,9 @@
               "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-06f30f7.json; benchmark/taskpacks/evidence/development-oracle-eligibility-06f30f7.json",
+              "note": "examples/experiments/oracles/adam_update.py on H100; self-profile also eligible under the runtime policy on every case. Not timing-qualified."
             },
             "timing_qualified": {
               "value": false,
@@ -315,9 +315,9 @@
               "note": "H100; reference as its own stand-in, not oracle evidence"
             },
             "gpu_oracle_checked": {
-              "value": false,
-              "evidence": null,
-              "note": "pending lab GPU: independent oracle correctness via gpu_validate --oracle-dir"
+              "value": true,
+              "evidence": "benchmark/taskpacks/evidence/development-gpu-oracles-06f30f7.json; benchmark/taskpacks/evidence/development-oracle-eligibility-06f30f7.json",
+              "note": "examples/experiments/oracles/masked_softmax.py on H100; self-profile also eligible under the runtime policy on every case. Not timing-qualified."
             },
             "timing_qualified": {
               "value": false,
