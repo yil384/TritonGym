@@ -24,7 +24,9 @@ TASK_IDS = ("add", "log_softmax", "matmul")
 # Oracles for the selection tasks of the first optimizer cycle. They are not in
 # the example profile manifest; the timing-qualification gate does not cover them.
 SELECTION_ORACLE_IDS = ("dequantize_rowwise", "token_attn_llama2")
-ORACLE_IDS = TASK_IDS + SELECTION_ORACLE_IDS
+# Oracles added for the second optimizer cycle (development split). Same status as above.
+CYCLE2_ORACLE_IDS = ("masked_softmax", "adam_update")
+ORACLE_IDS = TASK_IDS + SELECTION_ORACLE_IDS + CYCLE2_ORACLE_IDS
 PACK = core.REPO_ROOT / "benchmark/taskpacks/development.json"
 
 
