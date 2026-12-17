@@ -25,7 +25,7 @@ from . import policy_config as configs
 from .session import BudgetExceeded, EvaluationError, ModelCallError, SessionError
 
 
-LABEL = "typed state/action controller v2"
+LABEL = "typed state/action controller v3"
 
 # Candidate evidence states. Missing evidence is its own state, never a zero.
 FAILED = "failed"                              # latest public check is not all-correct
@@ -99,8 +99,10 @@ FROZEN_CONFIG = {
         "min_relative_speed_gain": 0.05,
         "tie": "earliest_checked",
     },
-    "state_view": {"max_candidates_listed": 8, "max_failed_cases_listed": 3, "max_detail_characters": 300,
-                   "sources_shown": ["best", "latest"]},
+    # v3: a long failure detail keeps its start (the source location) and its end (the
+    # exception), not only its first characters. See docs/tritongym2-typed-controller.md.
+    "state_view": {"max_candidates_listed": 8, "max_failed_cases_listed": 3, "max_detail_characters": 400,
+                   "detail_head_characters": 100, "sources_shown": ["best", "latest"]},
     "decoding": "strict_single_json_object",
     # v2, after the first nine live runs (2026-12-04): see docs/tritongym2-typed-controller.md.
     "reject_already_checked_source": True,
@@ -176,9 +178,22 @@ def better(new, old, case_count):
     return False
 
 
-def _trim(value, limit):
+_OMISSION_RESERVE = 40  # room for the omission marker inside the bound
+
+
+def _trim(value, limit, head):
+    """Bound a failure detail to ``limit`` characters without losing either end.
+
+    Compiler and runtime errors put the source location first and the
+    exception last, with the quoted source between them. A detail that fits is
+    returned unchanged. A longer one keeps its first ``head`` characters and as
+    much of its end as the bound allows, and states how much was left out.
+    """
     text = value if isinstance(value, str) else json.dumps(value, sort_keys=True, default=str)
-    return text if len(text) <= limit else text[:limit] + "..."
+    if len(text) <= limit:
+        return text
+    tail = limit - head - _OMISSION_RESERVE
+    return f"{text[:head]} ...[{len(text) - head - tail} characters omitted]... {text[-tail:]}"
 
 
 def summarize(name, entry, case_count):
@@ -191,11 +206,13 @@ def summarize(name, entry, case_count):
     if state == FAILED:
         row["check_status"] = check.get("status")
         if check.get("message"):
-            row["check_message"] = _trim(check["message"], view["max_detail_characters"])
+            row["check_message"] = _trim(check["message"], view["max_detail_characters"],
+                                         view["detail_head_characters"])
         failed = [case for case in check.get("cases", []) if case.get("status") != "correct"]
         row["failed_cases"] = [
             {"case": case.get("case_id"), "status": case.get("status"),
-             "detail": _trim(case.get("message") or case.get("mismatches", [])[:2], view["max_detail_characters"])}
+             "detail": _trim(case.get("message") or case.get("mismatches", [])[:2], view["max_detail_characters"],
+                             view["detail_head_characters"])}
             for case in failed[:view["max_failed_cases_listed"]]]
         if len(failed) > view["max_failed_cases_listed"]:
             row["failed_cases_not_listed"] = len(failed) - view["max_failed_cases_listed"]

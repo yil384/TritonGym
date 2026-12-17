@@ -54,6 +54,82 @@ def test_configuration_is_pinned_by_hash_and_opt_in():
     assert "typed" in policies.ALL_METHODS and "typed" not in policies.METHODS
 
 
+def _compile_error(lines, exception):
+    """A synthetic compiler error in the checker's layout: location, quoted source, caret, exception."""
+    source = "\n".join(f"    value_{index} = tl.load(pointer + offsets_{index}, mask=inside, other=0.0)"
+                       for index in range(lines))
+    return f"at {lines + 7}:53:\n{source}\n    scale = 1.0 / math.sqrt(WIDTH)\n{' ' * 23}^\n{exception}"
+
+
+@pytest.mark.parametrize("lines", [6, 12, 60])
+def test_long_failure_detail_keeps_the_location_and_the_exception(lines):
+    view = typed.FROZEN_CONFIG["state_view"]
+    limit, head = view["max_detail_characters"], view["detail_head_characters"]
+    exception = "TypeError('must be real number, not tensor')"
+    message = _compile_error(lines, exception)
+    assert len(message) > limit
+    shown = typed._trim(message, limit, head)
+    assert len(shown) <= limit
+    assert shown.startswith(f"at {lines + 7}:53:") and shown.endswith(exception)
+    # The failing source line and its caret, which precede the exception, are kept too.
+    assert "scale = 1.0 / math.sqrt(WIDTH)" in shown and "^\n" + exception in shown
+    omitted = len(message) - head - (limit - head - typed._OMISSION_RESERVE)
+    assert f"...[{omitted} characters omitted]..." in shown
+    # Version 2 showed only the first 300 characters, which ends inside the quoted source.
+    assert exception not in message[:300]
+
+
+@pytest.mark.parametrize("value", ["", "ValueError('x')", "y" * 400, [{"path": "output.return", "max_abs": 0.5}]])
+def test_failure_detail_within_the_bound_is_unchanged(value):
+    view = typed.FROZEN_CONFIG["state_view"]
+    expected = value if isinstance(value, str) else json.dumps(value, sort_keys=True)
+    assert typed._trim(value, view["max_detail_characters"], view["detail_head_characters"]) == expected
+
+
+def test_failure_detail_bound_holds_for_any_length_and_for_structured_values():
+    view = typed.FROZEN_CONFIG["state_view"]
+    limit, head = view["max_detail_characters"], view["detail_head_characters"]
+    for length in (401, 402, 999, 10 ** 4, 10 ** 6):
+        shown = typed._trim("a" * (length - 1) + "Z", limit, head)
+        assert len(shown) <= limit and shown.endswith("Z") and shown.startswith("a" * head)
+    mismatches = [{"path": f"output.state.{index}", "reason": "values", "max_abs": index / 7} for index in range(40)]
+    shown = typed._trim(mismatches, limit, head)
+    assert len(shown) <= limit and shown.endswith("}]") and shown.startswith('[{"max_abs"')
+
+
+def test_candidate_summary_shows_the_exception_of_a_failed_case_and_of_a_failed_check():
+    exception = "CompilationError('incompatible shapes [16, 32] and [32]')"
+    message = _compile_error(20, exception)
+    failed = {"code": "x", "made_by": "new_approach", "base": None, "profile": None,
+              "check": {"all_correct": False, "status": "runtime_error", "message": message,
+                        "cases": [{"case_id": "k0", "status": "runtime_error", "message": message},
+                                  {"case_id": "k1", "status": "correct"}]}}
+    row = typed.summarize("c1", failed, 2)
+    assert row["state"] == typed.FAILED
+    for shown in (row["check_message"], row["failed_cases"][0]["detail"]):
+        assert shown.startswith("at 27:53:") and shown.endswith(exception) and len(shown) <= 400
+
+
+def test_model_is_shown_the_exception_after_a_failed_check(tmp_path, pack_path, monkeypatch):
+    exception = "TypeError(\"float() argument must be a string or a real number, not 'tensor'\")"
+    responses = [write("new_approach", FIRST), json.dumps({"action": "stop", "reason": "done"})]
+    session, backend, checker = start(tmp_path, pack_path, monkeypatch, responses, [False], calls=4)
+
+    def failing_to_compile(task, code, **options):
+        report = checker(task, code, **options)
+        report["status"] = "runtime_error"
+        for case in report["cases"]:
+            case.update(status="runtime_error", message=_compile_error(20, exception))
+            case.pop("mismatches")
+        return report
+
+    monkeypatch.setattr(core, "check_candidate", failing_to_compile)
+    outcome = policies.run_policy("typed", session)
+    detail = state_seen(backend, 1)["candidates"][0]["failed_cases"][0]["detail"]
+    assert detail.startswith("at 27:53:") and detail.endswith(exception) and len(detail) <= 400
+    finish_and_validate(session, outcome)
+
+
 def test_default_policy_config_is_the_frozen_controller(tmp_path, pack_path, monkeypatch):
     from benchmark.experiments import policy_config as pc
 

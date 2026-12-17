@@ -83,6 +83,29 @@ sources it may build on, and the legal actions.
 `identity.metadata.typed_controller` for `typed` jobs only, and the first
 trace action of every run is `typed_controller_started` with the same hash.
 Version 2 is `4e369555b73cf0d52cd9485aaafec629e523cd4dfd5e161db989abffa8f51d25`.
+Version 3 is `53f830695a840650606c624facdab47cea02d4d2503544ee9582c88da3718cd5`.
+
+### Version 3: failure details keep both ends
+
+The state shows each failed case with a bounded `detail`. Version 2 kept the
+first 300 characters. A Triton compile error has the source location first,
+then the quoted source, then the caret and the exception, so a message longer
+than 300 characters lost the exception. In optimizer cycle 1 and its
+confirmation runs, two `typed` runs on `token_attn_llama2` failed every
+attempt with `TypeError` at a `sqrt` of a tensor argument. The messages were
+417 to 481 characters, the model never saw the exception, and it changed
+unrelated code until the budget ran out.
+
+Version 3 bounds a detail to 400 characters. A detail that fits is unchanged.
+A longer one keeps its first 100 characters and its last 260, with
+`...[N characters omitted]...` between them. Nothing else changed. The policy
+configuration hashes of `typed` are unchanged, because the state view is not
+part of a policy configuration.
+
+Results recorded with the version 2 hash (the pilot of 2026-12-04, optimizer
+cycle 1, and the confirmation runs of 2026-12-16) were produced before this
+change and are not comparable run-for-run with version 3 results. No run has
+been made with version 3.
 
 ## What the policy optimizer may edit
 
