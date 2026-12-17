@@ -49,7 +49,11 @@ SCHEMA_VERSION = 1
 KIND = "tritongym_policy_optimizer_manifest"
 MAX_ROUNDS = 2
 MAX_PROPOSALS_PER_ROUND = 3
-OBJECTIVES = ("public_all_case_correct_task_rate", "public_correct_and_faster_task_rate")
+OBJECTIVES = ("public_all_case_correct_task_rate", "public_correct_and_faster_task_rate",
+              "public_correct_and_eligible_task_rate")
+# The scorer's status for a candidate that was correct on every profiled public
+# case with runtime Triton-eligibility evidence and no policy violation.
+ELIGIBLE = "eligible_under_runtime_policy_v1"
 CORRECTNESS_CONSTRAINT = "no_public_correctness_regression_vs_incumbent"
 TIE_RULE = "keep_incumbent"
 STAGES = ("screening", "selection_validation")
@@ -59,7 +63,9 @@ SPENT = {"max_model_calls": "model_calls", "max_evaluation_batches": "evaluation
          "max_individual_case_checks": "individual_case_checks", "max_profile_calls": "profile_calls"}
 MANIFEST_FIELDS = {"schema_version", "kind", "name", "description", "method", "plan_id", "pack_sha256",
                    "anchors", "search", "screening_run_ids", "selection_run_ids", "objective",
-                   "correctness_constraint", "tie_rule", "budgets", "profiling", "trace_context"}
+                   "correctness_constraint", "tie_rule", "budgets", "profiling", "trace_context",
+                   "editable_fields"}
+OPTIONAL_MANIFEST_FIELDS = {"description", "editable_fields"}
 # Names a proposal might use to reach outside the editable surface.
 IMMUTABLE_NAMES = {
     "method", "schema_version", "kind", "evaluator", "scorer", "checker", "tasks", "task", "cases",
@@ -69,13 +75,65 @@ IMMUTABLE_NAMES = {
 }
 HASH = re.compile(r"[0-9a-f]{64}")
 OUTER_SYSTEM = (
-    "You improve the configuration of a bounded Triton-kernel coding agent. You may edit ONLY "
-    "the listed prompt text segments and controller settings, within the stated limits. The "
-    "evaluator, tasks, splits, metrics, tools, and resource limits are fixed and cannot be "
-    "changed. Base your proposal on the development traces provided. Return one JSON object "
-    'only: {"motivation":"what trace evidence motivates the change","prompts":{...changed '
-    'segments...},"controller":{...changed settings...}}. Omit unchanged fields.'
+    "You improve the configuration of a bounded Triton-kernel coding agent. The evaluator, tasks, "
+    "splits, metrics, tools, and resource limits are fixed and cannot be changed. Base your proposal "
+    "on the development traces provided."
 )
+REJECTION_FEEDBACK = {
+    "frozen_field": "'{detail}' is frozen in this run and cannot be edited",
+    "inert_field": "'{detail}' is not read by this method and cannot be edited",
+    "unknown_field": "'{detail}' is not a field of the response",
+    "immutable_surface_violation": "'{detail}' is a fixed budget, limit, or evaluator setting",
+    "invalid_config": "the edited configuration is invalid ({detail})",
+    "duplicate_policy": "the proposal behaves identically to a policy that was already evaluated",
+    "no_changes": "the proposal changed no field",
+    "invalid_json": "the response was not one valid JSON object",
+    "proposal_must_be_object": "the response was not one JSON object",
+    "missing_or_invalid_motivation": "the motivation was missing, empty, or longer than 4000 characters",
+    "empty_or_oversized_response": "the response was empty or too large",
+    "outer_call_failed": "the model call failed and returned no proposal",
+}
+
+
+def editable_names(surface):
+    """``section.field`` for every field of an editable surface, prompts first."""
+    return [f"{section}.{name}" for section in ("prompts", "controller") for name in surface[section]]
+
+
+def outer_system(surface):
+    """Outer system text whose response format names exactly the editable fields.
+
+    A section with no editable field is not mentioned at all, so a run that
+    freezes every controller setting never shows the outer model a
+    ``controller`` object to fill in.
+    """
+    sections = [f'"{section}":{{' + ",".join(f'"{name}":"new text"' if section == "prompts" else f'"{name}":value'
+                                             for name in surface[section]) + "}"
+                for section in ("prompts", "controller") if surface[section]]
+    return (f"{OUTER_SYSTEM} You may edit ONLY these fields, within the stated limits: "
+            f"{', '.join(editable_names(surface))}. Return one JSON object only: "
+            '{"motivation":"what trace evidence motivates the change",' + ",".join(sections) + "}. "
+            "Include only the fields you change. Any other key, including any other prompt or controller "
+            "field, is rejected before evaluation and still uses one of the limited proposal attempts. "
+            "If an earlier attempt in this round was rejected, read its validation_feedback and do not "
+            "repeat the problem.")
+
+
+def rejection_feedback(reason, surface):
+    """Plain statement of why an attempt was rejected, for the next attempt."""
+    kind, _, detail = reason.partition(":")
+    text = REJECTION_FEEDBACK.get(kind, "the response did not pass validation ({reason})")
+    return (f"Rejected before any evaluation: {text.format(detail=detail, reason=reason)}. "
+            f"The only editable fields are: {', '.join(editable_names(surface))}.")
+
+
+def editable_view(config, surface):
+    """The parent's values for the editable fields only."""
+    view = {"method": config["method"]}
+    for section in ("prompts", "controller"):
+        if surface[section]:
+            view[section] = {name: config[section][name] for name in surface[section]}
+    return view
 
 
 class OptimizerError(RuntimeError):
@@ -133,7 +191,7 @@ def load_manifest(manifest_path, plan_path, pack_path):
         return None, error
     if not isinstance(manifest, dict):
         return None, "manifest must be an object"
-    unknown, missing = set(manifest) - MANIFEST_FIELDS, MANIFEST_FIELDS - set(manifest) - {"description"}
+    unknown, missing = set(manifest) - MANIFEST_FIELDS, MANIFEST_FIELDS - set(manifest) - OPTIONAL_MANIFEST_FIELDS
     if unknown or missing:
         return None, f"manifest fields differ (unknown={sorted(unknown)}, missing={sorted(missing)})"
     if manifest["schema_version"] != SCHEMA_VERSION or type(manifest["schema_version"]) is not int:
@@ -201,6 +259,11 @@ def load_manifest(manifest_path, plan_path, pack_path):
             return None, "the faster objective needs one finite speedup_threshold >= 1"
         if profiling_spec is None:
             return None, "the faster objective requires qualified profiling"
+    if objective["name"] == OBJECTIVES[2]:
+        if set(objective) != {"name"}:
+            return None, "the eligibility objective takes no parameters"
+        if profiling_spec is None:
+            return None, "the eligibility objective requires the profiling tool for eligibility evidence"
     base = manifest_path.parent
     profiling = None
     if profiling_spec is not None:
@@ -243,6 +306,29 @@ def load_manifest(manifest_path, plan_path, pack_path):
         return None, "cannot hash anchor behavior"
     if effective[0][0] == effective[1][0]:
         return None, "the manual anchor must differ from the initial policy in a field its method reads"
+    active, error = configs.active_fields(manifest["method"], profiling=enabled)
+    if error:
+        return None, error
+    editable = {section: list(active[section]) for section in ("prompts", "controller")}
+    declared = manifest.get("editable_fields")
+    if declared is not None:
+        if not isinstance(declared, dict) or set(declared) != {"prompts", "controller"}:
+            return None, "editable_fields must declare prompts and controller"
+        for section in ("prompts", "controller"):
+            names = declared[section]
+            if (not isinstance(names, list) or any(not isinstance(name, str) for name in names)
+                    or len(names) != len(set(names)) or not set(names) <= set(active[section])):
+                return None, (f"editable_fields.{section} must be unique fields the method reads "
+                              f"({list(active[section])})")
+        if not declared["prompts"] and not declared["controller"]:
+            return None, "editable_fields must leave at least one field editable"
+        editable = {section: [name for name in active[section] if name in declared[section]]
+                    for section in ("prompts", "controller")}
+        frozen = [f"{section}.{name}" for section in ("prompts", "controller") for name in active[section]
+                  if name not in editable[section]
+                  and loaded["manual"][section][name] != loaded["initial"][section][name]]
+        if frozen:
+            return None, f"the manual anchor changes fields frozen by editable_fields: {frozen}"
 
     budgets = manifest["budgets"]
     if not isinstance(budgets, dict) or set(budgets) != {*STAGES, "outer"}:
@@ -267,7 +353,7 @@ def load_manifest(manifest_path, plan_path, pack_path):
             return None, (f"budgets.{stage} cannot cover the predeclared {minimum[stage]} evaluations "
                           f"(short: {short}; need {need})")
     return {"manifest": manifest, "manifest_sha256": digest(manifest), "plan": plan,
-            "anchors": loaded, "profiling": profiling, "reservations": reservations,
+            "anchors": loaded, "profiling": profiling, "reservations": reservations, "editable": editable,
             "maximum_reservations": {
                 "screening": {key: value * (1 + challengers) for key, value in reservations["screening"].items()},
                 "selection_validation": {key: value * minimum["selection_validation"]
@@ -303,8 +389,12 @@ def _surface_violation(key):
     return lowered in IMMUTABLE_NAMES or lowered.startswith("max_") or "budget" in lowered or "limit" in lowered
 
 
-def parse_proposal(text, parent, *, name, profiling=True):
+def parse_proposal(text, parent, *, name, profiling=True, editable=None):
     """Apply an outer-model proposal to the parent; reject any immutable edit.
+
+    ``editable`` (``{"prompts": [...], "controller": [...]}``) narrows the
+    fields a manifest lets the optimizer change; an edit to an active field
+    outside it is rejected as ``frozen_field:<section>.<name>``.
 
     Edits to a field the parent's method never reads (``profiling`` says
     whether the profile-schedule fields can be read) are rejected as
@@ -343,6 +433,8 @@ def parse_proposal(text, parent, *, name, profiling=True):
                 return None, f"{kind}:{section}.{key}"
             if key not in active[section]:
                 return None, f"inert_field:{section}.{key}"
+            if editable is not None and key not in editable[section]:
+                return None, f"frozen_field:{section}.{key}"
             config[section][key] = value
             changes += 1
     if not changes:
@@ -401,6 +493,7 @@ def development_trace_context(plan, stage_root, run_ids, allowed_run_ids, *, max
                 report = row["report"]
                 events.append({"event": "profile", "status": report.get("status"),
                                "qualified": report.get("qualified"),
+                               "triton_eligibility": report.get("triton_eligibility"),
                                "speedup_vs_oracle": report.get("speedup_vs_oracle")})
         selected = result.get("selected_candidate")
         entry = {"run_id": run_id, "task": job["task"], "status": result["status"],
@@ -437,6 +530,14 @@ def stage_outcome(summary, run_ids, objective):
             success = bool(correct and profile and profile.get("qualified") is True
                            and type(profile.get("speedup_vs_oracle")) in {int, float}
                            and profile["speedup_vs_oracle"] >= objective["speedup_threshold"])
+        elif objective["name"] == OBJECTIVES[2]:
+            # The submission must be public-correct and its latest profile must
+            # confirm eligibility on every public case. An unprofiled,
+            # inconclusive, or ineligible submission is a failure. Timing
+            # stability (``qualified``) is deliberately not required.
+            profile = row.get("public_profile")
+            success = bool(correct and profile and profile.get("candidate_correctness") is True
+                           and profile.get("triton_eligibility") == ELIGIBLE)
         by_task.setdefault(row["task"], []).append(success)
         correct_by_task.setdefault(row["task"], []).append(correct)
         if row["status"] in errors:
@@ -620,6 +721,16 @@ class _Optimizer:
         self.by_effective_hash.setdefault(self.effective_hash(config), candidate)
         return candidate
 
+    def surface(self):
+        """Editable surface shown to the outer model, narrowed by the manifest."""
+        surface = configs.editable_surface(self.manifest["method"], profiling=self.profiling_enabled)
+        if self.manifest.get("editable_fields") is not None:
+            for section in ("prompts", "controller"):
+                surface[section] = {name: spec for name, spec in surface[section].items()
+                                    if name in self.bundle["editable"][section]}
+            surface["note"] += " This run also freezes every field not listed here."
+        return surface
+
     def effective_hash(self, config):
         value, error = configs.effective_sha256(config, profiling=self.profiling_enabled)
         if error:
@@ -717,24 +828,30 @@ class _Optimizer:
             if error:
                 raise OptimizerError(error)
             round_records = []
+            surface = self.surface()
+            shown_surface = {key: value for key, value in surface.items() if key != "controller" or value}
+            system = outer_system(surface)
             for proposal_index in range(1, search["proposals_per_round"] + 1):
                 proposal_id = f"r{round_index}-p{proposal_index}"
                 prompt = _canonical({
                     "round": round_index, "proposal_index": proposal_index,
+                    "proposal_attempts_in_this_round": search["proposals_per_round"],
                     "parent_policy_sha256": parent["policy_sha256"],
-                    "parent_policy": configs.behavior(parent["config"]),
-                    "editable_surface": configs.editable_surface(self.manifest["method"],
-                                                                 profiling=self.profiling_enabled),
+                    "parent_policy_editable_fields": editable_view(parent["config"], surface),
+                    "editable_surface": shown_surface,
                     "objective": self.manifest["objective"],
                     "parent_development_screening": {key: parent["screening"][key]
                                                      for key in ("objective", "correct_rate", "errors", "usage")},
                     "development_traces": context,
                     "earlier_proposals_this_round": [
-                        {key: item.get(key) for key in ("proposal_id", "status", "rejection_reason", "motivation")}
+                        {**{key: item.get(key) for key in ("proposal_id", "status", "rejection_reason",
+                                                           "motivation")},
+                         "validation_feedback": (None if item["status"] == "valid" else
+                                                 rejection_feedback(item["rejection_reason"], surface))}
                         for item in round_records],
                 })
                 call = self.outer_call(purpose="proposal", round_index=round_index,
-                                       proposal_index=proposal_index, system=OUTER_SYSTEM, prompt=prompt)
+                                       proposal_index=proposal_index, system=system, prompt=prompt)
                 record = {"proposal_id": proposal_id, "round": round_index, "proposal_index": proposal_index,
                           "parent_policy_sha256": parent["policy_sha256"],
                           "outer_call_index": None if call is None else call["index"],
@@ -749,7 +866,8 @@ class _Optimizer:
                 else:
                     config, error = parse_proposal(call["response_text"], parent["config"],
                                                    name=f"{self.manifest['name']}-{proposal_id}"[:64],
-                                                   profiling=self.profiling_enabled)
+                                                   profiling=self.profiling_enabled,
+                                                   editable=self.bundle["editable"])
                     parsed, _ = configs.parse_json(_extract_json_text(call["response_text"])[0] or "null")
                     record["proposal"] = parsed if isinstance(parsed, dict) else None
                     if isinstance(parsed, dict) and isinstance(parsed.get("motivation"), str):

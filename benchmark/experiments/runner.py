@@ -13,6 +13,7 @@ from benchmark.taskpacks import core
 from scripts.plan_harness_experiments import digest
 from .models import HTTPModelBackend, ModelReply
 from . import leader_adapter, policies, policy_config as policy_configs, profiling as profile_tools
+from . import typed_controller
 from .session import ExperimentSession, IdentityChanged, session_identity
 
 
@@ -166,6 +167,10 @@ class ScriptedBackend:
             else:
                 text = self.candidates[self.generations % len(self.candidates)]
                 self.generations += 1
+        elif self.job["method"] == "typed":
+            decision = ({"action": "new_approach", "code": self.candidates[index], "reason": "offline wiring fixture"}
+                        if index < len(self.candidates) else {"action": "stop", "reason": "fixture complete"})
+            text = json.dumps(decision)
         elif self.job["method"] == "dynamic":
             decision = ({"action": "evaluate", "code": self.candidates[index], "reason": "offline wiring fixture"}
                         if index < len(self.candidates) else {"action": "stop", "reason": "fixture complete"})
@@ -205,7 +210,7 @@ def resolve_policy_config(config, plan):
         raise ValueError(f"invalid policy config: {error}")
     if any(job["method"] == "leader" for job in plan["jobs"]):
         raise ValueError("policy configs cannot run Leader-SS jobs; Leader-SS keeps its frozen adapter configuration")
-    methods = {job["method"] for job in plan["jobs"] if job["method"] in policies.METHODS}
+    methods = {job["method"] for job in plan["jobs"] if job["method"] in policy_configs.METHODS}
     if methods != {config["method"]}:
         raise ValueError(f"policy config for method {config['method']!r} cannot run plan methods {sorted(methods)}")
     if policy_configs.is_default(config):
@@ -272,6 +277,8 @@ def execute_plan(plan_path, pack_path, output_root, backend_factory, *, device="
             meta["policy_config"] = copy.deepcopy(policy_config)
         if job["method"] == "leader":
             meta["leader_adapter"] = leader_adapter.adapter_identity()
+        if job["method"] == "typed":
+            meta["typed_controller"] = typed_controller.controller_identity()
         metadata[job["run_id"]] = meta
         identity = session_identity(pack_path, job["task"], backend, job["limits"],
                                     job["run_id"], device=device, timeout=timeout, metadata=meta,
@@ -347,6 +354,8 @@ def main(argv=None):
     parser.add_argument("--temperature", type=float, default=None,
                         help="Requested sampling control; omit for provider defaults/unsupported settings.")
     parser.add_argument("--max-output-tokens", type=int, default=4096)
+    parser.add_argument("--thinking", choices=("enabled", "disabled"),
+                        help="DeepSeek only: switch hidden reasoning, which counts against the output-token cap.")
     parser.add_argument("--model-timeout", type=float, default=60,
                         help="Socket I/O timeout, not a hard whole-run deadline.")
     parser.add_argument("--check-timeout", type=float, default=30)
@@ -370,7 +379,7 @@ def main(argv=None):
         if args.provider == "scripted":
             if args.fixture is None:
                 raise ValueError("scripted runs require --fixture")
-            if args.api_key_env or args.base_url or args.api_version or args.temperature is not None:
+            if args.api_key_env or args.base_url or args.api_version or args.thinking or args.temperature is not None:
                 raise ValueError("model API options do not apply to a scripted fixture")
             factory = lambda job: ScriptedBackend(args.fixture, job)
             mode = "offline_smoke"
@@ -380,7 +389,7 @@ def main(argv=None):
             factory = lambda job: HTTPModelBackend(args.provider, job["model"], api_key_env=args.api_key_env,
                 base_url=args.base_url, api_version=args.api_version, temperature=args.temperature,
                 max_output_tokens=args.max_output_tokens, timeout=args.model_timeout,
-                requested_seed=job["requested_model_seed"])
+                requested_seed=job["requested_model_seed"], thinking=args.thinking)
             mode = "model_experiment"
         if not args.execute:
             for job in plan["jobs"]:
