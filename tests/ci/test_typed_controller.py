@@ -461,4 +461,4 @@ def test_bounded_optimizer_can_edit_the_typed_guidance(tmp_path, monkeypatch):
     assert "inert_field:controller.recent_history_window" in [item["rejection_reason"]
                                                               for item in result["proposals"]]
     surface = json.loads(next((tmp_path / "opt/outer").glob("*.prompt.txt")).read_text())["editable_surface"]
-    assert set(surface["prompts"]) == {"system", "dynamic_guidance"} and surface["controller"] == {}
+    assert set(surface["prompts"]) == {"system", "dynamic_guidance"} and "controller" not in surface

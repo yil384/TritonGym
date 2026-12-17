@@ -62,7 +62,8 @@ class ListOuter:
         return {"provider": self.provider, "model": "outer-test"}
 
     def complete(self, system, prompt):
-        assert system == optimizer.OUTER_SYSTEM
+        assert system.startswith(optimizer.OUTER_SYSTEM + " You may edit ONLY these fields")
+        self.systems = getattr(self, "systems", []) + [system]
         index, self.calls = self.calls, self.calls + 1
         item = self.items[index]
         if isinstance(item, Exception):
@@ -667,4 +668,86 @@ def test_frozen_controller_run_hides_and_rejects_the_history_window(tmp_path, mo
     assert selected["controller"] == pc.default_config("dynamic")["controller"]
     for prompt in (tmp_path / "opt/outer").glob("*.prompt.txt"):
         surface = json.loads(prompt.read_text())["editable_surface"]
-        assert set(surface["prompts"]) == {"system", "dynamic_guidance"} and surface["controller"] == {}
+        assert set(surface["prompts"]) == {"system", "dynamic_guidance"} and "controller" not in surface
+
+
+def test_outer_request_names_only_the_editable_fields(tmp_path, monkeypatch):
+    """With every controller setting frozen, nothing shown to the outer model offers a controller edit."""
+    monkeypatch.setattr(core, "check_candidate", checker)
+    prompts_only = json.dumps({"motivation": VALID["motivation"], "prompts": VALID["prompts"]})
+    outer = ListOuter([prompts_only] * 4)
+    run(tmp_path, outer, edit=_freeze_controller(tmp_path))
+    names = {name for section in pc.editable_surface()["controller"] for name in [section]} | {"controller"}
+    for system in outer.systems:
+        assert "prompts.system, prompts.dynamic_guidance." in system
+        assert '{"motivation":"what trace evidence motivates the change","prompts":{"system":"new text",' \
+               '"dynamic_guidance":"new text"}}' in system
+        assert not any(f'"{name}"' in system for name in names)
+    for path in (tmp_path / "opt/outer").glob("*.prompt.txt"):
+        request = json.loads(path.read_text())
+        assert request["parent_policy_editable_fields"].keys() == {"method", "prompts"}
+        assert request["parent_policy_editable_fields"]["prompts"].keys() == {"system", "dynamic_guidance"}
+        assert "parent_policy" not in request and request["proposal_attempts_in_this_round"] == 2
+        # No controller setting is named anywhere in the request, apart from the development traces.
+        shown = json.dumps({key: value for key, value in request.items() if key != "development_traces"})
+        assert not any(f'"{name}"' in shown for name in names)
+
+
+def test_outer_request_lists_an_editable_controller_setting_when_one_exists(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "check_candidate", checker)
+    outer = ListOuter([json.dumps(VALID)] * 4)
+    run(tmp_path, outer)
+    assert ',"controller":{"recent_history_window":value}}' in outer.systems[0]
+    assert "controller.recent_history_window." in outer.systems[0]
+    request = json.loads(next((tmp_path / "opt/outer").glob("*.prompt.txt")).read_text())
+    # The parent is the manual anchor, which sets a window of 2.
+    assert request["parent_policy_editable_fields"]["controller"] == {"recent_history_window": 2}
+    assert set(request["editable_surface"]["controller"]) == {"recent_history_window"}
+
+
+def test_a_rejected_attempt_is_explained_to_the_next_attempt_and_still_counts(tmp_path, monkeypatch):
+    """Three attempts in one round: the invalid first one spends an attempt and its reason reaches the second."""
+    monkeypatch.setattr(core, "check_candidate", checker)
+    prompts_only = json.dumps({"motivation": VALID["motivation"], "prompts": VALID["prompts"]})
+    freeze = _freeze_controller(tmp_path)
+
+    def three_attempts(manifest, plan):
+        freeze(manifest, plan)
+        # The example budgets already cover two anchors and three proposals.
+        manifest["search"] = {"rounds": 1, "proposals_per_round": 3, "finalists": 1}
+        manifest["budgets"]["outer"]["max_outer_model_calls"] = 3
+
+    outer = ListOuter([json.dumps(VALID), prompts_only, prompts_only, "never requested"])
+    result = run(tmp_path, outer, edit=three_attempts)
+    assert outer.calls == 3 and result["costs"]["outer_search"]["outer_model"]["calls"] == 3
+    assert [(item["proposal_id"], item["status"], item["rejection_reason"]) for item in result["proposals"]] == [
+        ("r1-p1", "invalid", "frozen_field:controller.recent_history_window"),
+        ("r1-p2", "valid", None), ("r1-p3", "invalid", "duplicate_policy")]
+    requests = [json.loads((tmp_path / f"opt/outer/call-000{index}.prompt.txt").read_text()) for index in (1, 2, 3)]
+    assert requests[0]["earlier_proposals_this_round"] == [] and requests[0]["proposal_attempts_in_this_round"] == 3
+    first = requests[1]["earlier_proposals_this_round"][0]
+    assert first["rejection_reason"] == "frozen_field:controller.recent_history_window"
+    assert first["validation_feedback"] == (
+        "Rejected before any evaluation: 'controller.recent_history_window' is frozen in this run and cannot be "
+        "edited. The only editable fields are: prompts.system, prompts.dynamic_guidance.")
+    assert [item["validation_feedback"] is None for item in requests[2]["earlier_proposals_this_round"]] == [
+        False, True]
+    # Only the one valid attempt was screened: two anchors and one proposal.
+    assert [item["origin"]["kind"] for item in result["candidates"]] == ["anchor", "anchor", "proposal"]
+
+
+@pytest.mark.parametrize("reason, text", [
+    ("inert_field:controller.profile_after_correct", "'controller.profile_after_correct' is not read by this method"),
+    ("unknown_field:tools", "'tools' is not a field of the response"),
+    ("immutable_surface_violation:controller.max_model_calls", "is a fixed budget, limit, or evaluator setting"),
+    ("invalid_config:prompts.system too long", "the edited configuration is invalid (prompts.system too long)"),
+    ("duplicate_policy", "behaves identically to a policy that was already evaluated"),
+    ("no_changes", "changed no field"), ("invalid_json", "not one valid JSON object"),
+    ("outer_call_failed:RuntimeError", "the model call failed"),
+    ("expected exactly one fenced JSON block", "did not pass validation (expected exactly one fenced JSON block)"),
+])
+def test_every_rejection_reason_has_plain_feedback_that_lists_the_editable_fields(reason, text):
+    surface = {"prompts": {"system": {}, "dynamic_guidance": {}}, "controller": {}}
+    feedback = optimizer.rejection_feedback(reason, surface)
+    assert feedback.startswith("Rejected before any evaluation: ") and text in feedback
+    assert feedback.endswith("The only editable fields are: prompts.system, prompts.dynamic_guidance.")

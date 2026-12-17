@@ -54,7 +54,8 @@ CUDA_VISIBLE_DEVICES="" python scripts/optimizer_cycle.py build \
   --selection dequantize_rowwise token_attn_llama2 \
   --oracle add=examples/experiments/oracles/add.py ... \
   --qualification-evidence <GPU eligibility evidence file> \
-  --oracle-evidence <gpu_validate report showing every oracle gpu_correct>
+  --oracle-evidence <gpu_validate report showing every oracle gpu_correct> \
+  [--repeats 3] [--rounds 1] [--proposals 2] [--finalists 1]
 ```
 
 It writes, in one new directory: the default and manual policy of each
@@ -63,6 +64,12 @@ one optimizer manifest per method, the shared profile configuration, and
 `cycle.json`. It refuses a task outside its split, a missing oracle, an oracle
 that is not the source the GPU evidence reports correct, and an existing
 output directory. A frozen cycle is never rebuilt in place.
+
+`--proposals` is the number of proposal attempts per round. Each attempt is
+one outer call, valid or not, and the screening budget of both methods is
+reserved as if every attempt were valid. With `--proposals 3` that is five
+candidates per method: at most 450 tuning-stage and 120 selection-stage inner
+model calls, 171 profile calls, and 3 outer calls.
 
 `cycle.json` also records the inner and outer model settings (provider, model,
 temperature, output-token limit, thinking mode), the shared timeouts (model

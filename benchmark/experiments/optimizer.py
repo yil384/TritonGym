@@ -75,13 +75,65 @@ IMMUTABLE_NAMES = {
 }
 HASH = re.compile(r"[0-9a-f]{64}")
 OUTER_SYSTEM = (
-    "You improve the configuration of a bounded Triton-kernel coding agent. You may edit ONLY "
-    "the listed prompt text segments and controller settings, within the stated limits. The "
-    "evaluator, tasks, splits, metrics, tools, and resource limits are fixed and cannot be "
-    "changed. Base your proposal on the development traces provided. Return one JSON object "
-    'only: {"motivation":"what trace evidence motivates the change","prompts":{...changed '
-    'segments...},"controller":{...changed settings...}}. Omit unchanged fields.'
+    "You improve the configuration of a bounded Triton-kernel coding agent. The evaluator, tasks, "
+    "splits, metrics, tools, and resource limits are fixed and cannot be changed. Base your proposal "
+    "on the development traces provided."
 )
+REJECTION_FEEDBACK = {
+    "frozen_field": "'{detail}' is frozen in this run and cannot be edited",
+    "inert_field": "'{detail}' is not read by this method and cannot be edited",
+    "unknown_field": "'{detail}' is not a field of the response",
+    "immutable_surface_violation": "'{detail}' is a fixed budget, limit, or evaluator setting",
+    "invalid_config": "the edited configuration is invalid ({detail})",
+    "duplicate_policy": "the proposal behaves identically to a policy that was already evaluated",
+    "no_changes": "the proposal changed no field",
+    "invalid_json": "the response was not one valid JSON object",
+    "proposal_must_be_object": "the response was not one JSON object",
+    "missing_or_invalid_motivation": "the motivation was missing, empty, or longer than 4000 characters",
+    "empty_or_oversized_response": "the response was empty or too large",
+    "outer_call_failed": "the model call failed and returned no proposal",
+}
+
+
+def editable_names(surface):
+    """``section.field`` for every field of an editable surface, prompts first."""
+    return [f"{section}.{name}" for section in ("prompts", "controller") for name in surface[section]]
+
+
+def outer_system(surface):
+    """Outer system text whose response format names exactly the editable fields.
+
+    A section with no editable field is not mentioned at all, so a run that
+    freezes every controller setting never shows the outer model a
+    ``controller`` object to fill in.
+    """
+    sections = [f'"{section}":{{' + ",".join(f'"{name}":"new text"' if section == "prompts" else f'"{name}":value'
+                                             for name in surface[section]) + "}"
+                for section in ("prompts", "controller") if surface[section]]
+    return (f"{OUTER_SYSTEM} You may edit ONLY these fields, within the stated limits: "
+            f"{', '.join(editable_names(surface))}. Return one JSON object only: "
+            '{"motivation":"what trace evidence motivates the change",' + ",".join(sections) + "}. "
+            "Include only the fields you change. Any other key, including any other prompt or controller "
+            "field, is rejected before evaluation and still uses one of the limited proposal attempts. "
+            "If an earlier attempt in this round was rejected, read its validation_feedback and do not "
+            "repeat the problem.")
+
+
+def rejection_feedback(reason, surface):
+    """Plain statement of why an attempt was rejected, for the next attempt."""
+    kind, _, detail = reason.partition(":")
+    text = REJECTION_FEEDBACK.get(kind, "the response did not pass validation ({reason})")
+    return (f"Rejected before any evaluation: {text.format(detail=detail, reason=reason)}. "
+            f"The only editable fields are: {', '.join(editable_names(surface))}.")
+
+
+def editable_view(config, surface):
+    """The parent's values for the editable fields only."""
+    view = {"method": config["method"]}
+    for section in ("prompts", "controller"):
+        if surface[section]:
+            view[section] = {name: config[section][name] for name in surface[section]}
+    return view
 
 
 class OptimizerError(RuntimeError):
@@ -776,23 +828,30 @@ class _Optimizer:
             if error:
                 raise OptimizerError(error)
             round_records = []
+            surface = self.surface()
+            shown_surface = {key: value for key, value in surface.items() if key != "controller" or value}
+            system = outer_system(surface)
             for proposal_index in range(1, search["proposals_per_round"] + 1):
                 proposal_id = f"r{round_index}-p{proposal_index}"
                 prompt = _canonical({
                     "round": round_index, "proposal_index": proposal_index,
+                    "proposal_attempts_in_this_round": search["proposals_per_round"],
                     "parent_policy_sha256": parent["policy_sha256"],
-                    "parent_policy": configs.behavior(parent["config"]),
-                    "editable_surface": self.surface(),
+                    "parent_policy_editable_fields": editable_view(parent["config"], surface),
+                    "editable_surface": shown_surface,
                     "objective": self.manifest["objective"],
                     "parent_development_screening": {key: parent["screening"][key]
                                                      for key in ("objective", "correct_rate", "errors", "usage")},
                     "development_traces": context,
                     "earlier_proposals_this_round": [
-                        {key: item.get(key) for key in ("proposal_id", "status", "rejection_reason", "motivation")}
+                        {**{key: item.get(key) for key in ("proposal_id", "status", "rejection_reason",
+                                                           "motivation")},
+                         "validation_feedback": (None if item["status"] == "valid" else
+                                                 rejection_feedback(item["rejection_reason"], surface))}
                         for item in round_records],
                 })
                 call = self.outer_call(purpose="proposal", round_index=round_index,
-                                       proposal_index=proposal_index, system=OUTER_SYSTEM, prompt=prompt)
+                                       proposal_index=proposal_index, system=system, prompt=prompt)
                 record = {"proposal_id": proposal_id, "round": round_index, "proposal_index": proposal_index,
                           "parent_policy_sha256": parent["policy_sha256"],
                           "outer_call_index": None if call is None else call["index"],

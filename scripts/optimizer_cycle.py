@@ -444,6 +444,12 @@ def main(argv=None):
     make.add_argument("--oracle-evidence", type=Path, required=True,
                       help="gpu_validate report that shows every oracle gpu_correct; pinned with the oracle hashes.")
     make.add_argument("--history", nargs="*", default=[], help="Dated notes on earlier freezes of this cycle.")
+    make.add_argument("--repeats", type=int, default=3, help="Repeats per task (default 3).")
+    make.add_argument("--rounds", type=int, default=1, help="Search rounds (default 1).")
+    make.add_argument("--proposals", type=int, default=2,
+                      help="Proposal attempts per round, valid or not (default 2). Each is one outer call; the "
+                           "screening budget is reserved as if every attempt were valid.")
+    make.add_argument("--finalists", type=int, default=1, help="Finalists sent to the selection tasks (default 1).")
     make.add_argument("--prior-use-of-selection-tasks", default="none")
     verify = sub.add_parser("check", help="Refuse a cycle that is not ready to run.")
     verify.add_argument("--cycle", type=Path, required=True)
@@ -455,7 +461,8 @@ def main(argv=None):
             build(args.output, name=args.name, description=args.description, tuning=args.tuning,
                   selection=args.selection, oracles=oracles, evidence=args.qualification_evidence,
                   prior_use_of_selection_tasks=args.prior_use_of_selection_tasks, frozen_on=args.frozen_on,
-                  oracle_evidence=args.oracle_evidence, history=args.history)
+                  oracle_evidence=args.oracle_evidence, history=args.history, repeats=args.repeats,
+                  rounds=args.rounds, proposals=args.proposals, finalists=args.finalists)
             args.cycle, args.inventory = args.output / "cycle.json", None
         report, errors = check(args.cycle, inventory_path=args.inventory)
     except (ValueError, OSError) as exc:

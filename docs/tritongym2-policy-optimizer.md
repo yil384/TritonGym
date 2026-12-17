@@ -167,6 +167,20 @@ promotion comparison inconclusive (see step 6).
    screening job in the development split. Selection traces are never read.
    Profile events in that summary carry `status`, `qualified`,
    `triton_eligibility`, and `speedup_vs_oracle`.
+
+   The request names only the editable fields. The system text lists them
+   and gives a response format built from them, so a run that freezes every
+   controller setting never shows a `controller` object to fill in. The
+   parent policy is shown as `parent_policy_editable_fields`, with the values
+   of those fields only. `editable_surface` omits an empty `controller`
+   section.
+
+   A proposal slot is an *attempt*: it uses one outer call whether or not the
+   response is valid, and `proposals_per_round` is the number of attempts. An
+   invalid attempt is not replaced. The next attempt in the round sees every
+   earlier one under `earlier_proposals_this_round`, with its
+   `rejection_reason` and a plain `validation_feedback` sentence that states
+   the problem and lists the editable fields. Validation is unchanged.
 3. Each proposal records:
    - parent hash
    - raw outer response

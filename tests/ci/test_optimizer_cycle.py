@@ -93,6 +93,27 @@ def test_built_cycle_is_matched_frozen_and_ready_once_selection_oracles_are_admi
         assert {job["split"] for job in plan["jobs"] if job["task"] in SELECTION} == {"selection_validation"}
 
 
+def test_three_proposal_attempts_reserve_matched_budgets_for_both_methods(tmp_path):
+    """Every attempt is one outer call, and screening is reserved as if all three were valid."""
+    (tmp_path / "oracles").mkdir()
+    cycles.build(tmp_path / "cycle", name="cycle-three", tuning=TUNING, selection=SELECTION,
+                 oracles=_oracles(tmp_path / "oracles"), evidence=EVIDENCE, frozen_on="2026-12-17", proposals=3)
+    path = tmp_path / "cycle" / "cycle.json"
+    report, errors = cycles.check(path, inventory_path=_admitted_inventory(tmp_path / "inventory.json"))
+    assert errors == [] and report["status"] == "ready"
+    assert json.loads(path.read_text())["search"] == {"rounds": 1, "proposals_per_round": 3, "finalists": 1}
+    budgets = {method: json.loads((tmp_path / "cycle" / f"{method}-manifest.json").read_text())["budgets"]
+               for method in ("typed", "dynamic")}
+    assert budgets["typed"] == budgets["dynamic"]
+    assert budgets["typed"]["outer"] == {"max_outer_model_calls": 3}
+    # Two anchors and three proposals on nine tuning runs; incumbent and one finalist on six selection runs.
+    assert budgets["typed"]["screening"]["max_model_calls"] == 5 * 9 * 10
+    assert budgets["typed"]["screening"]["max_profile_calls"] == 5 * 9 * 3
+    assert budgets["typed"]["selection_validation"]["max_model_calls"] == 2 * 6 * 10
+    assert report["maximum_reservations"]["typed"] == report["maximum_reservations"]["dynamic"]
+    assert report["maximum_reservations"]["typed"]["outer_model_calls"] == 3
+
+
 def test_cycle_is_refused_until_the_selection_oracles_are_gpu_checked(cycle):
     report, errors = cycles.check(cycle)  # the committed admission inventory
     inventory = json.loads((ROOT / cycles.INVENTORY).read_text())
