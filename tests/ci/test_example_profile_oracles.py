@@ -26,7 +26,9 @@ TASK_IDS = ("add", "log_softmax", "matmul")
 SELECTION_ORACLE_IDS = ("dequantize_rowwise", "token_attn_llama2")
 # Oracles added for the second optimizer cycle (development split). Same status as above.
 CYCLE2_ORACLE_IDS = ("masked_softmax", "adam_update")
-ORACLE_IDS = TASK_IDS + SELECTION_ORACLE_IDS + CYCLE2_ORACLE_IDS
+# A further selection-family oracle (categorical_sampling). Same status as above.
+SELECTION_ADDITION_ORACLE_IDS = ("multinomial_sampling",)
+ORACLE_IDS = TASK_IDS + SELECTION_ORACLE_IDS + CYCLE2_ORACLE_IDS + SELECTION_ADDITION_ORACLE_IDS
 PACK = core.REPO_ROOT / "benchmark/taskpacks/development.json"
 
 
