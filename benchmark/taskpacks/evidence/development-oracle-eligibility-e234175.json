@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "purpose": "oracle correctness and runtime Triton-eligibility evidence; timing is diagnostic only and not a qualification",
+  "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+  "protocol_version": "tritongym-2-development-v2",
+  "commit": null,
+  "environment": {
+    "python": "3.13.9",
+    "torch": "2.10.0+cu128",
+    "cuda_runtime": "12.8",
+    "cuda_available": true,
+    "triton": "3.6.0",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "compute_capability": [
+      9,
+      0
+    ],
+    "memory_bytes": 85017493504
+  },
+  "scorer_sources": {
+    "scorer_sha256": "6fb2954138b92f9b5943548a4d1637128fafbb1e9f2245c06be67375e9e51c8d",
+    "eligibility_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+    "checker_sha256": "d45fe388c5e4f7fd7740476a394115629a082f454bd70cc01350ffa6bc9aa00e"
+  },
+  "settings": {
+    "warmup_iterations": 1,
+    "measured_iterations": 5,
+    "max_relative_iqr": 1.0
+  },
+  "tasks": [
+    {
+      "task_id": "multinomial_sampling",
+      "oracle_path": "examples/experiments/oracles/multinomial_sampling.py",
+      "oracle_sha256": "9deb34a9a7eaf7b0b179f28a56cc0e2238057fa05a1f724cf37aaaecef0a9de7",
+      "task_definition_sha256": "3373c334a636f999966acde8a33a5ab2eb20bf6e4d89ed4d638d224cd88131d2",
+      "reference_sha256": "ba4ae85579c4120ddff36c77e7ec3316933fa759cc94cc641b29a4a6c1fad6c1",
+      "all_correct": true,
+      "case_status": {
+        "random_logits": "correct",
+        "half_logits": "correct",
+        "uniform_categories": "correct",
+        "single_category": "correct"
+      },
+      "profile_status": "profiled",
+      "candidate_correctness": true,
+      "triton_eligibility": "eligible_under_runtime_policy_v1",
+      "timing_status": "measured",
+      "cases_profiled": [
+        "random_logits",
+        "half_logits",
+        "uniform_categories",
+        "single_category"
+      ],
+      "every_case_eligible_with_cuda_kernel_events": true,
+      "case_eligibility": {
+        "random_logits": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_multinomial_sampling_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_multinomial_sampling_strided",
+              "duration_us": 1.2799999999997453
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "half_logits": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_multinomial_sampling_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_multinomial_sampling_strided",
+              "duration_us": 1.344000000000051
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "uniform_categories": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_multinomial_sampling_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_multinomial_sampling_strided",
+              "duration_us": 1.2800000000002
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "single_category": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_multinomial_sampling_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_multinomial_sampling_strided",
+              "duration_us": 1.0239999999998872
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        }
+      }
+    }
+  ],
+  "all_correct_and_eligible": true
+}
