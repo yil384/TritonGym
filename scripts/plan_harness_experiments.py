@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from benchmark.taskpacks.core import load_pack, task_fingerprints
 
 DEFAULT_PACK = ROOT / "benchmark/taskpacks/development.json"
-METHODS = ("dynamic", "fixed", "resampling", "leader")
+METHODS = ("dynamic", "fixed", "resampling", "leader", "typed")
 OPERATORS = ("add", "log_softmax", "matmul")
 
 

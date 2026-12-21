@@ -30,7 +30,7 @@ COUNTERS = (
 STATUSES = {"completed", "model_error", "evaluator_error"}
 MODES = {"offline_smoke", "model_experiment"}
 HASH = re.compile(r"[0-9a-f]{64}")
-METHODS = ("dynamic", "fixed", "resampling", "leader")
+METHODS = ("dynamic", "fixed", "resampling", "leader", "typed")
 LEADER_LABEL = "Leader-SS (shared-session adaptation)"
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 

@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "purpose": "oracle correctness and runtime Triton-eligibility evidence; timing is diagnostic only and not a qualification",
+  "pack_sha256": "4f57e9326cc72c909f8e81b7462999612515d70545e8cd6bd3aca4953593bbf1",
+  "protocol_version": "tritongym-2-development-v2",
+  "commit": null,
+  "environment": {
+    "python": "3.13.9",
+    "torch": "2.10.0+cu128",
+    "cuda_runtime": "12.8",
+    "cuda_available": true,
+    "triton": "3.6.0",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "compute_capability": [
+      9,
+      0
+    ],
+    "memory_bytes": 85017493504
+  },
+  "scorer_sources": {
+    "scorer_sha256": "6fb2954138b92f9b5943548a4d1637128fafbb1e9f2245c06be67375e9e51c8d",
+    "eligibility_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+    "checker_sha256": "d45fe388c5e4f7fd7740476a394115629a082f454bd70cc01350ffa6bc9aa00e"
+  },
+  "settings": {
+    "warmup_iterations": 1,
+    "measured_iterations": 5,
+    "max_relative_iqr": 1.0
+  },
+  "tasks": [
+    {
+      "task_id": "masked_softmax",
+      "oracle_path": "examples/experiments/oracles/masked_softmax.py",
+      "oracle_sha256": "dfb311ffdfeb3b932fc9af159e4a45b7e2ff5fe359df0ecd1b6298bf4de90a70",
+      "task_definition_sha256": "4cd4b9401a1d5a3961942ec3b6d32a47b6eb58689e41ad78775246afc7fc5d4e",
+      "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "all_correct": true,
+      "case_status": {
+        "mixed_mask": "correct",
+        "half_sparse_mask": "correct",
+        "all_kept": "correct",
+        "strided_sparse_rows": "correct"
+      },
+      "profile_status": "profiled",
+      "candidate_correctness": true,
+      "triton_eligibility": "eligible_under_runtime_policy_v1",
+      "timing_status": "measured",
+      "cases_profiled": [
+        "mixed_mask",
+        "half_sparse_mask",
+        "all_kept",
+        "strided_sparse_rows"
+      ],
+      "every_case_eligible_with_cuda_kernel_events": true,
+      "case_eligibility": {
+        "mixed_mask": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_masked_softmax_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_masked_softmax_strided",
+              "duration_us": 1.4079999999999018
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "half_sparse_mask": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_masked_softmax_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_masked_softmax_strided",
+              "duration_us": 1.4400000000000546
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "all_kept": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_masked_softmax_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_masked_softmax_strided",
+              "duration_us": 1.2800000000002
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "strided_sparse_rows": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {
+            "aten.empty.memory_format": 1
+          },
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_masked_softmax_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_masked_softmax_strided",
+              "duration_us": 1.344000000000051
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        }
+      }
+    },
+    {
+      "task_id": "adam_update",
+      "oracle_path": "examples/experiments/oracles/adam_update.py",
+      "oracle_sha256": "8d93d1f98d1da2f6cd251c4816d6844a9ac9ec5785a8641fe5609084b86fea87",
+      "task_definition_sha256": "f3d7049f57b216dfbeb0c9b3dbd7cb3f84f595f6c1c29f4bec7e1b05ec9eaedf",
+      "reference_sha256": "ef8876381c84a1dfa706d425bfd841f06ddd3ca180f5752f987c04f84d0f246b",
+      "all_correct": true,
+      "case_status": {
+        "vector_update": "correct",
+        "matrix_update": "correct",
+        "half_update": "correct",
+        "strided_update": "correct"
+      },
+      "profile_status": "profiled",
+      "candidate_correctness": true,
+      "triton_eligibility": "eligible_under_runtime_policy_v1",
+      "timing_status": "measured",
+      "cases_profiled": [
+        "vector_update",
+        "matrix_update",
+        "half_update",
+        "strided_update"
+      ],
+      "every_case_eligible_with_cuda_kernel_events": true,
+      "case_eligibility": {
+        "vector_update": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {},
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_adam_update_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_adam_update_strided",
+              "duration_us": 1.087999999999738
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "matrix_update": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {},
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_adam_update_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_adam_update_strided",
+              "duration_us": 1.05600000000004
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "half_update": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {},
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_adam_update_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_adam_update_strided",
+              "duration_us": 1.1199999999998909
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        },
+        "strided_update": {
+          "policy_version": "triton-runtime-observation-v1",
+          "policy_sha256": "8d01117a947f25703905fe17311c6c8a03ed3b15080fc1e9156fb8373453d144",
+          "eligible": true,
+          "status": "eligible",
+          "reason": "observed_runtime_policy_satisfied",
+          "scope": "observed_invocation_only",
+          "semantic_dependency": "not_tested",
+          "allowed_ops": {},
+          "denied_ops": {},
+          "triton_launches": [
+            {
+              "kernel_name": "_adam_update_strided"
+            }
+          ],
+          "triton_warmup_calls": 0,
+          "cuda_kernel_events": [
+            {
+              "kernel_name": "_adam_update_strided",
+              "duration_us": 1.0889999999999418
+            }
+          ],
+          "unmatched_cuda_events": [],
+          "observation_problems": [],
+          "triton_version": "3.6.0"
+        }
+      }
+    }
+  ],
+  "all_correct_and_eligible": true
+}
